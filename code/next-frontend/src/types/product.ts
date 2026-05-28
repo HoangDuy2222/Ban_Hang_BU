@@ -1,9 +1,80 @@
-export interface Product {
-  id: string;
+export interface Category {
+  id: number;
   name: string;
+  slug: string;
+  image?: string;
+}
+
+export interface PriceTier {
+  priceType: string;
+  sellingPrice: number;
+  minQuantity: number;
+  maxQuantity?: number | null;
+}
+
+export interface Review {
+  idReview: number;
+  authorName: string;
+  star: number;
+  comment: string;
+  createdDate: string;
+  isVerified?: boolean;
+}
+
+export interface Product {
+  id: number;
+  slug: string;
+  name: string;
+  sku: string;
+  categoryId: number;
+  categoryName: string;
+  brand?: string;
   price: number;
-  category: string;
-  image: string;
-  inStock: boolean;
-  boxCount: number;
+  promotionPrice?: number | null;
+  quantity: number;
+  star: number;
+  reviewCount: number;
+  imageUrl: string;
+  status: number;
+  featured?: boolean;
+  flashSale?: boolean;
+  hotDeal?: boolean;
+  wholesale?: boolean;
+  soldPercent?: number;
+  priceTiers?: PriceTier[];
+  
+  // New detail fields
+  imageUrls?: string[];
+  origin?: string;
+  unitName?: string;
+  description?: string;
+  detail?: string;
+  reviews?: Review[];
+  ratingBreakdown?: Record<number, number>;
+  relatedProducts?: Product[];
+}
+
+
+export interface HomeBanner {
+  tag: string;
+  title: string;
+}
+
+export interface FeaturedHomeResponse {
+  banner: HomeBanner;
+  flashSaleEndsAt: string;
+  categories: Category[];
+  flashSale: Product[];
+  hotDeals: Product[];
+  wholesale: Product[];
+  products: Product[];
+  totalProducts: number;
+}
+
+export interface ProductsPageResponse {
+  items: Product[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }

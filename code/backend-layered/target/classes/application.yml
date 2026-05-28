@@ -7,7 +7,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update   # dev thôi, production KHÔNG dùng
+      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
@@ -18,7 +18,7 @@ spring:
     host: smtp.gmail.com
     port: 587
     username: hoangduydc2222@gmail.com
-    password: trzqgxwtqdacssss # Thay bằng App Password của Gmail
+    password: trzqgxwtqdacssss
     properties:
       mail:
         smtp:

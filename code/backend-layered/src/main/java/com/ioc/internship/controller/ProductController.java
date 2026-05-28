@@ -1,0 +1,81 @@
+package com.ioc.internship.controller;
+
+import com.ioc.internship.dto.FeaturedHomeResponseDTO;
+import com.ioc.internship.dto.ProductsPageResponseDTO;
+import com.ioc.internship.dto.CreateReviewRequestDTO;
+import com.ioc.internship.dto.ReviewDTO;
+import com.ioc.internship.service.ProductService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/v1/products")
+public class ProductController {
+
+    private final ProductService productService;
+
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
+
+    @GetMapping("/featured")
+    public ResponseEntity<FeaturedHomeResponseDTO> getFeaturedHome() {
+        return ResponseEntity.ok(productService.getFeaturedHome());
+    }
+
+    @GetMapping
+    public ResponseEntity<ProductsPageResponseDTO> getProducts(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "8") Integer pageSize,
+            @RequestParam(required = false) Long categoryId) {
+        return ResponseEntity.ok(productService.getProducts(page, pageSize, categoryId));
+    }
+
+    @GetMapping("/{id}/can-review")
+    public ResponseEntity<Map<String, Boolean>> canReview(@PathVariable Long id) {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            return ResponseEntity.ok(Map.of("canReview", false));
+        }
+        boolean allowed = productService.canReview(id, userId);
+        return ResponseEntity.ok(Map.of("canReview", allowed));
+    }
+
+    @PostMapping("/{id}/reviews")
+    public ResponseEntity<?> addReview(@PathVariable Long id, @RequestBody CreateReviewRequestDTO request) {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "Vui lòng đăng nhập để đánh giá"));
+        }
+        try {
+            request.setIdProduct(id);
+            ReviewDTO review = productService.addReview(userId, request);
+            return ResponseEntity.ok(review);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/{slug:.+}")
+    public ResponseEntity<com.ioc.internship.dto.ProductDTO> getProductBySlug(@PathVariable String slug) {
+        com.ioc.internship.dto.ProductDTO product = productService.getProductBySlug(slug);
+        if (product == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(product);
+    }
+
+    private Long getCurrentUserId() {
+        try {
+            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder
+                    .getContext().getAuthentication();
+            if (auth != null && auth.getPrincipal() instanceof com.ioc.internship.security.CustomUserDetails) {
+                return ((com.ioc.internship.security.CustomUserDetails) auth.getPrincipal()).getUser().getId();
+            }
+        } catch (Exception e) {
+            // Ignore
+        }
+        return null;
+    }
+}

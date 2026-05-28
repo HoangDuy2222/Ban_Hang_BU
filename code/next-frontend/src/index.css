@@ -141,6 +141,16 @@
   --transition-fast: 150ms;
   --transition-normal: 250ms;
   --transition-slow: 350ms;
+
+  /* =========================================
+     EXTRA CUSTOM PALETTE (Anti-hardcode)
+  ========================================= */
+  --orange: #fa8c16;
+  --success-green: #52c41a;
+  --hero-from: #0b1e40;
+  --hero-via: #1e4b8f;
+  --hero-to: #2167dd;
+  --light-blue: #eaeffa;
 }
 
 /* =========================================
@@ -224,6 +234,14 @@
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
   --shadow-high: var(--shadow-high);
+
+  /* Extra custom palette */
+  --color-orange: var(--orange);
+  --color-success-green: var(--success-green);
+  --color-hero-from: var(--hero-from);
+  --color-hero-via: var(--hero-via);
+  --color-hero-to: var(--hero-to);
+  --color-light-blue: var(--light-blue);
 }
 
 /* =========================================
@@ -312,7 +330,7 @@ div.ant-form-item-explain-error,
 .ant-form-item-explain-error,
 .ant-form-item-explain-error div,
 .ant-form-item-explain-error span {
-  color: #ba1a1a  !important;
+  color: var(--error) !important;
   font-size: 13px !important;
   margin-top: 4px !important;
   display: block !important;

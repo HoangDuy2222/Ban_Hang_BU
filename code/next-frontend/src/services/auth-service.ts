@@ -33,9 +33,12 @@ export const authService = {
   async logout(): Promise<void> {
     try {
       await axiosClient.post('/auth/logout');
+    } catch (error) {
+      console.warn('Logout API failed or not found, clearing local session anyway.', error);
     } finally {
       if (typeof window !== 'undefined') {
         localStorage.removeItem(USER_KEY);
+        localStorage.removeItem('pharmaflow_token');
         window.dispatchEvent(new Event('pharmaflow_auth_change'));
       }
     }
@@ -43,8 +46,10 @@ export const authService = {
 
   setSession(auth: AuthResponse): void {
     if (typeof window !== 'undefined') {
-      // Chỉ lưu thông tin user để hiển thị UI, không lưu Token vào localStorage
       localStorage.setItem(USER_KEY, JSON.stringify(auth.user));
+      if (auth.accessToken) {
+        localStorage.setItem('pharmaflow_token', auth.accessToken);
+      }
       window.dispatchEvent(new Event('pharmaflow_auth_change'));
     }
   },

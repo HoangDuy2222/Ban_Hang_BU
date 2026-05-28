@@ -1,98 +1,115 @@
-import React from 'react';
-import { Tabs, Button } from 'antd';
-import { Phone, Mail, Star } from 'lucide-react';
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import Image from 'next/image';
+import type { Product } from '@/types/product';
 import { APP_TEXT } from '@/constants/text';
 
-const { TabPane } = Tabs;
+interface ProductDetailsTabProps {
+  product: Product;
+}
 
-export const ProductDetailsTab = () => {
+const LINE_HEIGHT_PX = 28; // ~text-body-lg leading-relaxed
+const COLLAPSED_LINES = 15;
+
+export const ProductDetailsTab = ({ product }: ProductDetailsTabProps) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isClamped, setIsClamped] = useState(false);
+  const textRef = useRef<HTMLDivElement>(null); // Chuyển sang HTMLDivElement
+
+  useEffect(() => {
+    if (textRef.current) {
+      const fullHeight = textRef.current.scrollHeight;
+      setIsClamped(fullHeight > LINE_HEIGHT_PX * COLLAPSED_LINES);
+    }
+  }, [product.detail]);
+
   return (
     <div className="mt-xl">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-xl">
-        <div className="md:col-span-8 space-y-lg">
-          <Tabs 
-            defaultActiveKey="1" 
-            className="[&_.ant-tabs-nav::before]:border-outline-variant"
-            items={[
-              {
-                key: '1',
-                label: <span className="font-bold text-body-md">{APP_TEXT.PRODUCT.DESCRIPTION}</span>,
-                children: (
-                  <>
-                    <section className="space-y-md pt-sm">
-                      <h2 className="text-headline-md font-bold text-on-surface">{APP_TEXT.PRODUCT.DETAILS_TITLE} Augmentin 625mg</h2>
-                      <p className="text-body-lg text-on-surface-variant leading-relaxed">
-                        Augmentin 625mg là một loại kháng sinh phổ rộng, sự kết hợp giữa Amoxicillin và Acid Clavulanic. Sự kết hợp này giúp thuốc chống lại các loại vi khuẩn có khả năng tiết ra men beta-lactamase, từ đó mở rộng hiệu quả điều trị đối với nhiều chủng vi khuẩn đã kháng thuốc Amoxicillin đơn thuần.
-                      </p>
-                      <div className="bg-white border border-outline-variant rounded-xl p-lg space-y-sm">
-                        <h3 className="font-bold text-on-surface">Chỉ định:</h3>
-                        <ul className="list-disc pl-lg text-body-md text-on-surface-variant space-y-xs">
-                          <li>Nhiễm khuẩn đường hô hấp trên: Viêm xoang, viêm tai giữa, viêm amidan.</li>
-                          <li>Nhiễm khuẩn đường hô hấp dưới: Viêm phế quản cấp và mãn tính, viêm phổi thùy.</li>
-                          <li>Nhiễm khuẩn đường tiết niệu - sinh dục: Viêm bàng quang, viêm niệu đạo, viêm bể thận.</li>
-                          <li>Nhiễm khuẩn da và mô mềm: Nhọt, áp xe, nhiễm khuẩn vết thương.</li>
-                        </ul>
-                      </div>
-                    </section>
+      {/* Tab Simulation Header */}
+      <div className="border-b border-outline-variant mb-lg flex gap-md">
+        <span className="text-primary font-bold text-body-md border-b-2 border-primary pb-sm cursor-pointer transition-all">
+          {APP_TEXT.PRODUCT.PRODUCT_DETAIL_TAB_LABEL}
+        </span>
+      </div>
 
-                    <section className="space-y-md pt-lg mt-lg border-t border-outline-variant">
-                      <h2 className="text-headline-md font-bold text-on-surface">{APP_TEXT.PRODUCT.EXPERT_REVIEWS}</h2>
-                      <div className="flex flex-col gap-lg">
-                        <div className="bg-white p-lg rounded-xl border border-outline-variant">
-                          <div className="flex justify-between mb-sm">
-                            <div className="flex gap-md items-center">
-                              <div className="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center font-bold text-primary">NT</div>
-                              <div>
-                                <p className="font-bold text-on-surface">Nhà thuốc Tâm An</p>
-                                <p className="text-label-md text-on-surface-variant">Đối tác VIP - Đã mua 500+ sản phẩm</p>
-                              </div>
-                            </div>
-                            <div className="text-secondary flex gap-xs">
-                              {[1, 2, 3, 4, 5].map(star => <Star key={star} className="w-4 h-4 fill-current" />)}
-                            </div>
-                          </div>
-                          <p className="text-body-md text-on-surface-variant">
-                            Sản phẩm luôn có date xa, đóng gói cực kỳ cẩn thận. Chính sách giá sỉ cho số lượng lớn rất tốt, giúp nhà thuốc chúng tôi tối ưu hóa lợi nhuận. Sẽ tiếp tục ủng hộ lâu dài.
-                          </p>
-                        </div>
-                      </div>
-                    </section>
-                  </>
-                ),
-              },
-              {
-                key: '2',
-                label: <span className="text-body-md">{APP_TEXT.PRODUCT.INGREDIENTS}</span>,
-                children: <div className="p-md text-on-surface-variant">Thành phần chi tiết...</div>,
-              },
-              {
-                key: '3',
-                label: <span className="text-body-md">{APP_TEXT.PRODUCT.CUSTOMER_REVIEWS} (128)</span>,
-                children: <div className="p-md text-on-surface-variant">Đánh giá khách hàng...</div>,
-              },
-              {
-                key: '4',
-                label: <span className="text-body-md">{APP_TEXT.PRODUCT.FAQ}</span>,
-                children: <div className="p-md text-on-surface-variant">Câu hỏi thường gặp...</div>,
-              },
-            ]}
-          />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-xl">
+        {/* Left Side: Product Detailed Description */}
+        <div className="lg:col-span-8 space-y-md">
+          <h2 className="text-headline-sm font-bold text-on-surface">
+            {APP_TEXT.PRODUCT.PRODUCT_DETAIL_TITLE} {product.name.split('(')[0].trim()}
+          </h2>
+
+          {product.detail && (
+            <div className="space-y-sm">
+              <div
+                className="relative transition-all duration-300"
+                style={!isExpanded && isClamped ? { maxHeight: `${LINE_HEIGHT_PX * COLLAPSED_LINES}px`, overflow: 'hidden' } : undefined}
+              >
+                {/* Thay p thành div để chứa các block span/strong chuẩn SEO và hợp lệ HTML */}
+                <div
+                  ref={textRef}
+                  className="text-body-lg text-on-surface-variant leading-relaxed whitespace-pre-line"
+                >
+                  {product.detail.split('\n').map((line, index) => {
+                    // Điều kiện xác định dòng tiêu đề: Kết thúc bằng dấu ":" hoặc viết hoa ngắn
+                    const isHeader = line.trim().endsWith(':') || (line.trim().length > 0 && line.trim().length < 40 && !line.includes('.'));
+                    
+                    return (
+                      <span key={index} className="block min-h-[1rem]">
+                        {isHeader ? (
+                          <strong className="text-on-surface font-bold block mt-sm first:mt-0">
+                            {line}
+                          </strong>
+                        ) : (
+                          line
+                        )}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                {/* Gradient fade at bottom when collapsed (use theme token instead of hard-coded color) */}
+                {!isExpanded && isClamped && (
+                  <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-surface to-transparent pointer-events-none" />
+                )}
+              </div>
+
+              {/* Toggle button — only shown if text is long enough; centered under text */}
+              {isClamped && (
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => setIsExpanded(!isExpanded)}
+                    className="text-primary font-semibold text-body-md hover:opacity-80 inline-flex items-center gap-xs transition-all focus:outline-none"
+                  >
+                    {isExpanded ? (
+                      <>
+                        {APP_TEXT.PRODUCT.COLLAPSE} <ChevronUp className="w-4 h-4" />
+                      </>
+                    ) : (
+                      <>
+                        {APP_TEXT.PRODUCT.VIEW_MORE} <ChevronDown className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="md:col-span-4 space-y-lg mt-14">
-          <div className="bg-surface-container rounded-xl p-lg sticky top-24">
-            <h3 className="text-title-lg font-bold text-on-surface mb-md">{APP_TEXT.FOOTER.SUPPORT}</h3>
-            <p className="text-body-md text-on-surface-variant mb-lg">{APP_TEXT.FOOTER.SUPPORT_DESC}</p>
-            
-            <Button size="large" className="w-full mb-sm font-bold flex items-center justify-center gap-sm">
-              <Phone className="w-4 h-4 text-primary" />
-              {APP_TEXT.FOOTER.HOTLINE}
-            </Button>
-            
-            <Button type="primary" size="large" className="w-full font-bold flex items-center justify-center gap-sm">
-              <Mail className="w-4 h-4" />
-              {APP_TEXT.FOOTER.CONTACT_QUOTE}
-            </Button>
+        {/* Right Side: Advertisement Image */}
+        <div className="lg:col-span-4 mt-md lg:mt-0">
+          <div className="sticky top-24 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 group">
+            <Image
+              src={APP_TEXT.PRODUCT.AD_BANNER_SRC}
+              alt={APP_TEXT.PRODUCT.AD_BANNER_ALT}
+              width={600}
+              height={750}
+              className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
+              priority
+            />
           </div>
         </div>
       </div>

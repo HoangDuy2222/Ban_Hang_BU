@@ -4,6 +4,7 @@ import { AntdProvider } from '@/providers/antd-registry';
 import { APP_TEXT } from '@/constants/text';
 
 export const metadata: Metadata = {
+  
   title: APP_TEXT.META_TITLE,
   description: APP_TEXT.META_DESCRIPTION,
 };

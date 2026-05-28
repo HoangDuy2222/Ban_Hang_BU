@@ -39,7 +39,8 @@ public class SecurityConfig {
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
+        authProvider.setUserDetailsService(userDetailsService);
         
         authProvider.setPasswordEncoder(passwordEncoder());
         
@@ -65,6 +66,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(SystemConstants.API_USERS_PATTERN).permitAll()
+                        .requestMatchers("/api/v1/products/**", "/api/v1/categories/**").permitAll()
                         .anyRequest().authenticated()
                 );
         

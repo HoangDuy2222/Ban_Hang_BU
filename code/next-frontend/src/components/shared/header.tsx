@@ -2,13 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, ShoppingCart, User as UserIcon, MessageCircle, FileText, LogOut, ChevronDown } from 'lucide-react';
+import Image from 'next/image';
+import { Search, ShoppingCart, User as UserIcon, MessageCircle, FileText, LogOut, ChevronDown, ShieldAlert } from 'lucide-react';
 import { Button, message, Dropdown, MenuProps, Avatar } from 'antd';
 import { useRouter } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES, AUTH_EVENTS } from '@/constants/routes';
 import { authService } from '@/services/auth-service';
 import { User } from '@/types/auth';
+import { loginRequired } from '@/utils/text-utils';
 
 export const Header = () => {
   
@@ -19,7 +21,9 @@ export const Header = () => {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    setUser(authService.getUser());
+    void Promise.resolve().then(() => {
+      setUser(authService.getUser());
+    });
 
     const handleAuthChange = () => {
       setUser(authService.getUser());
@@ -40,7 +44,7 @@ export const Header = () => {
 
   const handleProtectedAction = (path: string, featureName: string) => {
     if (!user) {
-      messageApi.warning(APP_TEXT.HEADER.LOGIN_REQUIRED(featureName));
+      messageApi.warning(loginRequired(featureName));
       router.push(ROUTES.HOME);
     } else {
       router.push(path);
@@ -62,7 +66,7 @@ export const Header = () => {
     {
       key: 'forgot-password',
       label: <span className="font-medium">{APP_TEXT.HEADER.FORGOT_PASSWORD}</span>,
-      icon:  <UserIcon className="w-4 h-4" />,
+      icon:  <ShieldAlert className="w-4 h-4" />,
     },
       {
         type: 'divider',
@@ -83,12 +87,16 @@ export const Header = () => {
 
           {/* LEFT: Logo */}
           <div className="flex items-center shrink-0">
-            
-            <Link
-              href={ROUTES.HOME}
-              className="text-title-lg font-bold text-on-primary tracking-tight whitespace-nowrap hover:text-inverse-primary transition-colors duration-200"
-            >
-              {APP_TEXT.BRAND_NAME}
+            <Link href={ROUTES.HOME} className="flex items-center gap-3">
+              <Image
+                src="/img/logo1.png"
+                alt={APP_TEXT.BRAND_NAME}
+                width={100}
+                height={24}
+                className="object-contain"
+                priority
+              />
+              <span className="ml-1 text-on-primary font-bold text-2xl">{APP_TEXT.BRAND_NAME}</span>
             </Link>
           </div>
 
@@ -109,7 +117,7 @@ export const Header = () => {
                 href={ROUTES.HOME}
                 className="text-on-primary font-semibold text-sm border-b-2 border-on-primary pb-0.5"
               >
-                {APP_TEXT.HEADER.MEDICINES}
+                {APP_TEXT.HEADER.HOME}
               </Link>
               <Link href="#" className="text-inverse-primary text-sm font-medium hover:text-on-primary transition-colors duration-200">
                 {APP_TEXT.HEADER.HEALTH_CARE}
