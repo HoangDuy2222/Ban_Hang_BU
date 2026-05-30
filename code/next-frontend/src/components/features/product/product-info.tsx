@@ -117,12 +117,19 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
               <span className="font-semibold text-on-surface">{product.origin}</span>
             </div>
           )}
+          {product.brand && (
+            <div>
+              <span className="text-on-surface-variant">{APP_TEXT.PRODUCT.BRAND_LABEL} </span>
+              <span className="font-semibold text-on-surface">{product.brand}</span>
+            </div>
+          )}
           {product.unitName && (
             <div>
               <span className="text-on-surface-variant">{APP_TEXT.PRODUCT.UNIT_LABEL} </span>
               <span className="font-semibold text-on-surface">{product.unitName}</span>
             </div>
           )}
+
         </div>
 
         {/* Pricing Card */}

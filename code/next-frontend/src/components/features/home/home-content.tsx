@@ -223,7 +223,8 @@ export const HomeContent = () => {
               >
                 <div className="relative overflow-hidden rounded-full p-2.5 sm:p-3 bg-surface-container group-hover:scale-110 transition-transform">
                   <Image
-                    loader={imageLoader}
+                    //loader={imageLoader}
+                    unoptimized
                     src={cat.image?.trim() || '/img/logo.png'}
                     alt={cat.name}
                     width={40}

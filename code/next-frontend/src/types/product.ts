@@ -3,6 +3,7 @@ export interface Category {
   name: string;
   slug: string;
   image?: string;
+  parentId?: number;
 }
 
 export interface PriceTier {

@@ -93,7 +93,7 @@ export const Header = () => {
                 alt={APP_TEXT.BRAND_NAME}
                 width={100}
                 height={24}
-                className="object-contain"
+                style={{ width: 'auto', height: 'auto' }}
                 priority
               />
               <span className="ml-1 text-on-primary font-bold text-2xl">{APP_TEXT.BRAND_NAME}</span>

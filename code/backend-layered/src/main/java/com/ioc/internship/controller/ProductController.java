@@ -8,6 +8,7 @@ import com.ioc.internship.service.ProductService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -28,8 +29,16 @@ public class ProductController {
     public ResponseEntity<ProductsPageResponseDTO> getProducts(
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "8") Integer pageSize,
-            @RequestParam(required = false) Long categoryId) {
-        return ResponseEntity.ok(productService.getProducts(page, pageSize, categoryId));
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) List<String> brands,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice) {
+        return ResponseEntity.ok(productService.getProducts(page, pageSize, categoryId, brands, minPrice, maxPrice));
+    }
+
+    @GetMapping("/brands")
+    public ResponseEntity<List<String>> getBrands() {
+        return ResponseEntity.ok(productService.getBrands());
     }
 
     @GetMapping("/{id}/can-review")

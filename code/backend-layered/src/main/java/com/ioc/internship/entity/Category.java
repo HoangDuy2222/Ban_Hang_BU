@@ -21,6 +21,9 @@ public class Category {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "parent_id")
+    private Long parentId;
+
     @Column(name = "status")
     private Integer status = 1;
 
@@ -36,30 +39,83 @@ public class Category {
     @Column(name = "update_date", insertable = false, updatable = false)
     private LocalDateTime updateDate;
 
-    public Long getIdCategory() { return idCategory; }
-    public void setIdCategory(Long idCategory) { this.idCategory = idCategory; }
+    public Long getIdCategory() {
+        return idCategory;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public void setIdCategory(Long idCategory) {
+        this.idCategory = idCategory;
+    }
 
-    public String getImage() { return image; }
-    public void setImage(String image) { this.image = image; }
+    public String getName() {
+        return name;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public Integer getStatus() { return status; }
-    public void setStatus(Integer status) { this.status = status; }
+    public String getImage() {
+        return image;
+    }
 
-    public Integer getCreateBy() { return createBy; }
-    public void setCreateBy(Integer createBy) { this.createBy = createBy; }
+    public void setImage(String image) {
+        this.image = image;
+    }
 
-    public LocalDateTime getCreateDate() { return createDate; }
-    public void setCreateDate(LocalDateTime createDate) { this.createDate = createDate; }
+    public String getDescription() {
+        return description;
+    }
 
-    public Integer getUpdateBy() { return updateBy; }
-    public void setUpdateBy(Integer updateBy) { this.updateBy = updateBy; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-    public LocalDateTime getUpdateDate() { return updateDate; }
-    public void setUpdateDate(LocalDateTime updateDate) { this.updateDate = updateDate; }
+    public Long getParentId() {
+        return parentId;
+    }
+
+    public void setParentId(Long parentId) {
+        this.parentId = parentId;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public Integer getCreateBy() {
+        return createBy;
+    }
+
+    public void setCreateBy(Integer createBy) {
+        this.createBy = createBy;
+    }
+
+    public LocalDateTime getCreateDate() {
+        return createDate;
+    }
+
+    public void setCreateDate(LocalDateTime createDate) {
+        this.createDate = createDate;
+    }
+
+    public Integer getUpdateBy() {
+        return updateBy;
+    }
+
+    public void setUpdateBy(Integer updateBy) {
+        this.updateBy = updateBy;
+    }
+
+    public LocalDateTime getUpdateDate() {
+        return updateDate;
+    }
+
+    public void setUpdateDate(LocalDateTime updateDate) {
+        this.updateDate = updateDate;
+    }
 }

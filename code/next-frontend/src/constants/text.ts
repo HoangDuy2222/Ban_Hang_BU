@@ -87,6 +87,7 @@ export const APP_TEXT = {
     MEDICINES: 'Medicines',
   },
   PRODUCT: {
+    BRAND_LABEL: 'Thương hiệu:',
     ANTIBIOTIC: 'Kháng Sinh',
     IN_STOCK: 'Còn hàng',
     REVIEWS: 'đánh giá',
@@ -120,7 +121,7 @@ export const APP_TEXT = {
     QUOTE_SUCCESS: 'Yêu cầu báo giá đã được gửi tới bộ phận bán sỉ!',
     RATING_SUMMARY: '{star} ({count})',
     WHOLESALE_TIER_RANGE: '{min}{range}',
-    BANNER_IMAGE_ALT: 'Banner quảng cáo',
+
     STOCK_COUNT: '{status} ({quantity} {unit})',
     REVIEW_COUNT: '({count} {reviews})',
     SAVE_PERCENT: '{percent}%',
@@ -129,7 +130,7 @@ export const APP_TEXT = {
     VIEW_MORE: 'Xem thêm',
     COLLAPSE: 'Thu gọn',
     AD_BANNER_ALT: 'Ưu đãi đặc quyền cho đối tác sỉ',
-    AD_BANNER_SRC: '/ads/pharmacy-ad-banner.png',
+
     ORIGIN_LABEL: 'Xuất xứ:',
     UNIT_LABEL: 'Đơn vị tính:',
     STOCK_UNIT: 'đơn vị',
@@ -139,14 +140,14 @@ export const APP_TEXT = {
   },
   AUTH: {
     LOGIN: 'Đăng nhập',
-    LOGIN_NULL:'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.',
-    LOGIN_ERROR:"Login error:",
-    HELLO:'Chào mừng trở lại ',
+    LOGIN_NULL: 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.',
+    LOGIN_ERROR: "Login error:",
+    HELLO: 'Chào mừng trở lại ',
     REGISTER: 'Đăng ký',
     FORGOT_PASSWORD: 'Quên mật khẩu?',
     FORGOT_PASSWORD_DESC: 'Đừng lo lắng, chúng tôi sẽ gửi cho bạn hướng dẫn để đặt lại mật khẩu.',
     EMAIL_PHONE_LABEL: 'Email hoặc Số điện thoại',
-    EMAIL_LABEL:'Vui lòng nhập email',
+    EMAIL_LABEL: 'Vui lòng nhập email',
     EMAIL_PHONE_PLACEHOLDER: 'shop@gmail.vn',
     PASSWORD: 'Mật khẩu',
     NEXT_STEP: 'Tiếp theo',
@@ -192,11 +193,11 @@ export const APP_TEXT = {
     PASSWORD_MISMATCH: 'Mật khẩu xác nhận không khớp!',
     LOGIN_NOW: 'Đăng nhập ngay',
     TEXT_BANNER: 'Giải pháp mua sắm thuận tiện ',
-    TEXT_BANNER_1:'Kết nối mọi người nền tảng công nghệ hiện đại nhất.',
-    HELP:'Bạn cần giúp đỡ?',
-    FORGOT_1:'Khôi phục quyền truy cập',
+    TEXT_BANNER_1: 'Kết nối mọi người nền tảng công nghệ hiện đại nhất.',
+    HELP: 'Bạn cần giúp đỡ?',
+    FORGOT_1: 'Khôi phục quyền truy cập',
     GOOGLE_IMG: 'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg',
-    GOOGLE:"Google",
+    GOOGLE: "Google",
 
 
     AUTH_FOOTER: {
@@ -206,7 +207,7 @@ export const APP_TEXT = {
       BLOG: 'DShop Blog',
       GUIDE: 'Hướng dẫn mua hàng',
       DOWNLOAD_APP: 'LIÊN HỆ NGAY',
-     
+
       FACEBOOK_EMBED_URL: 'https://www.facebook.com/totoroshop2020',
     },
     REGISTER_BANNER_TITLE: 'Mua sắm với mức giá ưu đãi',
@@ -216,5 +217,28 @@ export const APP_TEXT = {
     RESET_BANNER_DESC: 'Thiết lập lại mật khẩu để tiếp tục truy cập vào hệ thống của DShop một cách an toàn.',
     LOADING: 'Đang tải...',
     INVALID_TOKEN: 'Token không hợp lệ hoặc đã hết hạn.',
+  },
+  CATEGORY: {
+    TITLE: 'Danh mục',
+    FILTER_TITLE: 'Bộ lọc',
+    PRICE_FILTER_TITLE: 'Khoảng giá',
+    BRAND_FILTER_TITLE: 'Thương hiệu',
+    APPLY_FILTER: 'Áp dụng bộ lọc',
+    RESET_FILTER: 'Xoá bộ lọc',
+    EMPTY_PRODUCTS: 'Không tìm thấy sản phẩm nào.',
+    BANNER_ALT: 'Banner danh mục',
+    ADD_TO_CART_SUCCESS: 'Đã thêm {name} vào giỏ hàng',
+    PRICE_UNDER_100: 'Dưới 100.000đ',
+    PRICE_100_500: '100.000đ - 500.000đ',
+    PRICE_OVER_500: 'Trên 500.000đ',
+    BRAND_DHG: 'Dược Hậu Giang',
+    BRAND_TRAPHACO: 'Traphaco',
+    BRAND_OPC: 'OPC Pharma',
+    SUBCAT_HERBAL: 'Dược phẩm thảo dược',
+    SUBCAT_CARDIO: 'Thuốc tim mạch',
+    SUBCAT_DIGEST: 'Thuốc tiêu hóa',
+    CUSTOM_PRICE_TITLE: 'Hoặc tự nhập khoảng giá (VNĐ):',
+    PRICE_FROM: 'Từ',
+    PRICE_TO: 'Đến',
   }
 };

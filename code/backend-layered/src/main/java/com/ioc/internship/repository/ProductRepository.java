@@ -8,10 +8,25 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import org.springframework.data.repository.query.Param;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findByCategory_IdCategory(Long categoryId, Pageable pageable);
+
+    @Query("SELECT p FROM Product p WHERE " +
+           "(:categoryId IS NULL OR p.category.idCategory = :categoryId OR p.category.parentId = :categoryId) AND " +
+           "(:brands IS NULL OR p.brand IN :brands) AND " +
+           "(:minPrice IS NULL OR CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END >= :minPrice) AND " +
+           "(:maxPrice IS NULL OR CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END <= :maxPrice)")
+    Page<Product> findProductsWithFilters(@Param("categoryId") Long categoryId, 
+                                          @Param("brands") List<String> brands, 
+                                          @Param("minPrice") Double minPrice, 
+                                          @Param("maxPrice") Double maxPrice, 
+                                          Pageable pageable);
+
+    @Query("SELECT DISTINCT p.brand FROM Product p WHERE p.brand IS NOT NULL AND TRIM(p.brand) != '' ORDER BY p.brand")
+    List<String> findDistinctBrands();
 
     @Query("SELECT p FROM Product p WHERE p.promotion IS NOT NULL AND p.promotionPrice < p.price AND p.status = 1")
     List<Product> findFlashSales(Pageable pageable);

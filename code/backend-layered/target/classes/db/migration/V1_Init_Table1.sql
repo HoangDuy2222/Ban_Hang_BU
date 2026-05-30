@@ -2,14 +2,14 @@
 DROP TABLE IF EXISTS user_role CASCADE;
 DROP TABLE IF EXISTS role CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
-
-
+DROP TABLE IF EXISTS product_images  CASCADE;
+DROP TABLE IF EXISTS categories  CASCADE;
 
 -- ========================================================
 -- 1. BẢNG ĐỘC LẬP (Không phụ thuộc khóa ngoại)
 -- ========================================================
 
-CREATE TABLE roles (
+CREATE TABLE role (
     id_role SERIAL PRIMARY KEY,
     role_name VARCHAR(100) NOT NULL
 );
@@ -19,6 +19,7 @@ CREATE TABLE categories (
     name VARCHAR(255) NOT NULL,
     image TEXT,
     description TEXT,
+	parent_id INT REFERENCES categories(id_category) ON DELETE CASCADE,
     status INT DEFAULT 1,
     create_by INT,
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -111,7 +112,7 @@ CREATE TABLE products (
 CREATE TABLE product_images (
     id_image SERIAL PRIMARY KEY,
     id_product INT REFERENCES products(id_product) ON DELETE CASCADE,
-    url_image TEXT NOT NULL,
+    url_image TEXT NULL,
     primary_image BOOLEAN DEFAULT FALSE,
     sort_order INT DEFAULT 0,
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -239,3 +240,4 @@ CREATE TABLE messages (
     status INT DEFAULT 1,
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+

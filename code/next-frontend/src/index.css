@@ -326,7 +326,7 @@ body {
 }
 
 /* Ép màu cho thông báo lỗi của Ant Design - Cấp độ cao nhất */
-div.ant-form-item-explain-error, 
+div.ant-form-item-explain-error,
 .ant-form-item-explain-error,
 .ant-form-item-explain-error div,
 .ant-form-item-explain-error span {

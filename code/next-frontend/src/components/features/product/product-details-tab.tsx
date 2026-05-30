@@ -47,7 +47,7 @@ export const ProductDetailsTab = ({ product }: ProductDetailsTabProps) => {
                 className="relative transition-all duration-300"
                 style={!isExpanded && isClamped ? { maxHeight: `${LINE_HEIGHT_PX * COLLAPSED_LINES}px`, overflow: 'hidden' } : undefined}
               >
-                {/* Thay p thành div để chứa các block span/strong chuẩn SEO và hợp lệ HTML */}
+
                 <div
                   ref={textRef}
                   className="text-body-lg text-on-surface-variant leading-relaxed whitespace-pre-line"
@@ -55,7 +55,7 @@ export const ProductDetailsTab = ({ product }: ProductDetailsTabProps) => {
                   {product.detail.split('\n').map((line, index) => {
                     // Điều kiện xác định dòng tiêu đề: Kết thúc bằng dấu ":" hoặc viết hoa ngắn
                     const isHeader = line.trim().endsWith(':') || (line.trim().length > 0 && line.trim().length < 40 && !line.includes('.'));
-                    
+
                     return (
                       <span key={index} className="block min-h-[1rem]">
                         {isHeader ? (
@@ -103,7 +103,7 @@ export const ProductDetailsTab = ({ product }: ProductDetailsTabProps) => {
         <div className="lg:col-span-4 mt-md lg:mt-0">
           <div className="sticky top-24 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 group">
             <Image
-              src={APP_TEXT.PRODUCT.AD_BANNER_SRC}
+              src="/ads/pharmacy-ad-banner.png"
               alt={APP_TEXT.PRODUCT.AD_BANNER_ALT}
               width={600}
               height={750}

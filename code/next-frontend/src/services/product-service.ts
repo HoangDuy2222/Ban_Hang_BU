@@ -34,15 +34,28 @@ export const productService = {
     return data.items;
   },
 
+  async getBrands(): Promise<string[]> {
+    const res = await fetch(`${getBaseUrl()}/api/v1/products/brands`, { cache: 'no-store' });
+    return parseJson<string[]>(res);
+  },
+
   async getProducts(params?: {
     page?: number;
     pageSize?: number;
     categoryId?: number | null;
+    brands?: string[] | null;
+    minPrice?: number | null;
+    maxPrice?: number | null;
   }): Promise<ProductsPageResponse> {
     const search = new URLSearchParams();
     if (params?.page) search.set('page', String(params.page));
     if (params?.pageSize) search.set('pageSize', String(params.pageSize));
     if (params?.categoryId) search.set('categoryId', String(params.categoryId));
+    if (params?.brands && params.brands.length > 0) {
+      params.brands.forEach(b => search.append('brands', b));
+    }
+    if (params?.minPrice) search.set('minPrice', String(params.minPrice));
+    if (params?.maxPrice) search.set('maxPrice', String(params.maxPrice));
 
     const qs = search.toString();
     const res = await fetch(`${getBaseUrl()}/api/v1/products${qs ? `?${qs}` : ''}`, { cache: 'no-store' });

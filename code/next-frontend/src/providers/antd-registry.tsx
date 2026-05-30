@@ -35,6 +35,9 @@ export function AntdProvider({
             colorSuccess: 'var(--tertiary)',
             colorWarning: 'var(--secondary-container)',
             colorError: 'var(--error)', 
+            colorErrorBg: 'var(--error-container)',
+            colorErrorBorder: 'var(--error)',
+            colorErrorText: 'var(--error)',
             colorInfo: 'var(--primary)',
 
             colorBgBase: 'var(--background)',

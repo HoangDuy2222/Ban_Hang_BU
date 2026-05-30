@@ -84,18 +84,14 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductsPageResponseDTO getProducts(Integer page, Integer pageSize, Long categoryId) {
+    public ProductsPageResponseDTO getProducts(Integer page, Integer pageSize, Long categoryId, List<String> brands, Double minPrice, Double maxPrice) {
         int pageIndex = (page != null && page > 0) ? page - 1 : 0;
         int size = (pageSize != null && pageSize > 0) ? pageSize : 8;
 
-        Pageable pageable = PageRequest.of(pageIndex, size);
-        Page<Product> productPage;
+        List<String> validBrands = (brands != null && !brands.isEmpty()) ? brands : null;
 
-        if (categoryId != null) {
-            productPage = productRepository.findByCategory_IdCategory(categoryId, pageable);
-        } else {
-            productPage = productRepository.findAll(pageable);
-        }
+        Pageable pageable = PageRequest.of(pageIndex, size);
+        Page<Product> productPage = productRepository.findProductsWithFilters(categoryId, validBrands, minPrice, maxPrice, pageable);
 
         ProductsPageResponseDTO response = new ProductsPageResponseDTO();
         response.setItems(productPage.getContent().stream().map(this::mapToDTO).collect(Collectors.toList()));
@@ -109,7 +105,13 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<CategoryDTO> getCategories() {
-        return categoryRepository.findAll().stream().map(this::mapToCategoryDTO).collect(Collectors.toList());
+        return categoryRepository.findAll().stream().map(this::mapToCategoryDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<String> getBrands() {
+        return productRepository.findDistinctBrands();
     }
 
     @Override
@@ -222,7 +224,8 @@ public class ProductServiceImpl implements ProductService {
 
         dto.setStatus(product.getStatus());
         dto.setFeatured(product.getStar() != null && product.getStar() >= 4);
-        dto.setFlashSale(product.getPromotionPrice() != null && product.getPromotionPrice().compareTo(product.getPrice()) < 0);
+        dto.setFlashSale(
+                product.getPromotionPrice() != null && product.getPromotionPrice().compareTo(product.getPrice()) < 0);
         dto.setHotDeal(product.getStar() != null && product.getStar() == 5);
         dto.setWholesale(product.getPriceLists() != null && !product.getPriceLists().isEmpty());
 
@@ -299,6 +302,7 @@ public class ProductServiceImpl implements ProductService {
         dto.setName(category.getName());
         dto.setSlug(category.getName().toLowerCase().replace(" ", "-"));
         dto.setImage(category.getImage());
+        dto.setParentId(category.getParentId());
         return dto;
     }
 

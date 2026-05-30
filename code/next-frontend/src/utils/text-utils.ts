@@ -43,3 +43,14 @@ export function reviewCount(count: number) {
 export function savePercent(percent: number) {
   return `${percent}%`;
 }
+
+export function normalizeSlug(str: string): string {
+  if (!str) return '';
+  return str
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
