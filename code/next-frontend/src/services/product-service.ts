@@ -39,23 +39,36 @@ export const productService = {
     return parseJson<string[]>(res);
   },
 
+  async getOrigins(): Promise<string[]> {
+    const res = await fetch(`${getBaseUrl()}/api/v1/products/origins`, { cache: 'no-store' });
+    return parseJson<string[]>(res);
+  },
+
   async getProducts(params?: {
     page?: number;
     pageSize?: number;
+    keyword?: string | null;
     categoryId?: number | null;
     brands?: string[] | null;
+    origins?: string[] | null;
     minPrice?: number | null;
     maxPrice?: number | null;
+    sortBy?: string | null;
   }): Promise<ProductsPageResponse> {
     const search = new URLSearchParams();
     if (params?.page) search.set('page', String(params.page));
     if (params?.pageSize) search.set('pageSize', String(params.pageSize));
+    if (params?.keyword) search.set('keyword', params.keyword);
     if (params?.categoryId) search.set('categoryId', String(params.categoryId));
     if (params?.brands && params.brands.length > 0) {
       params.brands.forEach(b => search.append('brands', b));
     }
+    if (params?.origins && params.origins.length > 0) {
+      params.origins.forEach(o => search.append('origins', o));
+    }
     if (params?.minPrice) search.set('minPrice', String(params.minPrice));
     if (params?.maxPrice) search.set('maxPrice', String(params.maxPrice));
+    if (params?.sortBy) search.set('sortBy', params.sortBy);
 
     const qs = search.toString();
     const res = await fetch(`${getBaseUrl()}/api/v1/products${qs ? `?${qs}` : ''}`, { cache: 'no-store' });

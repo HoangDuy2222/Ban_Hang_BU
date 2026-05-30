@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -84,14 +85,27 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductsPageResponseDTO getProducts(Integer page, Integer pageSize, Long categoryId, List<String> brands, Double minPrice, Double maxPrice) {
+    public ProductsPageResponseDTO getProducts(Integer page, Integer pageSize, String keyword, Long categoryId, List<String> brands, List<String> origins, Double minPrice, Double maxPrice, String sortBy) {
         int pageIndex = (page != null && page > 0) ? page - 1 : 0;
         int size = (pageSize != null && pageSize > 0) ? pageSize : 8;
 
+        String validKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
+        String keywordPattern = validKeyword == null
+                ? null
+                : "%" + validKeyword.toLowerCase(Locale.ROOT) + "%";
         List<String> validBrands = (brands != null && !brands.isEmpty()) ? brands : null;
+        List<String> validOrigins = (origins != null && !origins.isEmpty()) ? origins : null;
 
         Pageable pageable = PageRequest.of(pageIndex, size);
-        Page<Product> productPage = productRepository.findProductsWithFilters(categoryId, validBrands, minPrice, maxPrice, pageable);
+        Page<Product> productPage;
+        
+        if ("price_asc".equalsIgnoreCase(sortBy)) {
+            productPage = productRepository.findProductsWithFiltersSortByPriceAsc(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, pageable);
+        } else if ("price_desc".equalsIgnoreCase(sortBy)) {
+            productPage = productRepository.findProductsWithFiltersSortByPriceDesc(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, pageable);
+        } else {
+            productPage = productRepository.findProductsWithFilters(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, pageable);
+        }
 
         ProductsPageResponseDTO response = new ProductsPageResponseDTO();
         response.setItems(productPage.getContent().stream().map(this::mapToDTO).collect(Collectors.toList()));
@@ -112,6 +126,11 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<String> getBrands() {
         return productRepository.findDistinctBrands();
+    }
+
+    @Override
+    public List<String> getOrigins() {
+        return productRepository.findDistinctOrigins();
     }
 
     @Override

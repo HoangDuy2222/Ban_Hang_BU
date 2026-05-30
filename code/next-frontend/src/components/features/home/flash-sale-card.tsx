@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ProductCard } from '@/components/features/common/product-card'; 
+import { ProductCard } from '@/components/features/home/product-card';
 import type { Product } from '@/types/product';
 
 interface FlashSaleCardProps {
@@ -12,9 +12,9 @@ interface FlashSaleCardProps {
 export function FlashSaleCard({ product, onAddToCart }: FlashSaleCardProps) {
   return (
     <div className="min-w-[260px] sm:min-w-0 snap-start shrink-0 sm:shrink">
-      <ProductCard 
-        product={product} 
-        onAddToCart={onAddToCart} 
+      <ProductCard
+        product={product}
+        onAddToCart={onAddToCart}
         imageSizes="(max-width: 768px) 280px, 33vw"
       />
     </div>

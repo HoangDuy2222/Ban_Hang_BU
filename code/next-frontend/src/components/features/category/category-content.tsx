@@ -8,7 +8,7 @@ import { Button, Checkbox, Pagination, Spin, message, Alert, InputNumber } from 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { productService } from '@/services/product-service';
 import type { Category, Product } from '@/types/product';
-import { ProductCard } from '@/components/features/common/product-card';
+import { ProductCard } from '@/components/features/home/product-card';
 import { APP_TEXT } from '@/constants/text';
 import { normalizeSlug } from '@/utils/text-utils';
 

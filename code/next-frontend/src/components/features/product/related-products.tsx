@@ -1,6 +1,6 @@
 import React from 'react';
 import { APP_TEXT } from '@/constants/text';
-import { ProductCard } from '@/components/features/common/product-card';
+import { ProductCard } from '@/components/features/home/product-card';
 import type { Product } from '@/types/product';
 
 interface RelatedProductsProps {
@@ -21,7 +21,7 @@ export const RelatedProducts = ({ products = [], excludeSlug = '', limit = 5, on
       <h2 className="text-primary text-headline-sm font-bold text-on-surface mb-lg">
         {APP_TEXT.PRODUCT.RELATED_PRODUCTS}
       </h2>
-      
+
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-md">
         {items.map((product) => (
           <ProductCard

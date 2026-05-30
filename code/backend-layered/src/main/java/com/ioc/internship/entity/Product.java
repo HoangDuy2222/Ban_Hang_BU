@@ -14,7 +14,7 @@ public class Product {
     @Column(name = "id_product")
     private Long idProduct;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, columnDefinition = "varchar(255)")
     private String name;
 
     @Column(name = "sku", unique = true)

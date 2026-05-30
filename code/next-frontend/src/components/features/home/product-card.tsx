@@ -3,79 +3,82 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Star } from 'lucide-react';
 import { Button } from 'antd';
 import type { Product } from '@/types/product';
 import { APP_TEXT } from '@/constants/text';
-import { formatCompactVnd, productHref } from '@/utils/format';
+import { discountPercent, formatVnd, productHref } from '@/utils/format';
+import { ratingSummary } from '@/utils/text-utils';
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: (name: string) => void;
+  onAddToCart?: (name: string) => void;
+  imageSizes?: string;
 }
 
-function wholesalePrice(product: Product): number | null {
-  const tier = product.priceTiers?.[0]?.sellingPrice;
-  if (tier) return tier;
-  if (product.promotionPrice && product.promotionPrice > product.price * 2) {
-    return product.promotionPrice;
-  }
-  return product.promotionPrice ?? null;
-}
-
-export function ProductCard({ product, onAddToCart }: ProductCardProps) {
-  const wholesale = wholesalePrice(product);
+export function ProductCard({
+  product,
+  onAddToCart,
+  imageSizes = "(max-width: 768px) 280px, 33vw"
+}: ProductCardProps) {
+  const salePrice = product.promotionPrice ?? product.price;
+  const discount = discountPercent(product.price, product.promotionPrice);
 
   return (
-    <article className="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl overflow-hidden hover:shadow-lg hover:border-primary/50 transition-all flex flex-col h-full group">
-      <Link
-        href={productHref(product.slug)}
-        className="relative aspect-square w-full bg-surface-container overflow-hidden p-4 flex items-center justify-center"
-      >
+    /* Thêm class h-full để card con tự động kéo dãn bằng chiều cao của hàng grid */
+    <article className="flex flex-col h-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden hover:shadow-md transition-all group duration-200">
+      <div className="relative aspect-[4/3] w-full bg-surface-container overflow-hidden">
         <Image
-          src={product.imageUrl?.trim() || '/img/logo.png'}
+          src={product.imageUrl || '/img/logo.png'}
           alt={product.name}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-contain group-hover:scale-105 transition-transform duration-300 p-2"
+          sizes={imageSizes}
+          className="object-cover group-hover:scale-105 transition-transform duration-300"
+          referrerPolicy="no-referrer"
         />
-        <span className="absolute top-3 right-3 bg-primary/10 text-primary px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider z-10">
-          {product.categoryName}
-        </span>
-      </Link>
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4 border-t border-outline-variant/30">
-        <div className="space-y-2">
-          <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider line-clamp-1">
+        {discount && (
+          <span className="absolute top-3 left-3 bg-orange text-on-primary px-2 py-0.5 rounded text-xs font-bold shadow-sm">
+            {discount}
+          </span>
+        )}
+      </div>
+
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+        <div className="space-y-1">
+          <span className="text-[11px] font-bold text-primary uppercase tracking-wider line-clamp-1">
             {product.categoryName}
           </span>
-          <Link href={productHref(product.slug)}>
-            <h3 className="font-bold text-base sm:text-lg text-on-surface hover:text-primary transition-colors line-clamp-2">
+          <Link href={productHref(product.slug)} className="block">
+            {/* FIX CHÍNH: Thêm h-[40px] (hoặc h-10) để cố định khoảng trống cho 2 dòng chữ tiêu đề */}
+            <h3
+              className="font-semibold text-on-surface hover:text-primary transition-colors line-clamp-2 text-sm h-[40px] leading-5"
+              title={product.name}
+            >
               {product.name}
             </h3>
           </Link>
+          <div className="flex items-center gap-1 text-xs text-secondary">
+            <Star className="w-3.5 h-3.5 fill-current text-orange" />
+            <span className="font-medium text-on-surface-variant">
+              {ratingSummary(product.star, product.reviewCount)}
+            </span>
+          </div>
         </div>
-        <div className="space-y-3 pt-2 border-t border-outline-variant/40">
-          <div className="grid grid-cols-2 gap-2 bg-surface-container-low p-3 rounded-xl border border-outline-variant/40 text-center">
-            <div className="border-r border-outline-variant/40">
-              <span className="block text-[10px] text-on-surface-variant uppercase font-medium">
-                {APP_TEXT.PRODUCT.RETAIL_PRICE_SHORT}
-              </span>
-              <span className="font-bold text-on-surface text-sm sm:text-base">{formatCompactVnd(product.promotionPrice ?? product.price)}</span>
-            </div>
-            <div>
-              <span className="block text-[10px] text-primary uppercase font-bold">
-                {APP_TEXT.PRODUCT.WHOLESALE_PRICE_SHORT}
-              </span>
-              <span className="font-bold text-primary text-sm sm:text-base">
-                {wholesale ? formatCompactVnd(wholesale) : APP_TEXT.PRODUCT.PRICE_UNAVAILABLE}
-              </span>
-            </div>
+
+        <div className="space-y-2 pt-2 border-t border-outline-variant/30">
+          {/* FIX PHỤ: Thêm h-6 để khu vực hiển thị giá luôn có chiều cao bằng nhau kể cả khi không có giá sale */}
+          <div className="flex flex-wrap items-baseline gap-2 h-6 overflow-hidden">
+            <span className="text-price-lg font-bold text-primary">{formatVnd(salePrice)}</span>
+            {product.promotionPrice && (
+              <span className="text-xs text-outline line-through">{formatVnd(product.price)}</span>
+            )}
           </div>
           <Button
-            type="default"
-            onClick={() => onAddToCart(product.name)}
-            className="w-full h-10 sm:h-11 text-primary border-primary font-bold hover:bg-primary hover:text-on-primary transition-colors shadow-sm"
+            type="primary"
+            onClick={() => onAddToCart?.(product.name)}
+            className="w-full bg-primary hover:bg-primary-container text-on-primary font-semibold h-9 shadow-sm border-none"
           >
-            {APP_TEXT.HOME.CHOOSE_VARIANT}
+            {APP_TEXT.PRODUCT.ADD_TO_CART}
           </Button>
         </div>
       </div>

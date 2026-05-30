@@ -5,11 +5,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Zap, Flame, ArrowRight } from 'lucide-react';
 import { Button, InputNumber, message, Progress, Tag, Alert, Spin } from 'antd';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { authService } from '@/services/auth-service';
 import { productService } from '@/services/product-service';
 import { User } from '@/types/auth';
-import type { Category, FeaturedHomeResponse, Product } from '@/types/product';
+import type { Category, FeaturedHomeResponse, PriceTier, Product } from '@/types/product';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES, AUTH_EVENTS } from '@/constants/routes';
 import { useCountdown } from '@/hooks/use-countdown';
@@ -17,13 +17,95 @@ import { HomeSkeleton } from '@/components/features/home/home-skeleton';
 import { FlashSaleCard } from '@/components/features/home/flash-sale-card';
 import { ProductCard } from '@/components/features/home/product-card';
 import { formatVnd, productHref } from '@/utils/format';
-import { addedToCart, addedToWholesale, soldLabel, viewMoreProducts } from '@/utils/text-utils';
+import {
+  addedToCart,
+  addedToWholesale,
+  normalizeSlug,
+  soldLabel,
+  viewMoreProducts,
+  wholesaleTierRange,
+} from '@/utils/text-utils';
 
-import { normalizeSlug } from '@/utils/text-utils';
-import { useSearchParams } from 'next/navigation';
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-const imageLoader = ({ src }: { src: string }) => src;
+function getCategoryPath(categories: Category[], id: number): string {
+  const cat = categories.find((c) => c.id === id);
+  if (!cat) return ROUTES.DEFAULT_CATEGORIES_SLUG;
+  if (cat.parentId) {
+    const parent = categories.find((c) => c.id === cat.parentId);
+    if (parent) {
+      return `/category/${normalizeSlug(parent.slug)}/${normalizeSlug(cat.slug)}`;
+    }
+  }
+  return `/category/${normalizeSlug(cat.slug)}`;
+}
+
+function resolveWholesaleCategoryId(products: Product[]): number | null {
+  const tally = new Map<number, number>();
+  for (const product of products) {
+    if (product.categoryId != null) {
+      tally.set(product.categoryId, (tally.get(product.categoryId) ?? 0) + 1);
+    }
+  }
+  let categoryId: number | null = null;
+  let maxCount = 0;
+  for (const [id, count] of tally) {
+    if (count > maxCount) {
+      maxCount = count;
+      categoryId = id;
+    }
+  }
+  return categoryId;
+}
+
+function WholesalePriceList({ tiers, retailPrice }: { tiers?: PriceTier[]; retailPrice: number }) {
+  const sortedTiers = tiers?.length ? [...tiers].sort((a, b) => a.minQuantity - b.minQuantity) : [];
+
+  return (
+    <div className="space-y-2 pt-3 sm:pt-4 border-t border-on-primary/10 text-sm">
+      {sortedTiers.length > 0 && (
+        <p className="text-inverse-primary/80 text-xs font-semibold uppercase tracking-wide">
+          {APP_TEXT.PRODUCT.WHOLESALE_PRICING}
+        </p>
+      )}
+      {sortedTiers.map((tier) => (
+        <div key={tier.priceType} className="flex justify-between items-center gap-2">
+          <span className="text-inverse-primary/90">
+            {wholesaleTierRange(tier.minQuantity, tier.maxQuantity ?? undefined)} {APP_TEXT.PRODUCT.BOX}
+          </span>
+          <span className="font-bold text-success-green text-sm sm:text-base">
+            {formatVnd(tier.sellingPrice)}
+          </span>
+        </div>
+      ))}
+      <div className="flex justify-between items-center gap-2 text-xs text-inverse-primary/80 pt-1 border-t border-on-primary/5">
+        <span>{APP_TEXT.HOME.RETAIL_RECOMMENDED}</span>
+        <span className="italic text-right">{formatVnd(retailPrice)}</span>
+      </div>
+    </div>
+  );
+}
+
+function WholesaleAddRow({ onAdd }: { onAdd: (quantity: number) => void }) {
+  const [quantity, setQuantity] = useState(10);
+  return (
+    <div className="flex flex-col sm:flex-row items-stretch gap-3 pt-2">
+      <InputNumber
+        min={1}
+        value={quantity}
+        onChange={(value) => setQuantity(typeof value === 'number' ? value : 1)}
+        className="h-11 w-full sm:w-20 font-bold flex items-center justify-center bg-on-primary/20 border-on-primary/30 text-on-primary [&_.ant-input-number-input]:text-on-primary [&_.ant-input-number-input]:text-center"
+      />
+      <Button
+        type="primary"
+        onClick={() => onAdd(quantity)}
+        className="flex-1 bg-primary hover:bg-primary-container text-on-primary font-bold h-11 shadow-md border-none"
+      >
+        {APP_TEXT.HOME.ADD_TO_BOX}
+      </Button>
+    </div>
+  );
+}
 
 function wholesaleStatus(product: Product): { label: string; className: string } {
   if (product.quantity <= 0) {
@@ -95,10 +177,7 @@ export const HomeContent = () => {
   }, [loadCatalog]);
 
   useEffect(() => {
-    void (async () => {
-      await Promise.resolve();
-      await loadHome();
-    })();
+    void loadHome();
   }, [loadHome]);
 
   const handleCategoryFilter = async (categoryId: number | null) => {
@@ -113,23 +192,32 @@ export const HomeContent = () => {
     }
   };
 
-  const getCategoryPath = (id: number) => {
-    const cat = categories.find(c => c.id === id);
-    if (!cat) return '/category';
-    if (cat.parentId) {
-      const parent = categories.find(c => c.id === cat.parentId);
-      if (parent) return `/category/${normalizeSlug(parent.slug)}/${normalizeSlug(cat.slug)}`;
+  const handleCategoryClick = useCallback(
+    (id: number) => {
+      if (!home) return;
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete('categoryId');
+      params.delete('page');
+      const path = getCategoryPath(home.categories, id);
+      const qs = params.toString();
+      router.push(`${path}${qs ? `?${qs}` : ''}`);
+    },
+    [home, searchParams, router],
+  );
+
+  const handleGoToHotDeals = useCallback(() => {
+    router.push(ROUTES.DEFAULT_CATEGORIES_SLUG);
+  }, [router]);
+
+  const handleViewMoreWholesale = useCallback(() => {
+    if (!home) return;
+    const categoryId = resolveWholesaleCategoryId(home.wholesale);
+    if (categoryId) {
+      router.push(getCategoryPath(home.categories, categoryId));
+      return;
     }
-    return `/category/${normalizeSlug(cat.slug)}`;
-  };
-  const handleCategoryClick = (id: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete('categoryId');
-    params.delete('page');
-    const path = getCategoryPath(id);
-    const qs = params.toString();
-    router.push(`${path}${qs ? `?${qs}` : ''}`);
-  };
+    router.push(ROUTES.DEFAULT_CATEGORIES_SLUG);
+  }, [home, router]);
 
   const handleLoadMore = async () => {
     if (catalogPage >= catalogTotalPages) return;
@@ -243,7 +331,6 @@ export const HomeContent = () => {
               >
                 <div className="relative overflow-hidden rounded-full p-2.5 sm:p-3 bg-surface-container group-hover:scale-110 transition-transform">
                   <Image
-                    //loader={imageLoader}
                     unoptimized
                     src={cat.image?.trim() || '/img/logo.png'}
                     alt={cat.name}
@@ -282,7 +369,7 @@ export const HomeContent = () => {
               <p className="text-on-surface-variant text-sm py-8 text-center">{APP_TEXT.HOME.EMPTY_FLASH_SALE}</p>
             ) : (
               <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 -mx-1 px-1 snap-x snap-mandatory">
-                {home.flashSale.map((prod) => (
+                {home.flashSale.slice(0, 6).map((prod) => (
                   <FlashSaleCard key={prod.id} product={prod} onAddToCart={(n) => handleProtectedAction(addedToCart(n))} />
                 ))}
               </div>
@@ -295,7 +382,7 @@ export const HomeContent = () => {
               <h2 className="text-lg sm:text-headline-md font-bold text-on-surface">{APP_TEXT.HOME.HOT_DEALS}</h2>
             </div>
             <div className="space-y-3 sm:space-y-4 flex-1">
-              {home.hotDeals.map((deal) => (
+              {home.hotDeals.slice(0, 6).map((deal) => (
                 <div
                   key={deal.id}
                   className="flex gap-3 sm:gap-4 p-3 bg-surface-container-low border border-outline-variant/60 rounded-xl hover:shadow-sm transition-shadow"
@@ -332,14 +419,14 @@ export const HomeContent = () => {
                 </div>
               ))}
             </div>
-            <Button
+            {/* <Button
               type="primary"
               size="large"
-              onClick={() => handleProtectedAction(APP_TEXT.HOME.GO_TO_DEALS)}
+              onClick={handleGoToHotDeals}
               className="w-full bg-orange hover:opacity-90 text-on-primary font-bold h-11 sm:h-12 shadow-sm border-none"
             >
               {APP_TEXT.HOME.ALL_DEALS_BTN}
-            </Button>
+            </Button> */}
           </div>
         </section>
 
@@ -350,17 +437,15 @@ export const HomeContent = () => {
             <h2 className="text-xl sm:text-headline-lg font-bold tracking-tight">{APP_TEXT.HOME.WHOLESALE_SPECIALS}</h2>
             <Button
               size="large"
-              onClick={() => handleProtectedAction(APP_TEXT.HOME.DOWNLOAD_SPECS)}
+              onClick={handleViewMoreWholesale}
               className="bg-surface-container-lowest text-hero-from hover:bg-surface-container-low font-bold h-11 sm:h-12 px-6 rounded-lg shadow-md border-none w-full sm:w-auto"
             >
               {APP_TEXT.HOME.VIEW_MORE}
             </Button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 relative z-10">
-            {home.wholesale.map((ws) => {
+            {home.wholesale.slice(0, 3).map((ws) => {
               const status = wholesaleStatus(ws);
-              const tier10 = ws.priceTiers?.find((t) => t.minQuantity >= 10);
-              const tier1 = ws.priceTiers?.find((t) => t.minQuantity === 1) ?? ws.priceTiers?.[1];
               return (
                 <div
                   key={ws.id}
@@ -380,39 +465,11 @@ export const HomeContent = () => {
                         {ws.name}
                       </h3>
                     </Link>
-                    <div className="space-y-2 pt-3 sm:pt-4 border-t border-on-primary/10 text-sm">
-                      <div className="flex justify-between items-center gap-2">
-                        <span className="text-inverse-primary/90">{APP_TEXT.HOME.WHOLESALE_UNIT_10}</span>
-                        <span className="font-bold text-success-green text-sm sm:text-base">
-                          {tier10 ? formatVnd(tier10.sellingPrice) : formatVnd(ws.promotionPrice ?? ws.price)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center gap-2">
-                        <span className="text-inverse-primary/90">{APP_TEXT.HOME.WHOLESALE_UNIT_1}</span>
-                        <span className="font-bold text-on-primary">
-                          {tier1 ? formatVnd(tier1.sellingPrice) : formatVnd(ws.price)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center gap-2 text-xs text-inverse-primary/80 pt-1 border-t border-on-primary/5">
-                        <span>{APP_TEXT.HOME.RETAIL_RECOMMENDED}</span>
-                        <span className="italic text-right">{formatVnd(ws.price)}</span>
-                      </div>
-                    </div>
+                    <WholesalePriceList tiers={ws.priceTiers} retailPrice={ws.price} />
                   </div>
-                  <div className="flex flex-col sm:flex-row items-stretch gap-3 pt-2">
-                    <InputNumber
-                      min={1}
-                      defaultValue={10}
-                      className="h-11 w-full sm:w-20 font-bold flex items-center justify-center bg-on-primary/20 border-on-primary/30 text-on-primary [&_.ant-input-number-input]:text-on-primary [&_.ant-input-number-input]:text-center"
-                    />
-                    <Button
-                      type="primary"
-                      onClick={() => handleProtectedAction(addedToWholesale(ws.name))}
-                      className="flex-1 bg-primary hover:bg-primary-container text-on-primary font-bold h-11 shadow-md border-none"
-                    >
-                      {APP_TEXT.HOME.ADD_TO_BOX}
-                    </Button>
-                  </div>
+                  <WholesaleAddRow
+                    onAdd={() => handleProtectedAction(addedToWholesale(ws.name))}
+                  />
                 </div>
               );
             })}

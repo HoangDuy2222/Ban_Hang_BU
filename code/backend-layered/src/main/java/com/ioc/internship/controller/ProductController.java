@@ -29,16 +29,24 @@ public class ProductController {
     public ResponseEntity<ProductsPageResponseDTO> getProducts(
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "8") Integer pageSize,
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) List<String> brands,
+            @RequestParam(required = false) List<String> origins,
             @RequestParam(required = false) Double minPrice,
-            @RequestParam(required = false) Double maxPrice) {
-        return ResponseEntity.ok(productService.getProducts(page, pageSize, categoryId, brands, minPrice, maxPrice));
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) String sortBy) {
+        return ResponseEntity.ok(productService.getProducts(page, pageSize, keyword, categoryId, brands, origins, minPrice, maxPrice, sortBy));
     }
 
     @GetMapping("/brands")
     public ResponseEntity<List<String>> getBrands() {
         return ResponseEntity.ok(productService.getBrands());
+    }
+
+    @GetMapping("/origins")
+    public ResponseEntity<List<String>> getOrigins() {
+        return ResponseEntity.ok(productService.getOrigins());
     }
 
     @GetMapping("/{id}/can-review")

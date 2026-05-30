@@ -11,8 +11,9 @@ import java.util.List;
 
 public interface ProductService {
     FeaturedHomeResponseDTO getFeaturedHome();
-    ProductsPageResponseDTO getProducts(Integer page, Integer pageSize, Long categoryId, List<String> brands, Double minPrice, Double maxPrice);
+    ProductsPageResponseDTO getProducts(Integer page, Integer pageSize, String keyword, Long categoryId, List<String> brands, List<String> origins, Double minPrice, Double maxPrice, String sortBy);
     List<String> getBrands();
+    List<String> getOrigins();
     List<CategoryDTO> getCategories();
     ProductDTO getProductBySlug(String slug);
     boolean canReview(Long productId, Long userId);

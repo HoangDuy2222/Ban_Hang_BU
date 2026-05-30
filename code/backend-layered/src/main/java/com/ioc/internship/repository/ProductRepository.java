@@ -14,16 +14,55 @@ import org.springframework.data.repository.query.Param;
 public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findByCategory_IdCategory(Long categoryId, Pageable pageable);
 
+    @Query("SELECT DISTINCT p.origin FROM Product p WHERE p.origin IS NOT NULL AND TRIM(p.origin) != '' ORDER BY p.origin")
+    List<String> findDistinctOrigins();
+
     @Query("SELECT p FROM Product p WHERE " +
+           "(:keywordPattern IS NULL OR LOWER(p.name) LIKE :keywordPattern) AND " +
            "(:categoryId IS NULL OR p.category.idCategory = :categoryId OR p.category.parentId = :categoryId) AND " +
            "(:brands IS NULL OR p.brand IN :brands) AND " +
+           "(:origins IS NULL OR p.origin IN :origins) AND " +
            "(:minPrice IS NULL OR CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END >= :minPrice) AND " +
            "(:maxPrice IS NULL OR CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END <= :maxPrice)")
-    Page<Product> findProductsWithFilters(@Param("categoryId") Long categoryId, 
+    Page<Product> findProductsWithFilters(@Param("keywordPattern") String keywordPattern,
+                                          @Param("categoryId") Long categoryId, 
                                           @Param("brands") List<String> brands, 
+                                          @Param("origins") List<String> origins,
                                           @Param("minPrice") Double minPrice, 
                                           @Param("maxPrice") Double maxPrice, 
                                           Pageable pageable);
+
+    @Query("SELECT p FROM Product p WHERE " +
+           "(:keywordPattern IS NULL OR LOWER(p.name) LIKE :keywordPattern) AND " +
+           "(:categoryId IS NULL OR p.category.idCategory = :categoryId OR p.category.parentId = :categoryId) AND " +
+           "(:brands IS NULL OR p.brand IN :brands) AND " +
+           "(:origins IS NULL OR p.origin IN :origins) AND " +
+           "(:minPrice IS NULL OR CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END >= :minPrice) AND " +
+           "(:maxPrice IS NULL OR CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END <= :maxPrice) " +
+           "ORDER BY CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END ASC")
+    Page<Product> findProductsWithFiltersSortByPriceAsc(@Param("keywordPattern") String keywordPattern,
+                                                        @Param("categoryId") Long categoryId, 
+                                                        @Param("brands") List<String> brands, 
+                                                        @Param("origins") List<String> origins,
+                                                        @Param("minPrice") Double minPrice, 
+                                                        @Param("maxPrice") Double maxPrice, 
+                                                        Pageable pageable);
+
+    @Query("SELECT p FROM Product p WHERE " +
+           "(:keywordPattern IS NULL OR LOWER(p.name) LIKE :keywordPattern) AND " +
+           "(:categoryId IS NULL OR p.category.idCategory = :categoryId OR p.category.parentId = :categoryId) AND " +
+           "(:brands IS NULL OR p.brand IN :brands) AND " +
+           "(:origins IS NULL OR p.origin IN :origins) AND " +
+           "(:minPrice IS NULL OR CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END >= :minPrice) AND " +
+           "(:maxPrice IS NULL OR CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END <= :maxPrice) " +
+           "ORDER BY CASE WHEN p.promotionPrice IS NOT NULL AND p.promotionPrice < p.price THEN p.promotionPrice ELSE p.price END DESC")
+    Page<Product> findProductsWithFiltersSortByPriceDesc(@Param("keywordPattern") String keywordPattern,
+                                                         @Param("categoryId") Long categoryId, 
+                                                         @Param("brands") List<String> brands, 
+                                                         @Param("origins") List<String> origins,
+                                                         @Param("minPrice") Double minPrice, 
+                                                         @Param("maxPrice") Double maxPrice, 
+                                                         Pageable pageable);
 
     @Query("SELECT DISTINCT p.brand FROM Product p WHERE p.brand IS NOT NULL AND TRIM(p.brand) != '' ORDER BY p.brand")
     List<String> findDistinctBrands();
@@ -34,7 +73,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p WHERE p.star >= 4 AND p.status = 1 ORDER BY p.star DESC")
     List<Product> findHotDeals(Pageable pageable);
 
-    @Query("SELECT DISTINCT p FROM Product p JOIN p.priceLists pl WHERE p.status = 1")
+    @Query("SELECT DISTINCT p FROM Product p JOIN FETCH p.priceLists JOIN FETCH p.category WHERE p.status = 1")
     List<Product> findWholesales(Pageable pageable);
 
     @Query("SELECT p FROM Product p WHERE p.status = 1 ORDER BY p.idProduct DESC")

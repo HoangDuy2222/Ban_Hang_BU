@@ -13,9 +13,10 @@ import { User } from '@/types/auth';
 import { loginRequired } from '@/utils/text-utils';
 
 export const Header = () => {
-  
+
   const [messageApi, contextHolder] = message.useMessage();
   const router = useRouter();
+  const [keyword, setKeyword] = useState('');
 
   // Luôn null lúc đầu để SSR và lần render hydrate khớp; đọc localStorage trong useEffect (chỉ client).
   const [user, setUser] = useState<User | null>(null);
@@ -61,15 +62,15 @@ export const Header = () => {
     {
       key: 'profile',
       label: <span className="font-medium">{APP_TEXT.HEADER.PROFILE}</span>,
-      icon:  <UserIcon className="w-4 h-4" />,
+      icon: <UserIcon className="w-4 h-4" />,
     },
     {
       key: 'forgot-password',
       label: <span className="font-medium">{APP_TEXT.HEADER.FORGOT_PASSWORD}</span>,
-      icon:  <ShieldAlert className="w-4 h-4" />,
+      icon: <ShieldAlert className="w-4 h-4" />,
     },
-      {
-        type: 'divider',
+    {
+      type: 'divider',
     },
     {
       key: 'logout',
@@ -108,6 +109,13 @@ export const Header = () => {
                 className="bg-transparent border-none focus:ring-0 text-body-md w-full outline-none text-on-background placeholder:text-inverse-primary/70"
                 placeholder={APP_TEXT.HEADER.SEARCH_PLACEHOLDER}
                 type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && keyword.trim()) {
+                    router.push(`/search?q=${encodeURIComponent(keyword.trim())}`);
+                  }
+                }}
               />
             </div>
 
@@ -120,16 +128,16 @@ export const Header = () => {
                 {APP_TEXT.HEADER.HOME}
               </Link>
               <Link href="#" className="text-inverse-primary text-sm font-medium hover:text-on-primary transition-colors duration-200">
-                {APP_TEXT.HEADER.HEALTH_CARE}
+                {APP_TEXT.HEADER.VECHUNGTOI}
               </Link>
               <Link href="#" className="text-inverse-primary text-sm font-medium hover:text-on-primary transition-colors duration-200">
-                {APP_TEXT.HEADER.PERSONAL_CARE}
+                {APP_TEXT.HEADER.LIENHE}
               </Link>
               <Link href="#" className="text-inverse-primary text-sm font-medium hover:text-on-primary transition-colors duration-200">
-                {APP_TEXT.HEADER.MEDICAL_EQUIPMENT}
+                {APP_TEXT.HEADER.BLOG}
               </Link>
               <Link href="#" className="text-inverse-primary text-sm font-medium hover:text-on-primary transition-colors duration-200">
-                {APP_TEXT.HEADER.WHOLESALE_HUB}
+                {APP_TEXT.HEADER.CHINHSACH}
               </Link>
             </nav>
           </div>
