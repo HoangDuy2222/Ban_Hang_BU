@@ -19,7 +19,8 @@ import { ProductCard } from '@/components/features/home/product-card';
 import { formatVnd, productHref } from '@/utils/format';
 import { addedToCart, addedToWholesale, soldLabel, viewMoreProducts } from '@/utils/text-utils';
 
-
+import { normalizeSlug } from '@/utils/text-utils';
+import { useSearchParams } from 'next/navigation';
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 const imageLoader = ({ src }: { src: string }) => src;
@@ -52,6 +53,7 @@ export const HomeContent = () => {
   const [messageApi, contextHolder] = message.useMessage();
   const router = useRouter();
   const countdown = useCountdown(home?.flashSaleEndsAt ?? null);
+  const searchParams = useSearchParams();
 
   const checkAuth = useCallback(() => {
     setUser(authService.getUser());
@@ -109,6 +111,24 @@ export const HomeContent = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const getCategoryPath = (id: number) => {
+    const cat = categories.find(c => c.id === id);
+    if (!cat) return '/category';
+    if (cat.parentId) {
+      const parent = categories.find(c => c.id === cat.parentId);
+      if (parent) return `/category/${normalizeSlug(parent.slug)}/${normalizeSlug(cat.slug)}`;
+    }
+    return `/category/${normalizeSlug(cat.slug)}`;
+  };
+  const handleCategoryClick = (id: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('categoryId');
+    params.delete('page');
+    const path = getCategoryPath(id);
+    const qs = params.toString();
+    router.push(`${path}${qs ? `?${qs}` : ''}`);
   };
 
   const handleLoadMore = async () => {
@@ -218,7 +238,7 @@ export const HomeContent = () => {
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => handleCategoryFilter(cat.id)}
+                onClick={() => handleCategoryClick(cat.id)}
                 className="flex flex-col items-center justify-center p-4 sm:p-6 bg-surface-container-lowest border border-outline-variant/60 rounded-xl hover:border-primary hover:shadow-md transition-all group text-center gap-2 sm:gap-3"
               >
                 <div className="relative overflow-hidden rounded-full p-2.5 sm:p-3 bg-surface-container group-hover:scale-110 transition-transform">
