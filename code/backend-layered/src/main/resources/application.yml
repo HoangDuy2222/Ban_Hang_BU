@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    url: "jdbc:postgresql://localhost:5432/dshop_db"
+    username: postgres
+    password: 120220
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: hoangduydc2222@gmail.com
+    password: trzqgxwtqdacssss
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  messages:
+    basename: text/messages
+    encoding: UTF-8
+
+server:
+  port: 8081
+
+app:
+  jwtSecret: ${JWT_SECRET:PharmaFlowSuperSecretKeyForJwtGenerationWith512BitsSecurityLength}
+  jwtExpirationMs: ${JWT_EXPIRATION_MS:86400000}
