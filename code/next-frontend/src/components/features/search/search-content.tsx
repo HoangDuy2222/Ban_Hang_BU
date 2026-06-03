@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { Filter } from 'lucide-react';
-import { Button, Checkbox, Pagination, Spin, message, Alert, InputNumber, Select } from 'antd';
+import { Button, Checkbox, Pagination, Spin, message, Alert } from 'antd';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { productService } from '@/services/product-service';
 import type { Product } from '@/types/product';
@@ -144,10 +144,10 @@ export const SearchContent = ({ keyword }: { keyword?: string }) => {
         {/* Title Section */}
         <div className="flex flex-col gap-1 mb-2">
           <h1 className="text-2xl font-bold text-on-surface">
-            Kết quả tìm kiếm cho: <span className="text-primary italic">"{keyword || ''}"</span>
+            {APP_TEXT.CATEGORY.SEARCH_RESULT_TITLE} <span className="text-primary italic">&ldquo;{ keyword || ''}&rdquo;</span>
           </h1>
           <p className="text-on-surface-variant">
-            Tìm thấy {totalProducts} sản phẩm phù hợp với nhu cầu của bạn
+            {APP_TEXT.CATEGORY.SEARCH_RESULT_DESC.replace('{totalProducts}', totalProducts.toString())}
           </p>
         </div>
 
@@ -213,7 +213,7 @@ export const SearchContent = ({ keyword }: { keyword?: string }) => {
                 {/* Origin Filter */}
                 {origins.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Xuất xứ</h3>
+                    <h3 className="text-xs font-bold text-primary uppercase tracking-wider">{APP_TEXT.CATEGORY.ORIGIN_FILTER_TITLE}</h3>
                     <div className="flex flex-col gap-2">
                       {origins.map((o) => (
                         <Checkbox
@@ -264,19 +264,19 @@ export const SearchContent = ({ keyword }: { keyword?: string }) => {
 
             {/* Sorting Section */}
             <div className="flex items-center gap-4 bg-surface-container-lowest rounded-xl p-3 border border-outline-variant/40 shadow-sm">
-              <span className="text-sm font-bold text-on-surface-variant uppercase ml-2">Sắp xếp:</span>
+              <span className="text-sm font-bold text-on-surface-variant uppercase ml-2">{APP_TEXT.CATEGORY.SORT_TITLE}</span>
               <div className="flex gap-2">
                 <Button
                   type={appliedSort === 'price_asc' ? 'primary' : 'default'}
                   onClick={() => setAppliedSort(appliedSort === 'price_asc' ? '' : 'price_asc')}
                 >
-                  Giá thấp đến cao
+                  {APP_TEXT.CATEGORY.SORT_PRICE_ASC}
                 </Button>
                 <Button
                   type={appliedSort === 'price_desc' ? 'primary' : 'default'}
                   onClick={() => setAppliedSort(appliedSort === 'price_desc' ? '' : 'price_desc')}
                 >
-                  Giá cao đến thấp
+                  {APP_TEXT.CATEGORY.SORT_PRICE_DESC}
                 </Button>
               </div>
             </div>

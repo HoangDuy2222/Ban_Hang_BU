@@ -239,5 +239,11 @@ export const APP_TEXT = {
     CUSTOM_PRICE_TITLE: 'Hoặc tự nhập khoảng giá (VNĐ):',
     PRICE_FROM: 'Từ',
     PRICE_TO: 'Đến',
+    SORT_TITLE: 'Sắp xếp:',
+    SORT_PRICE_ASC: 'Giá thấp đến cao',
+    SORT_PRICE_DESC: 'Giá cao đến thấp',
+    SEARCH_RESULT_TITLE: 'Kết quả tìm kiếm cho:',
+    SEARCH_RESULT_DESC: 'Tìm thấy {totalProducts} sản phẩm phù hợp với nhu cầu của bạn',
+    ORIGIN_FILTER_TITLE: 'Xuất xứ',
   }
 };
