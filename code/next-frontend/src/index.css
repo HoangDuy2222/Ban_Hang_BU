@@ -234,6 +234,7 @@
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
   --shadow-high: var(--shadow-high);
+<<<<<<< HEAD
 
   /* Extra custom palette */
   --color-orange: var(--orange);
@@ -242,6 +243,8 @@
   --color-hero-via: var(--hero-via);
   --color-hero-to: var(--hero-to);
   --color-light-blue: var(--light-blue);
+=======
+>>>>>>> develop
 }
 
 /* =========================================

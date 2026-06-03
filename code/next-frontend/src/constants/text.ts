@@ -207,7 +207,6 @@ export const APP_TEXT = {
       BLOG: 'DShop Blog',
       GUIDE: 'Hướng dẫn mua hàng',
       DOWNLOAD_APP: 'LIÊN HỆ NGAY',
-
       FACEBOOK_EMBED_URL: 'https://www.facebook.com/totoroshop2020',
     },
     REGISTER_BANNER_TITLE: 'Mua sắm với mức giá ưu đãi',

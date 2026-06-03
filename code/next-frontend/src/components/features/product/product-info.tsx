@@ -246,7 +246,6 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
             </div>
           </div>
         </div>
-
       </div>
     </>
   );
