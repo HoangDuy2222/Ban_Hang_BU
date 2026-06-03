@@ -162,8 +162,9 @@ export const HomeContent = () => {
   );
 
   const loadHome = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    // await Promise.resolve();
+    // setLoading(true);
+    // setError(null);
     try {
       const featured = await productService.getFeaturedHome();
       setHome(featured);
@@ -177,7 +178,12 @@ export const HomeContent = () => {
   }, [loadCatalog]);
 
   useEffect(() => {
-    void loadHome();
+    const fetchInitialData = async () => {
+      await loadHome();
+    };
+    
+    fetchInitialData();
+   // void loadHome();
   }, [loadHome]);
 
   const handleCategoryFilter = async (categoryId: number | null) => {
@@ -251,16 +257,20 @@ export const HomeContent = () => {
       router.push(ROUTES.ORDERS);
     }
   }, [user, messageApi, router]);
+  const handleRetry = useCallback(() => {
+      setLoading(true);
+      setError(null);
+      void loadHome();
+  }, [loadHome]);
 
   if (loading && !home) {
     return <HomeSkeleton />;
   }
-
   if (error && !home) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16">
         <Alert type="error" title={error} showIcon />
-        <Button type="primary" className="mt-4" onClick={loadHome}>
+        <Button type="primary" className="mt-4" onClick={handleRetry}>
           {APP_TEXT.HOME.RETRY}
         </Button>
       </div>

@@ -20,19 +20,20 @@ export const authService = {
 
   async forgotPassword(email: string): Promise<void> {
     await axiosClient.post('/users/forgot-password', { email });
+   
   },
 
   async resetPassword(data: ResetPasswordFormData): Promise<void> {
-    await axiosClient.post('/users/reset-password', { 
-      token: data.token, 
-      newPassword: data.password, 
-      password: data.password 
+    await axiosClient.post('/users/reset-password', {
+      token: data.token,
+      newPassword: data.password,
+      password: data.password
     });
   },
 
   async logout(): Promise<void> {
     try {
-      await axiosClient.post('/auth/logout');
+      await axiosClient.post('/users/logout');
     } catch (error) {
       console.warn('Logout API failed or not found, clearing local session anyway.', error);
     } finally {

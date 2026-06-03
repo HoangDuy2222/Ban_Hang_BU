@@ -1,6 +1,5 @@
 package com.ioc.internship.controller;
 
-
 import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.common.text.TextBundle;
 import com.ioc.internship.dto.request.UserLoginSdi;
@@ -74,6 +73,17 @@ public class AuthController {
         } catch (Exception e) {
             System.err.println(TextBundle.getText("log.reset.exception"));
             e.printStackTrace();
+            return ResponseEntity.badRequest().body(Map.of(SystemConstants.KEY_MESSAGE, e.getMessage()));
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout() {
+        try {
+            // Logout chỉ cần clear session/token ở client
+            // Server không cần làm gì nếu dùng stateless JWT
+            return ResponseEntity.ok(Map.of(SystemConstants.KEY_MESSAGE, "Logout successfully"));
+        } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of(SystemConstants.KEY_MESSAGE, e.getMessage()));
         }
     }
