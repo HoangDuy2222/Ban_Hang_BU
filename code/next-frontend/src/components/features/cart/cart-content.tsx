@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { cartService, CartDto } from '@/services/cart-service';
@@ -17,32 +17,37 @@ export function CartContent() {
   const [selectedItemIds, setSelectedItemIds] = useState<number[]>([]);
   const [isSelectionInitialized, setIsSelectionInitialized] = useState(false);
 
-  useEffect(() => {
-    if (!authService.isAuthenticated()) {
-      router.push(ROUTES.LOGIN);
-      return;
-    }
-    fetchCart();
-  }, [router]);
-
-  const fetchCart = async () => {
+  const fetchCart = useCallback(async () => {
     try {
-      if (!isSelectionInitialized) setLoading(true);
+      setLoading(true);
       const data = await cartService.getCart();
       setCart(data);
 
-      if (!isSelectionInitialized) {
-        setSelectedItemIds(data.items.map(i => i.idCartItem));
-        setIsSelectionInitialized(true);
-      } else {
-        setSelectedItemIds(prev => prev.filter(id => data.items.some(i => i.idCartItem === id)));
-      }
+      setSelectedItemIds(prev => {
+        if (!isSelectionInitialized) {
+          setIsSelectionInitialized(true);
+          return data.items.map(i => i.idCartItem);
+        }
+
+        return prev.filter(id => data.items.some(i => i.idCartItem === id));
+      });
     } catch (error) {
       console.error(APP_TEXT.CART.ERROR_FETCH, error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [isSelectionInitialized]);
+
+  useEffect(() => {
+    if (!authService.isAuthenticated()) {
+      router.push(ROUTES.LOGIN);
+      return;
+    }
+
+    queueMicrotask(() => {
+      void fetchCart();
+    });
+  }, [fetchCart, router]);
 
   const handleUpdateQuantity = async (itemId: number, newQuantity: number) => {
     if (newQuantity < 1) return;
@@ -112,7 +117,7 @@ export function CartContent() {
 
   if (loading && !cart) {
     return (
-      <div className="flex justify-center items-center min-h-[400px]">
+      <div className="flex justify-center items-center min-h-100">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     );
@@ -187,7 +192,7 @@ export function CartContent() {
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-semibold text-on-surface line-clamp-2 break-words">{item.productName}</h3>
+                          <h3 className="font-semibold text-on-surface line-clamp-2 wrap-break-word">{item.productName}</h3>
                           <p className="text-sm text-on-surface-variant mb-1 truncate">{APP_TEXT.CART.SKU_LABEL} {item.productSku}</p>
                           <span className="inline-block px-2 py-0.5 text-xs bg-primary/10 text-primary rounded font-medium">
                             {item.isWholesale ? APP_TEXT.CART.TYPE_WHOLESALE : APP_TEXT.CART.TYPE_RETAIL}
@@ -254,7 +259,7 @@ export function CartContent() {
           </div>
         )}
         {/* Order Summary */}
-        <div className="w-full lg:w-[380px] shrink-0">
+        <div className="w-full lg:w-95 shrink-0">
           <div className="bg-surface-container-low rounded-lg p-6 sticky top-6 border border-outline-variant">
             <h2 className="text-xl font-bold text-on-surface mb-6">{APP_TEXT.CART.ORDER_SUMMARY_TITLE}</h2>
 
