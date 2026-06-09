@@ -8,6 +8,7 @@ import { Button, InputNumber, message, Progress, Tag, Alert, Spin } from 'antd';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authService } from '@/services/auth-service';
 import { productService } from '@/services/product-service';
+import { cartService } from '@/services/cart-service';
 import { User } from '@/types/auth';
 import type { Category, FeaturedHomeResponse, PriceTier, Product } from '@/types/product';
 import { APP_TEXT } from '@/constants/text';
@@ -19,7 +20,6 @@ import { ProductCard } from '@/components/features/home/product-card';
 import { formatVnd, productHref } from '@/utils/format';
 import {
   addedToCart,
-  addedToWholesale,
   normalizeSlug,
   soldLabel,
   viewMoreProducts,
@@ -237,13 +237,17 @@ export const HomeContent = () => {
     }
   };
 
-  const handleProtectedAction = useCallback(
-    (successMsg: string) => {
+  const handleAddToCart = useCallback(
+    async (productId: number, productName: string, quantity: number = 1) => {
       if (!user) {
         messageApi.warning(APP_TEXT.HOME.LOGIN_TO_CART);
-        router.push(ROUTES.LOGIN);
-      } else {
-        messageApi.success(successMsg);
+        return;
+      }
+      try {
+        await cartService.addToCart(productId, quantity);
+        messageApi.success(addedToCart(productName));
+      } catch {
+        messageApi.error(APP_TEXT.CART.ERROR_ADD);
       }
     },
     [user, messageApi, router],
@@ -380,7 +384,7 @@ export const HomeContent = () => {
             ) : (
               <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 -mx-1 px-1 snap-x snap-mandatory">
                 {home.flashSale.slice(0, 6).map((prod) => (
-                  <FlashSaleCard key={prod.id} product={prod} onAddToCart={(n) => handleProtectedAction(addedToCart(n))} />
+                  <FlashSaleCard key={prod.id} product={prod} onAddToCart={(id, name) => handleAddToCart(id, name)} />
                 ))}
               </div>
             )}
@@ -478,7 +482,7 @@ export const HomeContent = () => {
                     <WholesalePriceList tiers={ws.priceTiers} retailPrice={ws.price} />
                   </div>
                   <WholesaleAddRow
-                    onAdd={() => handleProtectedAction(addedToWholesale(ws.name))}
+                    onAdd={(qty) => handleAddToCart(ws.id, ws.name, qty)}
                   />
                 </div>
               );
@@ -527,7 +531,7 @@ export const HomeContent = () => {
                 <ProductCard
                   key={prod.id}
                   product={prod}
-                  onAddToCart={(n) => handleProtectedAction(addedToCart(n))}
+                  onAddToCart={(id, name) => handleAddToCart(id, name)}
                 />
               ))}
             </div>

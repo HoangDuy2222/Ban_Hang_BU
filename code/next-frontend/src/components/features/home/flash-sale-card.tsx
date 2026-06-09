@@ -6,7 +6,7 @@ import type { Product } from '@/types/product';
 
 interface FlashSaleCardProps {
   product: Product;
-  onAddToCart?: (name: string) => void;
+  onAddToCart?: (productId: number, productName: string) => Promise<void> | void;
 }
 
 export function FlashSaleCard({ product, onAddToCart }: FlashSaleCardProps) {

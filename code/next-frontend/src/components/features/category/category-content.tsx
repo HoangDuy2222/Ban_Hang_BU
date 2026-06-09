@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import Image from 'next/image';
 import { ChevronRight, Filter, List } from 'lucide-react';
@@ -11,6 +11,11 @@ import type { Category, Product } from '@/types/product';
 import { ProductCard } from '@/components/features/home/product-card';
 import { APP_TEXT } from '@/constants/text';
 import { normalizeSlug } from '@/utils/text-utils';
+import { User } from '@/types/auth';
+import { authService } from '@/services/auth-service';
+import { ROUTES } from '@/constants/routes';
+import { cartService } from '@/services/cart-service';
+import { addedToCart } from '@/utils/text-utils';
 
 const PRICE_FILTERS = [
   { label: APP_TEXT.CATEGORY.PRICE_UNDER_100, value: 'under_100' },
@@ -38,6 +43,7 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
   const [appliedBrands, setAppliedBrands] = useState<string[]>([]);
 
   const [resolvedCategoryId, setResolvedCategoryId] = useState<number | null>(null);
+  const [user, setUser] = useState<User | null>(() => authService.getUser());
 
   const hasChanges =
     pendingPrice !== appliedPrice ||
@@ -169,7 +175,21 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
     const qs = params.toString();
     router.push(`${path}${qs ? `?${qs}` : ''}`);
   };
-
+  const handleAddToCart = useCallback(
+    async (productId: number, productName: string, quantity: number = 1) => {
+      if (!user) {
+        messageApi.warning(APP_TEXT.HOME.LOGIN_TO_CART);
+        return;
+      }
+      try {
+        await cartService.addToCart(productId, quantity);
+        messageApi.success(addedToCart(productName));
+      } catch {
+        messageApi.error(APP_TEXT.CART.ERROR_ADD);
+      }
+    },
+    [user, messageApi, router],
+  );
   return (
     <>
       {contextHolder}
@@ -371,11 +391,11 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-                {products.map((product) => (
+                {products.map((prod) => (
                   <ProductCard
-                    key={product.id}
-                    product={product}
-                    onAddToCart={(name) => messageApi.success(APP_TEXT.CATEGORY.ADD_TO_CART_SUCCESS.replace('{name}', name))}
+                    key={prod.id}
+                    product={prod}
+                    onAddToCart={(id, name) => handleAddToCart(id, name)}
                   />
                 ))}
               </div>

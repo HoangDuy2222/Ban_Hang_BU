@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Star } from 'lucide-react';
@@ -12,7 +12,7 @@ import { ratingSummary } from '@/utils/text-utils';
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart?: (name: string) => void;
+  onAddToCart?: (productId: number, productName: string) => Promise<void> | void;
   imageSizes?: string;
 }
 
@@ -21,8 +21,19 @@ export function ProductCard({
   onAddToCart,
   imageSizes = "(max-width: 768px) 280px, 33vw"
 }: ProductCardProps) {
+  const [adding, setAdding] = useState(false);
   const salePrice = product.promotionPrice ?? product.price;
   const discount = discountPercent(product.price, product.promotionPrice);
+
+  const handleAddClick = async () => {
+    if (!onAddToCart || adding) return;
+    setAdding(true);
+    try {
+      await onAddToCart(product.id, product.name);
+    } finally {
+      setAdding(false);
+    }
+  };
 
   return (
     /* Thêm class h-full để card con tự động kéo dãn bằng chiều cao của hàng grid */
@@ -75,7 +86,8 @@ export function ProductCard({
           </div>
           <Button
             type="primary"
-            onClick={() => onAddToCart?.(product.name)}
+            loading={adding}
+            onClick={handleAddClick}
             className="w-full bg-primary hover:bg-primary-container text-on-primary font-semibold h-9 shadow-sm border-none"
           >
             {APP_TEXT.PRODUCT.ADD_TO_CART}
