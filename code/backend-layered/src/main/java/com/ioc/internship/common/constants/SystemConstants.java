@@ -27,4 +27,26 @@ public final class SystemConstants {
 
     // Date Parsing
     public static final String ISO_DATE_TIME_DELIMITER = "T";
+
+    // Cart Messages
+    public static final String MSG_CART_GET_SUCCESS = "Lấy thông tin giỏ hàng thành công";
+    public static final String MSG_CART_ADD_SUCCESS = "Thêm vào giỏ hàng thành công";
+    public static final String MSG_CART_UPDATE_SUCCESS = "Cập nhật giỏ hàng thành công";
+    public static final String MSG_CART_REMOVE_SUCCESS = "Xóa sản phẩm khỏi giỏ hàng thành công";
+    public static final String MSG_CART_CLEAR_SUCCESS = "Xóa toàn bộ giỏ hàng thành công";
+
+    // Cart API Paths
+    public static final String CART_API_BASE = "/api/v1/cart";
+    public static final String CART_API_ADD = "/add";
+    public static final String CART_API_ITEM = "/item/{itemId}";
+    public static final String CART_API_CLEAR = "/clear";
+
+    // Error Messages
+    public static final String ERR_USER_NOT_FOUND = "User not found";
+    public static final String ERR_PRODUCT_NOT_FOUND = "Product not found";
+    public static final String ERR_CART_NOT_FOUND = "Cart not found";
+    public static final String ERR_CART_ITEM_NOT_FOUND = "Cart item not found";
+    public static final String ERR_UNAUTHORIZED = "Unauthorized";
+    public static final String ERR_NOT_LOGGED_IN = "Chưa đăng nhập";
+    public static final String ERR_ANONYMOUS_USER = "anonymousUser";
 }

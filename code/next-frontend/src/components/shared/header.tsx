@@ -68,6 +68,7 @@ export const Header = () => {
       key: 'forgot-password',
       label: <span className="font-medium">{APP_TEXT.HEADER.FORGOT_PASSWORD}</span>,
       icon: <ShieldAlert className="w-4 h-4" />,
+      onClick: () => router.push(ROUTES.FORGOT_PASSWORD),
     },
     {
       type: 'divider',

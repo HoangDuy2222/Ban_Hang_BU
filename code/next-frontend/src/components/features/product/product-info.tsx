@@ -11,7 +11,7 @@ import { User } from '@/types/auth';
 import type { Product } from '@/types/product';
 import { discountPercent, formatVnd } from '@/utils/format';
 import { reviewCount } from '@/utils/text-utils';
-
+import { cartService } from '@/services/cart-service';
 interface ProductInfoProps {
   product: Product;
 }
@@ -44,16 +44,21 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
   const currentPrice = getAppliedPrice();
   const discountPct = discountPercent(product.price, currentPrice)?.replace('-', '');
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!user) {
       messageApi.warning(APP_TEXT.HOME.LOGIN_TO_CART);
       router.push(ROUTES.LOGIN);
     } else {
-      messageApi.success(
-        APP_TEXT.PRODUCT.ADD_TO_CART_TEMPLATE
-          .replace('{quantity}', String(quantity))
-          .replace('{name}', product.name)
-      );
+      try {
+        await cartService.addToCart(product.id, quantity);
+        messageApi.success(
+          APP_TEXT.PRODUCT.ADD_TO_CART_TEMPLATE
+            .replace('{quantity}', String(quantity))
+            .replace('{name}', product.name)
+        );
+      } catch (error) {
+        messageApi.error(APP_TEXT.CART.ERROR_ADD);
+      }
     }
   };
 

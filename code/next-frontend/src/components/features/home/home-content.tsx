@@ -181,9 +181,9 @@ export const HomeContent = () => {
     const fetchInitialData = async () => {
       await loadHome();
     };
-    
+
     fetchInitialData();
-   // void loadHome();
+    // void loadHome();
   }, [loadHome]);
 
   const handleCategoryFilter = async (categoryId: number | null) => {
@@ -258,9 +258,9 @@ export const HomeContent = () => {
     }
   }, [user, messageApi, router]);
   const handleRetry = useCallback(() => {
-      setLoading(true);
-      setError(null);
-      void loadHome();
+    setLoading(true);
+    setError(null);
+    void loadHome();
   }, [loadHome]);
 
   if (loading && !home) {

@@ -13,6 +13,7 @@ import { APP_TEXT } from '@/constants/text';
 import { ROUTES } from '@/constants/routes';
 import { productService } from '@/services/product-service';
 import { normalizeSlug } from '@/utils/text-utils';
+
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
   const product = await productService.getProductBySlug(resolvedParams.slug);
@@ -44,8 +45,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <ChevronRight className="w-4 h-4 shrink-0" />
             </>
           )}
-          <Link 
-            className="hover:text-primary" 
+          <Link
+            className="hover:text-primary"
             href={parentCategory ? `${ROUTES.DEFAULT_CATEGORIES_SLUG}/${normalizeSlug(parentCategory.slug)}/${normalizeSlug(activeCategory?.slug || '')}` : `${ROUTES.DEFAULT_CATEGORIES_SLUG}/${normalizeSlug(activeCategory?.slug || '')}`}
           >
             {product.categoryName}
