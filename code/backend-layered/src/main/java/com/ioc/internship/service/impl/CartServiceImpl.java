@@ -153,10 +153,11 @@ public class CartServiceImpl implements CartService {
                     }
                 }
 
-                if (product.getPromotionPrice() != null) {
-                    if (product.getPromotionPrice().compareTo(actualPrice) < 0) {
-                        actualPrice = product.getPromotionPrice();
-                    }
+                // Apply active promotion discount if present
+                BigDecimal promoValue = product.getActivePromotionValue();
+                if (promoValue != null && promoValue.compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal multiplier = BigDecimal.valueOf(100).subtract(promoValue);
+                    actualPrice = actualPrice.multiply(multiplier).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
                 }
 
                 BigDecimal itemTotal = actualPrice.multiply(BigDecimal.valueOf(item.getQuantity()));

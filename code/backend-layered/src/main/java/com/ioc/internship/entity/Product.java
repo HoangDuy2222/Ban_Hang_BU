@@ -29,9 +29,6 @@ public class Product {
     @Column(name = "price", nullable = false)
     private BigDecimal price;
 
-    @Column(name = "promotion_price")
-    private BigDecimal promotionPrice;
-
     @Column(name = "quantity")
     private Integer quantity = 0;
 
@@ -95,8 +92,25 @@ public class Product {
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
 
-    public BigDecimal getPromotionPrice() { return promotionPrice; }
-    public void setPromotionPrice(BigDecimal promotionPrice) { this.promotionPrice = promotionPrice; }
+    public BigDecimal getActivePromotionValue() {
+        if (promotion != null) {
+            LocalDateTime now = LocalDateTime.now();
+            if ((promotion.getStartDate() == null || promotion.getStartDate().isBefore(now)) &&
+                (promotion.getEndDate() == null || promotion.getEndDate().isAfter(now))) {
+                return promotion.getPromotionValue();
+            }
+        }
+        return null;
+    }
+
+    public BigDecimal getCalculatedPromotionPrice() {
+        BigDecimal promoValue = getActivePromotionValue();
+        if (promoValue != null && promoValue.compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal multiplier = BigDecimal.valueOf(100).subtract(promoValue);
+            return price.multiply(multiplier).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
+        }
+        return null;
+    }
 
     public Integer getQuantity() { return quantity; }
     public void setQuantity(Integer quantity) { this.quantity = quantity; }

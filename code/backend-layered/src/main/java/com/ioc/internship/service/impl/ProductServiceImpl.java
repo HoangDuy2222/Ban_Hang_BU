@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.stream.Collectors;
-
+import java.math.BigDecimal;
 @Service
 public class ProductServiceImpl implements ProductService {
 
@@ -63,7 +63,7 @@ public class ProductServiceImpl implements ProductService {
 
         Pageable limit8 = PageRequest.of(0, 8);
 
-        List<ProductDTO> flashSales = productRepository.findFlashSales(limit8)
+        List<ProductDTO> flashSales = productRepository.findFlashSales(LocalDateTime.now(), limit8)
                 .stream().map(this::mapToDTO).collect(Collectors.toList());
         response.setFlashSale(flashSales);
 
@@ -99,12 +99,13 @@ public class ProductServiceImpl implements ProductService {
         Pageable pageable = PageRequest.of(pageIndex, size);
         Page<Product> productPage;
         
+        LocalDateTime now = LocalDateTime.now();
         if ("price_asc".equalsIgnoreCase(sortBy)) {
-            productPage = productRepository.findProductsWithFiltersSortByPriceAsc(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, pageable);
+            productPage = productRepository.findProductsWithFiltersSortByPriceAsc(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, now, pageable);
         } else if ("price_desc".equalsIgnoreCase(sortBy)) {
-            productPage = productRepository.findProductsWithFiltersSortByPriceDesc(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, pageable);
+            productPage = productRepository.findProductsWithFiltersSortByPriceDesc(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, now, pageable);
         } else {
-            productPage = productRepository.findProductsWithFilters(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, pageable);
+            productPage = productRepository.findProductsWithFilters(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, now, pageable);
         }
 
         ProductsPageResponseDTO response = new ProductsPageResponseDTO();
@@ -226,7 +227,8 @@ public class ProductServiceImpl implements ProductService {
 
         dto.setBrand(product.getBrand());
         dto.setPrice(product.getPrice());
-        dto.setPromotionPrice(product.getPromotionPrice());
+        BigDecimal calculatedPromotionPrice = product.getCalculatedPromotionPrice();
+        dto.setPromotionPrice(calculatedPromotionPrice);
         dto.setQuantity(product.getQuantity());
 
         // Deep data fields
@@ -244,7 +246,7 @@ public class ProductServiceImpl implements ProductService {
         dto.setStatus(product.getStatus());
         dto.setFeatured(product.getStar() != null && product.getStar() >= 4);
         dto.setFlashSale(
-                product.getPromotionPrice() != null && product.getPromotionPrice().compareTo(product.getPrice()) < 0);
+                calculatedPromotionPrice != null && calculatedPromotionPrice.compareTo(product.getPrice()) < 0);
         dto.setHotDeal(product.getStar() != null && product.getStar() == 5);
         dto.setWholesale(product.getPriceLists() != null && !product.getPriceLists().isEmpty());
 
@@ -328,7 +330,18 @@ public class ProductServiceImpl implements ProductService {
     private PriceTierDTO mapToPriceTierDTO(PriceList priceList) {
         PriceTierDTO dto = new PriceTierDTO();
         dto.setPriceType(priceList.getPriceType());
-        dto.setSellingPrice(priceList.getSellingPrice());
+        
+        BigDecimal sellingPrice = priceList.getSellingPrice();
+        Product product = priceList.getProduct();
+        if (product != null) {
+            BigDecimal promoValue = product.getActivePromotionValue();
+            if (promoValue != null && promoValue.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal multiplier = BigDecimal.valueOf(100).subtract(promoValue);
+                sellingPrice = sellingPrice.multiply(multiplier).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
+            }
+        }
+        
+        dto.setSellingPrice(sellingPrice);
         dto.setMinQuantity(priceList.getMinQuantity());
         dto.setMaxQuantity(priceList.getMaxQuantity());
         return dto;

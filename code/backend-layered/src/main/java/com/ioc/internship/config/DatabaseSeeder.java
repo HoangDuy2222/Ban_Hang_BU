@@ -80,7 +80,6 @@ public class DatabaseSeeder implements CommandLineRunner {
             augmentin.setOrigin("Anh Quốc");
             augmentin.setBrand("GSK");
             augmentin.setPrice(new BigDecimal("185000"));
-            augmentin.setPromotionPrice(new BigDecimal("159000"));
             augmentin.setQuantity(2850);
             augmentin.setStar(5);
             augmentin.setDescription(
@@ -155,7 +154,6 @@ public class DatabaseSeeder implements CommandLineRunner {
             strepsils.setOrigin("Thái Lan");
             strepsils.setBrand("Reckitt Benckiser");
             strepsils.setPrice(new BigDecimal("35000"));
-            strepsils.setPromotionPrice(new BigDecimal("35000"));
             strepsils.setQuantity(1500);
             strepsils.setStar(5);
             strepsils.setDescription("Strepsils Cool chứa các hoạt chất kháng khuẩn giúp giảm đau họng hiệu quả.");
@@ -187,7 +185,6 @@ public class DatabaseSeeder implements CommandLineRunner {
             decolgen.setOrigin("Việt Nam");
             decolgen.setBrand("United Pharma");
             decolgen.setPrice(new BigDecimal("115000"));
-            decolgen.setPromotionPrice(new BigDecimal("115000"));
             decolgen.setQuantity(2000);
             decolgen.setStar(4);
             decolgen.setDescription("Decolgen Forte là thuốc điều trị các triệu chứng cảm cúm, nghẹt mũi, sổ mũi.");

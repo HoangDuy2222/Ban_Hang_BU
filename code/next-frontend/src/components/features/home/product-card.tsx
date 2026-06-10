@@ -36,7 +36,6 @@ export function ProductCard({
   };
 
   return (
-    /* Thêm class h-full để card con tự động kéo dãn bằng chiều cao của hàng grid */
     <article className="flex flex-col h-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden hover:shadow-md transition-all group duration-200">
       <div className="relative aspect-[4/3] w-full bg-surface-container overflow-hidden">
         <Image
