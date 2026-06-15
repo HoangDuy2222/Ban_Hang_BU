@@ -1,39 +1,34 @@
 -- Database: dshop_db
-DROP TABLE IF EXISTS user_role CASCADE;
-DROP TABLE IF EXISTS role CASCADE;
-DROP TABLE IF EXISTS users CASCADE;
-DROP TABLE IF EXISTS product_images  CASCADE;
-DROP TABLE IF EXISTS categories  CASCADE;
 
 -- ========================================================
 -- 1. BẢNG ĐỘC LẬP (Không phụ thuộc khóa ngoại)
 -- ========================================================
 
-CREATE TABLE role (
-    id_role SERIAL PRIMARY KEY,
+CREATE TABLE roles (
+    id_role BIGSERIAL PRIMARY KEY,
     role_name VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE categories (
-    id_category SERIAL PRIMARY KEY,
+    id_category BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     image TEXT,
     description TEXT,
-	parent_id INT REFERENCES categories(id_category) ON DELETE CASCADE,
+	parent_id BIGINT REFERENCES categories(id_category) ON DELETE CASCADE,
     status INT DEFAULT 1,
-    create_by INT,
+    create_by BIGINT,
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    update_by INT,
+    update_by BIGINT,
     update_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE units (
-    id_unit SERIAL PRIMARY KEY,
+    id_unit BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE promotions (
-    id_promotion SERIAL PRIMARY KEY,
+    id_promotion BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     image TEXT,
     description TEXT,
@@ -43,7 +38,7 @@ CREATE TABLE promotions (
 );
 
 CREATE TABLE payment_methods (
-    id_payment_method SERIAL PRIMARY KEY,
+    id_payment_method BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     api_endpoint VARCHAR(255),
     created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -55,27 +50,30 @@ CREATE TABLE payment_methods (
 -- ========================================================
 
 CREATE TABLE users (
-    user_id SERIAL PRIMARY KEY,
+    user_id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(100),
     full_name VARCHAR(255) NOT NULL,
-    date DATE,
+    dob DATE,
     gender VARCHAR(50),
-	phone VARCHAR(20),
+    phone VARCHAR(20),
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
+    reset_token VARCHAR(255),
+    reset_token_expiry TIMESTAMP,
     status INT DEFAULT 1,
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     update_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE user_role (
-    id_role INT REFERENCES roles(id_role) ON DELETE CASCADE,
-    user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
+    id_role BIGINT REFERENCES roles(id_role) ON DELETE CASCADE,
+    user_id BIGINT REFERENCES users(user_id) ON DELETE CASCADE,
     PRIMARY KEY (id_role, user_id)
 );
 
 CREATE TABLE addresses (
-    id_address SERIAL PRIMARY KEY,
-    user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
+    id_address BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(user_id) ON DELETE CASCADE,
     full_name VARCHAR(255),
     phone VARCHAR(20),
     email VARCHAR(255),
@@ -88,7 +86,7 @@ CREATE TABLE addresses (
 -- ========================================================
 
 CREATE TABLE products (
-    id_product SERIAL PRIMARY KEY,
+    id_product BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     sku VARCHAR(100) UNIQUE,
     origin VARCHAR(100),
@@ -100,18 +98,18 @@ CREATE TABLE products (
     detail TEXT,
     status INT DEFAULT 1,
     star INT DEFAULT 0,
-    id_category INT REFERENCES categories(id_category) ON DELETE SET NULL,
-    id_unit INT REFERENCES units(id_unit) ON DELETE SET NULL,
-    id_promotion INT REFERENCES promotions(id_promotion) ON DELETE SET NULL,
-    create_by INT REFERENCES users(user_id),
+    id_category BIGINT REFERENCES categories(id_category) ON DELETE SET NULL,
+    id_unit BIGINT REFERENCES units(id_unit) ON DELETE SET NULL,
+    id_promotion BIGINT REFERENCES promotions(id_promotion) ON DELETE SET NULL,
+    create_by BIGINT REFERENCES users(user_id),
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    update_by INT REFERENCES users(user_id),
+    update_by BIGINT REFERENCES users(user_id),
     update_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE product_images (
-    id_image SERIAL PRIMARY KEY,
-    id_product INT REFERENCES products(id_product) ON DELETE CASCADE,
+    id_image BIGSERIAL PRIMARY KEY,
+    id_product BIGINT REFERENCES products(id_product) ON DELETE CASCADE,
     url_image TEXT NULL,
     primary_image BOOLEAN DEFAULT FALSE,
     sort_order INT DEFAULT 0,
@@ -119,8 +117,8 @@ CREATE TABLE product_images (
 );
 
 CREATE TABLE price_lists (
-    id_price_list SERIAL PRIMARY KEY,
-    id_product INT REFERENCES products(id_product) ON DELETE CASCADE,
+    id_price_list BIGSERIAL PRIMARY KEY,
+    id_product BIGINT REFERENCES products(id_product) ON DELETE CASCADE,
     price_type VARCHAR(100),
     selling_price NUMERIC(15, 2) NOT NULL,
     min_quantity INT,
@@ -134,18 +132,18 @@ CREATE TABLE price_lists (
 -- ========================================================
 
 CREATE TABLE carts (
-    id_cart SERIAL PRIMARY KEY,
-    user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
+    id_cart BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(user_id) ON DELETE CASCADE,
     status INT DEFAULT 1,
     created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     update_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE cart_details (
-    id_cart_detail SERIAL PRIMARY KEY,
-    id_cart INT REFERENCES carts(id_cart) ON DELETE CASCADE,
-    id_product INT REFERENCES products(id_product) ON DELETE CASCADE,
-    id_unit INT REFERENCES units(id_unit) ON DELETE SET NULL,
+    id_cart_detail BIGSERIAL PRIMARY KEY,
+    id_cart BIGINT REFERENCES carts(id_cart) ON DELETE CASCADE,
+    id_product BIGINT REFERENCES products(id_product) ON DELETE CASCADE,
+    id_unit BIGINT REFERENCES units(id_unit) ON DELETE SET NULL,
     quantity INT NOT NULL DEFAULT 1,
     price NUMERIC(15, 2),
     selected BOOLEAN DEFAULT TRUE,
@@ -157,9 +155,9 @@ CREATE TABLE cart_details (
 -- ========================================================
 
 CREATE TABLE orders (
-    id_order SERIAL PRIMARY KEY,
-    user_id INT REFERENCES users(user_id) ON DELETE SET NULL,
-    id_address INT REFERENCES addresses(id_address) ON DELETE SET NULL,
+    id_order BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
+    id_address BIGINT REFERENCES addresses(id_address) ON DELETE SET NULL,
     order_type VARCHAR(100),
     subtotal NUMERIC(15, 2),
     discount_price NUMERIC(15, 2),
@@ -171,9 +169,9 @@ CREATE TABLE orders (
 );
 
 CREATE TABLE order_details (
-    id_order_detail SERIAL PRIMARY KEY,
-    id_product INT REFERENCES products(id_product) ON DELETE SET NULL,
-    id_order INT REFERENCES orders(id_order) ON DELETE CASCADE,
+    id_order_detail BIGSERIAL PRIMARY KEY,
+    id_product BIGINT REFERENCES products(id_product) ON DELETE SET NULL,
+    id_order BIGINT REFERENCES orders(id_order) ON DELETE CASCADE,
     product_name VARCHAR(255),
     quantity INT NOT NULL,
     unit_price NUMERIC(15, 2) NOT NULL,
@@ -183,9 +181,9 @@ CREATE TABLE order_details (
 );
 
 CREATE TABLE reviews (
-    id_review SERIAL PRIMARY KEY,
-    id_order_detail INT REFERENCES order_details(id_order_detail) ON DELETE CASCADE,
-    user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
+    id_review BIGSERIAL PRIMARY KEY,
+    id_order_detail BIGINT REFERENCES order_details(id_order_detail) ON DELETE CASCADE,
+    user_id BIGINT REFERENCES users(user_id) ON DELETE CASCADE,
     star INT CHECK (star >= 1 AND star <= 5),
     comment TEXT,
     created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -196,21 +194,21 @@ CREATE TABLE reviews (
 -- ========================================================
 
 CREATE TABLE payments (
-    id_payment SERIAL PRIMARY KEY,
-    id_order INT REFERENCES orders(id_order) ON DELETE CASCADE,
-    id_payment_method INT REFERENCES payment_methods(id_payment_method) ON DELETE SET NULL,
+    id_payment BIGSERIAL PRIMARY KEY,
+    id_order BIGINT REFERENCES orders(id_order) ON DELETE CASCADE,
+    id_payment_method BIGINT REFERENCES payment_methods(id_payment_method) ON DELETE SET NULL,
     amount NUMERIC(15, 2) NOT NULL,
     status INT DEFAULT 1,
     transaction_code VARCHAR(255),
     payment_datetime TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     note TEXT,
-    create_by INT REFERENCES users(user_id),
+    create_by BIGINT REFERENCES users(user_id),
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE refunds (
-    id_refund SERIAL PRIMARY KEY,
-    id_payment INT REFERENCES payments(id_payment) ON DELETE CASCADE,
+    id_refund BIGSERIAL PRIMARY KEY,
+    id_payment BIGINT REFERENCES payments(id_payment) ON DELETE CASCADE,
     amount NUMERIC(15, 2) NOT NULL,
     note TEXT,
     status INT DEFAULT 1,
@@ -222,22 +220,21 @@ CREATE TABLE refunds (
 -- ========================================================
 
 CREATE TABLE conversations (
-    id_conversation SERIAL PRIMARY KEY,
-    user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
-    staff_id INT REFERENCES users(user_id) ON DELETE SET NULL,
+    id_conversation BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(user_id) ON DELETE CASCADE,
+    staff_id BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
     type VARCHAR(100),
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE messages (
-    id_messages SERIAL PRIMARY KEY,
-    id_conversation INT REFERENCES conversations(id_conversation) ON DELETE CASCADE,
-    sender_id INT REFERENCES users(user_id) ON DELETE CASCADE,
+    id_messages BIGSERIAL PRIMARY KEY,
+    id_conversation BIGINT REFERENCES conversations(id_conversation) ON DELETE CASCADE,
+    sender_id BIGINT REFERENCES users(user_id) ON DELETE CASCADE,
     sender_type VARCHAR(50),
     content TEXT NOT NULL,
     message_type VARCHAR(50),
-    id_product INT REFERENCES products(id_product) ON DELETE SET NULL,
+    id_product BIGINT REFERENCES products(id_product) ON DELETE SET NULL,
     status INT DEFAULT 1,
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-

@@ -8,12 +8,15 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_id")
     private Long id;
 
     @Column(name = "username", nullable = true)
@@ -37,8 +40,13 @@ public class User {
     @Column(name = "phone")
     private String phone;
 
-    @Column(name = "role")
-    private String role;
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "user_role",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "id_role")
+    )
+    private Set<Role> roles = new HashSet<>();
 
     private String resetToken;
 
@@ -47,7 +55,7 @@ public class User {
     public User() {
     }
 
-    public User(Long id, String username, String email, String password, String fullName, String gender, LocalDate dob, String phone, String role, String resetToken, LocalDateTime resetTokenExpiry) {
+    public User(Long id, String username, String email, String password, String fullName, String gender, LocalDate dob, String phone, Set<Role> roles, String resetToken, LocalDateTime resetTokenExpiry) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -56,7 +64,7 @@ public class User {
         this.gender = gender;
         this.dob = dob;
         this.phone = phone;
-        this.role = role;
+        this.roles = roles;
         this.resetToken = resetToken;
         this.resetTokenExpiry = resetTokenExpiry;
     }
@@ -125,12 +133,12 @@ public class User {
         this.phone = phone;
     }
 
-    public String getRole() {
-        return role;
+    public Set<Role> getRoles() {
+        return roles;
     }
 
-    public void setRole(String role) {
-        this.role = role;
+    public void setRoles(Set<Role> roles) {
+        this.roles = roles;
     }
 
     public String getResetToken() {

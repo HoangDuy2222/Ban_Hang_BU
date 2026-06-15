@@ -28,13 +28,13 @@ public class Category {
     private Integer status = 1;
 
     @Column(name = "create_by")
-    private Integer createBy;
+    private Long createBy;
 
     @Column(name = "create_date", insertable = false, updatable = false)
     private LocalDateTime createDate;
 
     @Column(name = "update_by")
-    private Integer updateBy;
+    private Long updateBy;
 
     @Column(name = "update_date", insertable = false, updatable = false)
     private LocalDateTime updateDate;
@@ -87,11 +87,11 @@ public class Category {
         this.status = status;
     }
 
-    public Integer getCreateBy() {
+    public Long getCreateBy() {
         return createBy;
     }
 
-    public void setCreateBy(Integer createBy) {
+    public void setCreateBy(Long createBy) {
         this.createBy = createBy;
     }
 
@@ -103,11 +103,11 @@ public class Category {
         this.createDate = createDate;
     }
 
-    public Integer getUpdateBy() {
+    public Long getUpdateBy() {
         return updateBy;
     }
 
-    public void setUpdateBy(Integer updateBy) {
+    public void setUpdateBy(Long updateBy) {
         this.updateBy = updateBy;
     }
 

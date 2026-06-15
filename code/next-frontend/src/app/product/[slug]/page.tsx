@@ -8,7 +8,6 @@ import { ProductGallery } from '@/components/features/product/product-gallery';
 import { ProductInfo } from '@/components/features/product/product-info';
 import { ProductDetailsTab } from '@/components/features/product/product-details-tab';
 import { RelatedProducts } from '@/components/features/product/related-products';
-import { ReviewsSection } from '@/components/features/product/reviews-section';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES } from '@/constants/routes';
 import { productService } from '@/services/product-service';
@@ -66,9 +65,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
         {/* Related Products list */}
         <RelatedProducts products={product.relatedProducts} excludeSlug={product.slug} />
-
-        {/* Dynamic Reviews Section */}
-        <ReviewsSection />
       </main>
 
       <AuthFooter />
