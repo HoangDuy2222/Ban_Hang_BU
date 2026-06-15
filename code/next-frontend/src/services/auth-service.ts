@@ -39,7 +39,6 @@ export const authService = {
     } finally {
       if (typeof window !== 'undefined') {
         localStorage.removeItem(USER_KEY);
-        localStorage.removeItem('pharmaflow_token');
         window.dispatchEvent(new Event('pharmaflow_auth_change'));
       }
     }
@@ -48,9 +47,6 @@ export const authService = {
   setSession(auth: AuthResponse): void {
     if (typeof window !== 'undefined') {
       localStorage.setItem(USER_KEY, JSON.stringify(auth.user));
-      if (auth.accessToken) {
-        localStorage.setItem('pharmaflow_token', auth.accessToken);
-      }
       window.dispatchEvent(new Event('pharmaflow_auth_change'));
     }
   },

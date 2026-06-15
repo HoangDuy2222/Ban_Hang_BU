@@ -9,15 +9,9 @@ export const axiosClient = axios.create({
   },
 });
 
-// Request interceptor: Gắn Token từ localStorage vào Header
+// Request interceptor: Không cần gắn Token thủ công nữa vì trình duyệt tự gửi Cookie
 axiosClient.interceptors.request.use(
   (config) => {
-    if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('pharmaflow_token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    }
     return config;
   },
   (error) => {

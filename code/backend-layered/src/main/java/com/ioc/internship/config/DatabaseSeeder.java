@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Component
@@ -23,6 +24,7 @@ public class DatabaseSeeder implements CommandLineRunner {
     private final ReviewRepository reviewRepository;
     private final PasswordEncoder passwordEncoder;
     private final PromotionRepository promotionRepository;
+    private final RoleRepository roleRepository;
 
     public DatabaseSeeder(ProductRepository productRepository,
             CategoryRepository categoryRepository,
@@ -31,7 +33,8 @@ public class DatabaseSeeder implements CommandLineRunner {
             OrderDetailRepository orderDetailRepository,
             ReviewRepository reviewRepository,
             PasswordEncoder passwordEncoder,
-            PromotionRepository promotionRepository) {
+            PromotionRepository promotionRepository,
+            RoleRepository roleRepository) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.userRepository = userRepository;
@@ -40,6 +43,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         this.reviewRepository = reviewRepository;
         this.passwordEncoder = passwordEncoder;
         this.promotionRepository = promotionRepository;
+        this.roleRepository = roleRepository;
     }
 
     @Override
@@ -213,7 +217,9 @@ public class DatabaseSeeder implements CommandLineRunner {
             user.setEmail("student@gmail.com");
             user.setFullName("Nguyễn Sinh Viên");
             user.setPassword(passwordEncoder.encode("student123"));
-            user.setRole("ROLE_USER");
+            Role defaultRole = roleRepository.findByRoleName("ROLE_USER")
+                    .orElseGet(() -> roleRepository.save(new Role("ROLE_USER")));
+            user.setRoles(Collections.singleton(defaultRole));
             user = userRepository.save(user);
         }
 

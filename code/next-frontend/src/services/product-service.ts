@@ -82,16 +82,6 @@ export const productService = {
     return parseJson<Product>(res).catch(() => null);
   },
 
-  async canReview(productId: number): Promise<boolean> {
-    const { axiosClient } = await import('@/lib/axios');
-    const res = await axiosClient.get<{ canReview: boolean }>(`/products/${productId}/can-review`);
-    return res.data.canReview;
-  },
 
-  async addReview(productId: number, data: { star: number; comment: string }): Promise<ReviewResponse> {
-    const { axiosClient } = await import('@/lib/axios');
-    const res = await axiosClient.post<ReviewResponse>(`/products/${productId}/reviews`, data);
-    return res.data;
-  },
 };
 
