@@ -2,8 +2,6 @@ package com.ioc.internship.controller;
 
 import com.ioc.internship.dto.FeaturedHomeResponseDTO;
 import com.ioc.internship.dto.ProductsPageResponseDTO;
-import com.ioc.internship.dto.CreateReviewRequestDTO;
-import com.ioc.internship.dto.ReviewDTO;
 import com.ioc.internship.service.ProductService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -49,30 +47,7 @@ public class ProductController {
         return ResponseEntity.ok(productService.getOrigins());
     }
 
-    @GetMapping("/{id}/can-review")
-    public ResponseEntity<Map<String, Boolean>> canReview(@PathVariable Long id) {
-        Long userId = getCurrentUserId();
-        if (userId == null) {
-            return ResponseEntity.ok(Map.of("canReview", false));
-        }
-        boolean allowed = productService.canReview(id, userId);
-        return ResponseEntity.ok(Map.of("canReview", allowed));
-    }
 
-    @PostMapping("/{id}/reviews")
-    public ResponseEntity<?> addReview(@PathVariable Long id, @RequestBody CreateReviewRequestDTO request) {
-        Long userId = getCurrentUserId();
-        if (userId == null) {
-            return ResponseEntity.status(401).body(Map.of("message", "Vui lòng đăng nhập để đánh giá"));
-        }
-        try {
-            request.setIdProduct(id);
-            ReviewDTO review = productService.addReview(userId, request);
-            return ResponseEntity.ok(review);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
-        }
-    }
 
     @GetMapping("/{slug:.+}")
     public ResponseEntity<com.ioc.internship.dto.ProductDTO> getProductBySlug(@PathVariable String slug) {

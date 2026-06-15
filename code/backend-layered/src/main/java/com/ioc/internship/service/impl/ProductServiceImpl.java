@@ -156,58 +156,7 @@ public class ProductServiceImpl implements ProductService {
         return null;
     }
 
-    @Override
-    public boolean canReview(Long productId, Long userId) {
-        if (productId == null || userId == null)
-            return false;
-        List<OrderDetail> purchases = orderDetailRepository.findCompletedPurchases(userId, productId);
-        if (purchases.isEmpty())
-            return false;
 
-        for (OrderDetail od : purchases) {
-            if (!reviewRepository.existsByOrderDetail_IdOrderDetail(od.getIdOrderDetail())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @Override
-    @Transactional
-    public ReviewDTO addReview(Long userId, CreateReviewRequestDTO request) {
-        if (userId == null || request == null) {
-            throw new IllegalArgumentException("Dữ liệu không hợp lệ");
-        }
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
-
-        List<OrderDetail> purchases = orderDetailRepository.findCompletedPurchases(userId, request.getIdProduct());
-        if (purchases.isEmpty()) {
-            throw new IllegalArgumentException("Bạn cần mua sản phẩm này thành công trước khi gửi đánh giá.");
-        }
-
-        OrderDetail unreviewed = null;
-        for (OrderDetail od : purchases) {
-            if (!reviewRepository.existsByOrderDetail_IdOrderDetail(od.getIdOrderDetail())) {
-                unreviewed = od;
-                break;
-            }
-        }
-
-        if (unreviewed == null) {
-            throw new IllegalArgumentException("Bạn đã đánh giá tất cả các đơn hàng mua sản phẩm này.");
-        }
-
-        Review review = new Review();
-        review.setUser(user);
-        review.setOrderDetail(unreviewed);
-        review.setStar(request.getStar());
-        review.setComment(request.getComment());
-
-        Review saved = reviewRepository.save(review);
-        return mapToReviewDTO(saved);
-    }
 
     private ProductDTO mapToDTO(Product product) {
         return mapToDTO(product, true);

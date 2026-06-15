@@ -63,13 +63,13 @@ public class Product {
     private List<PriceList> priceLists;
 
     @Column(name = "create_by")
-    private Integer createBy;
+    private Long createBy;
 
     @Column(name = "create_date", insertable = false, updatable = false)
     private LocalDateTime createDate;
 
     @Column(name = "update_by")
-    private Integer updateBy;
+    private Long updateBy;
 
     @Column(name = "update_date", insertable = false, updatable = false)
     private LocalDateTime updateDate;
@@ -142,14 +142,14 @@ public class Product {
     public List<PriceList> getPriceLists() { return priceLists; }
     public void setPriceLists(List<PriceList> priceLists) { this.priceLists = priceLists; }
 
-    public Integer getCreateBy() { return createBy; }
-    public void setCreateBy(Integer createBy) { this.createBy = createBy; }
+    public Long getCreateBy() { return createBy; }
+    public void setCreateBy(Long createBy) { this.createBy = createBy; }
 
     public LocalDateTime getCreateDate() { return createDate; }
     public void setCreateDate(LocalDateTime createDate) { this.createDate = createDate; }
 
-    public Integer getUpdateBy() { return updateBy; }
-    public void setUpdateBy(Integer updateBy) { this.updateBy = updateBy; }
+    public Long getUpdateBy() { return updateBy; }
+    public void setUpdateBy(Long updateBy) { this.updateBy = updateBy; }
 
     public LocalDateTime getUpdateDate() { return updateDate; }
     public void setUpdateDate(LocalDateTime updateDate) { this.updateDate = updateDate; }

@@ -6,7 +6,9 @@ import com.ioc.internship.dto.request.UserLoginSdi;
 import com.ioc.internship.dto.request.UserRegisterSdi;
 import com.ioc.internship.dto.response.UserLoginSdo;
 import com.ioc.internship.entity.User;
+import com.ioc.internship.entity.Role;
 import com.ioc.internship.repository.UserRepository;
+import com.ioc.internship.repository.RoleRepository;
 import com.ioc.internship.security.jwt.JwtUtils;
 import com.ioc.internship.service.UserService;
 import org.springframework.mail.SimpleMailMessage;
@@ -28,17 +30,20 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManager authenticationManager;
     private final JwtUtils jwtUtils;
     private final JavaMailSender mailSender;
+    private final RoleRepository roleRepository;
 
     public UserServiceImpl(UserRepository userRepository,
             BCryptPasswordEncoder bCryptPasswordEncoder,
             AuthenticationManager authenticationManager,
             JwtUtils jwtUtils,
-            JavaMailSender mailSender) {
+            JavaMailSender mailSender,
+            RoleRepository roleRepository) {
         this.userRepository = userRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtUtils = jwtUtils;
         this.mailSender = mailSender;
+        this.roleRepository = roleRepository;
     }
 
     @Override
@@ -67,7 +72,9 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        user.setRole(SystemConstants.DEFAULT_ROLE);
+        Role defaultRole = roleRepository.findByRoleName("ROLE_USER")
+                .orElseGet(() -> roleRepository.save(new Role("ROLE_USER")));
+        user.setRoles(java.util.Collections.singleton(defaultRole));
 
         user = userRepository.save(user);
 
@@ -102,7 +109,11 @@ public class UserServiceImpl implements UserService {
             User user = userRepository.findByEmail(request.getEmail())
                     .orElseThrow(() -> new Exception(TextBundle.getText("err.user.not.found")));
 
-            String roleStr = user.getRole() != null ? user.getRole().replace("ROLE_", "").toLowerCase() : "customer";
+            String roleStr = "customer";
+            if (user.getRoles() != null && !user.getRoles().isEmpty()) {
+                String rawRole = user.getRoles().iterator().next().getRoleName();
+                roleStr = rawRole.replace("ROLE_", "").toLowerCase();
+            }
             if (roleStr.equals("user"))
                 roleStr = "customer";
 

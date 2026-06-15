@@ -9,7 +9,7 @@ public class CartItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_cart_details")
+    @Column(name = "id_cart_detail")
     private Long idCartItem;
 
     @ManyToOne(fetch = FetchType.LAZY)
