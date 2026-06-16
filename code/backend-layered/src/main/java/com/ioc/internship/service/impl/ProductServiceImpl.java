@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.stream.Collectors;
 import java.math.BigDecimal;
+
 @Service
 public class ProductServiceImpl implements ProductService {
 
@@ -68,15 +69,15 @@ public class ProductServiceImpl implements ProductService {
         response.setFlashSale(flashSales);
 
         List<ProductDTO> hotDeals = productRepository.findHotDeals(limit8)
-                .stream().map(this::mapToDTO).collect(Collectors.toList());
+                .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setHotDeals(hotDeals);
 
         List<ProductDTO> wholesales = productRepository.findWholesales(limit8)
-                .stream().map(this::mapToDTO).collect(Collectors.toList());
+                .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setWholesale(wholesales);
 
         List<ProductDTO> products = productRepository.findFeaturedProducts(limit8)
-                .stream().map(this::mapToDTO).collect(Collectors.toList());
+                .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setProducts(products);
 
         response.setTotalProducts((int) productRepository.count());
@@ -85,7 +86,8 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductsPageResponseDTO getProducts(Integer page, Integer pageSize, String keyword, Long categoryId, List<String> brands, List<String> origins, Double minPrice, Double maxPrice, String sortBy) {
+    public ProductsPageResponseDTO getProducts(Integer page, Integer pageSize, String keyword, Long categoryId,
+            List<String> brands, List<String> origins, Double minPrice, Double maxPrice, String sortBy) {
         int pageIndex = (page != null && page > 0) ? page - 1 : 0;
         int size = (pageSize != null && pageSize > 0) ? pageSize : 8;
 
@@ -98,18 +100,21 @@ public class ProductServiceImpl implements ProductService {
 
         Pageable pageable = PageRequest.of(pageIndex, size);
         Page<Product> productPage;
-        
+
         LocalDateTime now = LocalDateTime.now();
         if ("price_asc".equalsIgnoreCase(sortBy)) {
-            productPage = productRepository.findProductsWithFiltersSortByPriceAsc(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, now, pageable);
+            productPage = productRepository.findProductsWithFiltersSortByPriceAsc(keywordPattern, categoryId,
+                    validBrands, validOrigins, minPrice, maxPrice, now, pageable);
         } else if ("price_desc".equalsIgnoreCase(sortBy)) {
-            productPage = productRepository.findProductsWithFiltersSortByPriceDesc(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, now, pageable);
+            productPage = productRepository.findProductsWithFiltersSortByPriceDesc(keywordPattern, categoryId,
+                    validBrands, validOrigins, minPrice, maxPrice, now, pageable);
         } else {
-            productPage = productRepository.findProductsWithFilters(keywordPattern, categoryId, validBrands, validOrigins, minPrice, maxPrice, now, pageable);
+            productPage = productRepository.findProductsWithFilters(keywordPattern, categoryId, validBrands,
+                    validOrigins, minPrice, maxPrice, now, pageable);
         }
 
         ProductsPageResponseDTO response = new ProductsPageResponseDTO();
-        response.setItems(productPage.getContent().stream().map(this::mapToDTO).collect(Collectors.toList()));
+        response.setItems(productPage.getContent().stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList()));
         response.setTotal(productPage.getTotalElements());
         response.setPage(pageIndex + 1);
         response.setPageSize(size);
@@ -155,8 +160,6 @@ public class ProductServiceImpl implements ProductService {
         }
         return null;
     }
-
-
 
     private ProductDTO mapToDTO(Product product) {
         return mapToDTO(product, true);
@@ -279,17 +282,18 @@ public class ProductServiceImpl implements ProductService {
     private PriceTierDTO mapToPriceTierDTO(PriceList priceList) {
         PriceTierDTO dto = new PriceTierDTO();
         dto.setPriceType(priceList.getPriceType());
-        
+
         BigDecimal sellingPrice = priceList.getSellingPrice();
         Product product = priceList.getProduct();
         if (product != null) {
             BigDecimal promoValue = product.getActivePromotionValue();
             if (promoValue != null && promoValue.compareTo(BigDecimal.ZERO) > 0) {
                 BigDecimal multiplier = BigDecimal.valueOf(100).subtract(promoValue);
-                sellingPrice = sellingPrice.multiply(multiplier).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
+                sellingPrice = sellingPrice.multiply(multiplier).divide(BigDecimal.valueOf(100), 2,
+                        java.math.RoundingMode.HALF_UP);
             }
         }
-        
+
         dto.setSellingPrice(sellingPrice);
         dto.setMinQuantity(priceList.getMinQuantity());
         dto.setMaxQuantity(priceList.getMaxQuantity());
