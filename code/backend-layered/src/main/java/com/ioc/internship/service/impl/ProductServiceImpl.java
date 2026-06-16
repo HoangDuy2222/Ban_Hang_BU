@@ -64,19 +64,19 @@ public class ProductServiceImpl implements ProductService {
         Pageable limit8 = PageRequest.of(0, 8);
 
         List<ProductDTO> flashSales = productRepository.findFlashSales(limit8)
-                .stream().map(this::mapToDTO).collect(Collectors.toList());
+                .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setFlashSale(flashSales);
 
         List<ProductDTO> hotDeals = productRepository.findHotDeals(limit8)
-                .stream().map(this::mapToDTO).collect(Collectors.toList());
+                .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setHotDeals(hotDeals);
 
         List<ProductDTO> wholesales = productRepository.findWholesales(limit8)
-                .stream().map(this::mapToDTO).collect(Collectors.toList());
+                .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setWholesale(wholesales);
 
         List<ProductDTO> products = productRepository.findFeaturedProducts(limit8)
-                .stream().map(this::mapToDTO).collect(Collectors.toList());
+                .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setProducts(products);
 
         response.setTotalProducts((int) productRepository.count());
@@ -108,7 +108,7 @@ public class ProductServiceImpl implements ProductService {
         }
 
         ProductsPageResponseDTO response = new ProductsPageResponseDTO();
-        response.setItems(productPage.getContent().stream().map(this::mapToDTO).collect(Collectors.toList()));
+        response.setItems(productPage.getContent().stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList()));
         response.setTotal(productPage.getTotalElements());
         response.setPage(pageIndex + 1);
         response.setPageSize(size);
