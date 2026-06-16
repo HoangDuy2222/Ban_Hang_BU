@@ -299,6 +299,7 @@ export function CartContent() {
             <button
               className="w-full bg-primary hover:opacity-90 disabled:bg-outline text-on-primary font-medium py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition shadow-sm mb-6"
               disabled={selectedItemIds.length === 0}
+              onClick={() => router.push(`${ROUTES.CHECKOUT}?items=${selectedItemIds.join(',')}`)}
             >
               {APP_TEXT.CART.CONFIRM_ORDER_BTN}
               <ArrowRight className="w-5 h-5" />

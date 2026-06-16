@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { Filter } from 'lucide-react';
 import { Button, Checkbox, Pagination, Spin, message, Alert } from 'antd';
@@ -9,6 +9,11 @@ import { productService } from '@/services/product-service';
 import type { Product } from '@/types/product';
 import { ProductCard } from '@/components/features/home/product-card';
 import { APP_TEXT } from '@/constants/text';
+import { authService } from '@/services/auth-service';
+import { cartService } from '@/services/cart-service';
+import { User } from '@/types/auth';
+import { AUTH_EVENTS } from '@/constants/routes';
+import { addedToCart } from '@/utils/text-utils';
 
 const PRICE_FILTERS = [
   { label: APP_TEXT.CATEGORY.PRICE_UNDER_100, value: 'under_100' },
@@ -53,6 +58,32 @@ export const SearchContent = ({ keyword }: { keyword?: string }) => {
 
   const router = useRouter();
   const [messageApi, contextHolder] = message.useMessage();
+  const [user, setUser] = useState<User | null>(() => authService.getUser());
+
+  const checkAuth = useCallback(() => {
+    setUser(authService.getUser());
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(AUTH_EVENTS.AUTH_CHANGE, checkAuth);
+    return () => window.removeEventListener(AUTH_EVENTS.AUTH_CHANGE, checkAuth);
+  }, [checkAuth]);
+
+  const handleAddToCart = useCallback(
+    async (productId: number, productName: string, quantity: number = 1) => {
+      if (!user) {
+        messageApi.warning(APP_TEXT.HOME.LOGIN_TO_CART);
+        return;
+      }
+      try {
+        await cartService.addToCart(productId, quantity);
+        messageApi.success(addedToCart(productName));
+      } catch {
+        messageApi.error(APP_TEXT.CART.ERROR_ADD);
+      }
+    },
+    [user, messageApi],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -298,7 +329,7 @@ export const SearchContent = ({ keyword }: { keyword?: string }) => {
                   <ProductCard
                     key={product.id}
                     product={product}
-                    onAddToCart={(name) => messageApi.success(APP_TEXT.CATEGORY.ADD_TO_CART_SUCCESS.replace('{name}', name))}
+                    onAddToCart={(id, name) => handleAddToCart(id, name)}
                   />
                 ))}
               </div>

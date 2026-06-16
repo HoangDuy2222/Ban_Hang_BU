@@ -7,7 +7,7 @@ interface RelatedProductsProps {
   products?: Product[];
   excludeSlug?: string;
   limit?: number;
-  onAddToCart?: (name: string) => void;
+  onAddToCart?: (productId: number, productName: string) => Promise<void> | void;
 }
 
 export const RelatedProducts = ({ products = [], excludeSlug = '', limit = 5, onAddToCart }: RelatedProductsProps) => {

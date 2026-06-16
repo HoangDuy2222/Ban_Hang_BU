@@ -42,8 +42,16 @@ public class Order {
     @Column(name = "create_date", insertable = false, updatable = false)
     private LocalDateTime createDate;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_address")
+    private Address address;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<OrderDetail> orderDetails;
+
+    // Getters and Setters
+    public Address getAddress() { return address; }
+    public void setAddress(Address address) { this.address = address; }
 
     // Getters and Setters
     public Long getIdOrder() { return idOrder; }

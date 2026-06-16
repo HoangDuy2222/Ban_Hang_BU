@@ -37,22 +37,23 @@ export function ProductCard({
 
   return (
     <article className="flex flex-col h-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden hover:shadow-md transition-all group duration-200">
-      <div className="relative aspect-[4/3] w-full bg-surface-container overflow-hidden">
-        <Image
-          src={product.imageUrl || '/img/logo.png'}
-          alt={product.name}
-          fill
-          sizes={imageSizes}
-          className="object-cover group-hover:scale-105 transition-transform duration-300"
-          referrerPolicy="no-referrer"
-        />
-        {discount && (
-          <span className="absolute top-3 left-3 bg-orange text-on-primary px-2 py-0.5 rounded text-xs font-bold shadow-sm">
-            {discount}
-          </span>
-        )}
-      </div>
-
+      <Link href={productHref(product.slug)} className="block">
+        <div className="relative aspect-[4/3] w-full bg-surface-container overflow-hidden">
+          <Image
+            src={product.imageUrl || '/img/logo.png'}
+            alt={product.name}
+            fill
+            sizes={imageSizes}
+            className="object-cover group-hover:scale-105 transition-transform duration-300"
+            referrerPolicy="no-referrer"
+          />
+          {discount && (
+            <span className="absolute top-3 left-3 bg-orange text-on-primary px-2 py-0.5 rounded text-xs font-bold shadow-sm">
+              {discount}
+            </span>
+          )}
+        </div>
+      </Link>
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-1">
           <span className="text-[11px] font-bold text-primary uppercase tracking-wider line-clamp-1">
