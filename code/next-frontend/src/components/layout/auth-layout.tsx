@@ -49,7 +49,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
              <div className="relative w-full aspect-[4/3] max-w-[400px] mb-12 shadow-high rounded-xl overflow-hidden">
                <Image 
                  src={bannerImage}
-                 alt="Banner" 
+                 alt={APP_TEXT.AUTH.BANNER_IMAGE_ALT}
                  fill 
                  sizes="(max-width: 1024px) 100vw, 400px"
                  className="object-cover" 

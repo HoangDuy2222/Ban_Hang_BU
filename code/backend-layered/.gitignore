@@ -1,0 +1,18 @@
+# IDE
+.idea/
+**/.idea/
+
+# Java build
+target/
+**/target/
+*.class
+
+# Maven
+*.iml
+
+# Node
+node_modules/
+
+# env
+.env
+.env.*

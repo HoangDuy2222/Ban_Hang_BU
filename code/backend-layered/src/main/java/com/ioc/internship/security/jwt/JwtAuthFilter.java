@@ -5,6 +5,7 @@ import com.ioc.internship.common.text.TextBundle;
 import com.ioc.internship.security.CustomUserDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +49,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     private String parseJwt(HttpServletRequest request) {
+        // 1. Try to get from Cookie first
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("pharmaflow_token".equals(cookie.getName())) {
+                    return cookie.getValue();
+                }
+            }
+        }
+
+        // 2. Fallback to Bearer Header
         String headerAuth = request.getHeader(SystemConstants.AUTH_HEADER);
 
         if (StringUtils.hasText(headerAuth) && headerAuth.startsWith(SystemConstants.BEARER_PREFIX)) {

@@ -1,11 +1,14 @@
 package com.ioc.internship.controller;
 
-
 import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.common.text.TextBundle;
 import com.ioc.internship.dto.request.UserLoginSdi;
 import com.ioc.internship.dto.request.UserRegisterSdi;
 import com.ioc.internship.service.UserService;
+import com.ioc.internship.dto.response.UserLoginSdo;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -23,18 +26,26 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody UserRegisterSdi request) {
+    public ResponseEntity<?> register(@RequestBody UserRegisterSdi request, HttpServletResponse response) {
         try {
-            return ResponseEntity.ok(userService.register(request));
+            UserLoginSdo userLoginSdo = userService.register(request);
+            setTokenCookie(response, userLoginSdo.getAccessToken());
+            userLoginSdo.setAccessToken(null);
+            userLoginSdo.setRefreshToken(null);
+            return ResponseEntity.ok(userLoginSdo);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of(SystemConstants.KEY_MESSAGE, e.getMessage()));
         }
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody UserLoginSdi request) {
+    public ResponseEntity<?> login(@RequestBody UserLoginSdi request, HttpServletResponse response) {
         try {
-            return ResponseEntity.ok(userService.login(request));
+            UserLoginSdo userLoginSdo = userService.login(request);
+            setTokenCookie(response, userLoginSdo.getAccessToken());
+            userLoginSdo.setAccessToken(null);
+            userLoginSdo.setRefreshToken(null);
+            return ResponseEntity.ok(userLoginSdo);
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.badRequest().body(Map.of(SystemConstants.KEY_MESSAGE, e.getMessage()));
@@ -76,5 +87,33 @@ public class AuthController {
             e.printStackTrace();
             return ResponseEntity.badRequest().body(Map.of(SystemConstants.KEY_MESSAGE, e.getMessage()));
         }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(HttpServletResponse response) {
+        try {
+            ResponseCookie cookie = ResponseCookie.from("pharmaflow_token", "")
+                    .httpOnly(true)
+                    .secure(false) // Set to true if deploying with HTTPS
+                    .path("/")
+                    .maxAge(0) // Clear cookie immediately
+                    .sameSite("Lax")
+                    .build();
+            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+            return ResponseEntity.ok(Map.of(SystemConstants.KEY_MESSAGE, "Logout successfully"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of(SystemConstants.KEY_MESSAGE, e.getMessage()));
+        }
+    }
+
+    private void setTokenCookie(HttpServletResponse response, String token) {
+        ResponseCookie cookie = ResponseCookie.from("pharmaflow_token", token)
+                .httpOnly(true)
+                .secure(false) // Set to true if deploying with HTTPS
+                .path("/")
+                .maxAge(24 * 60 * 60) // 24 hours
+                .sameSite("Lax")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 }

@@ -22,9 +22,10 @@ export const ForgotPasswordForm: React.FC = () => {
     try {
       await authService.forgotPassword(values.email);
       messageApi.success(APP_TEXT.AUTH.FORGOT_PASSWORD_SUCCESS);
-    } catch (error) {
-      console.error('Forgot password error:', error);
-      messageApi.error(APP_TEXT.AUTH.FORGOT_PASSWORD_ERROR);
+    } catch (error: any) {
+      console.warn('Forgot password error:', error.message || error);
+      const errorMsg = error.response?.data?.message || APP_TEXT.AUTH.FORGOT_PASSWORD_ERROR;
+      messageApi.error(errorMsg);
     } finally {
       setLoading(false);
     }

@@ -1,0 +1,73 @@
+package com.ioc.internship.controller;
+
+import com.ioc.internship.dto.FeaturedHomeResponseDTO;
+import com.ioc.internship.dto.ProductsPageResponseDTO;
+import com.ioc.internship.service.ProductService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.Map;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/products")
+public class ProductController {
+
+    private final ProductService productService;
+
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
+
+    @GetMapping("/featured")
+    public ResponseEntity<FeaturedHomeResponseDTO> getFeaturedHome() {
+        return ResponseEntity.ok(productService.getFeaturedHome());
+    }
+
+    @GetMapping
+    public ResponseEntity<ProductsPageResponseDTO> getProducts(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "8") Integer pageSize,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) List<String> brands,
+            @RequestParam(required = false) List<String> origins,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) String sortBy) {
+        return ResponseEntity.ok(productService.getProducts(page, pageSize, keyword, categoryId, brands, origins, minPrice, maxPrice, sortBy));
+    }
+
+    @GetMapping("/brands")
+    public ResponseEntity<List<String>> getBrands() {
+        return ResponseEntity.ok(productService.getBrands());
+    }
+
+    @GetMapping("/origins")
+    public ResponseEntity<List<String>> getOrigins() {
+        return ResponseEntity.ok(productService.getOrigins());
+    }
+
+
+
+    @GetMapping("/{slug:.+}")
+    public ResponseEntity<com.ioc.internship.dto.ProductDTO> getProductBySlug(@PathVariable String slug) {
+        com.ioc.internship.dto.ProductDTO product = productService.getProductBySlug(slug);
+        if (product == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(product);
+    }
+
+    private Long getCurrentUserId() {
+        try {
+            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder
+                    .getContext().getAuthentication();
+            if (auth != null && auth.getPrincipal() instanceof com.ioc.internship.security.CustomUserDetails) {
+                return ((com.ioc.internship.security.CustomUserDetails) auth.getPrincipal()).getUser().getId();
+            }
+        } catch (Exception e) {
+            // Ignore
+        }
+        return null;
+    }
+}

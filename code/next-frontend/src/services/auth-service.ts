@@ -20,19 +20,22 @@ export const authService = {
 
   async forgotPassword(email: string): Promise<void> {
     await axiosClient.post('/users/forgot-password', { email });
+   
   },
 
   async resetPassword(data: ResetPasswordFormData): Promise<void> {
-    await axiosClient.post('/users/reset-password', { 
-      token: data.token, 
-      newPassword: data.password, 
-      password: data.password 
+    await axiosClient.post('/users/reset-password', {
+      token: data.token,
+      newPassword: data.password,
+      password: data.password
     });
   },
 
   async logout(): Promise<void> {
     try {
-      await axiosClient.post('/auth/logout');
+      await axiosClient.post('/users/logout');
+    } catch (error) {
+      console.warn('Logout API failed or not found, clearing local session anyway.', error);
     } finally {
       if (typeof window !== 'undefined') {
         localStorage.removeItem(USER_KEY);
@@ -43,7 +46,6 @@ export const authService = {
 
   setSession(auth: AuthResponse): void {
     if (typeof window !== 'undefined') {
-      // Chỉ lưu thông tin user để hiển thị UI, không lưu Token vào localStorage
       localStorage.setItem(USER_KEY, JSON.stringify(auth.user));
       window.dispatchEvent(new Event('pharmaflow_auth_change'));
     }
