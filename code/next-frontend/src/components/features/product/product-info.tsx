@@ -226,14 +226,14 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
               </Button>
             </div>
 
-            <Button
+            {/* <Button
               size="large"
               onClick={handleChatSupport}
               className="w-full h-12 text-primary border-primary font-bold hover:bg-primary/5 transition-all flex items-center justify-center gap-sm"
             >
               <MessageSquare className="w-5 h-5 text-primary" />
               {APP_TEXT.PRODUCT.CHAT_SUPPORT}
-            </Button>
+            </Button> */}
           </div>
         </div>
 

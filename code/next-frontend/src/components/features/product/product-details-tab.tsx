@@ -51,25 +51,9 @@ export const ProductDetailsTab = ({ product }: ProductDetailsTabProps) => {
 
                 <div
                   ref={textRef}
-                  className="text-body-lg text-on-surface-variant leading-relaxed whitespace-pre-line"
-                >
-                  {product.detail.split('\n').map((line, index) => {
-                    // Điều kiện xác định dòng tiêu đề: Kết thúc bằng dấu ":" hoặc viết hoa ngắn
-                    const isHeader = line.trim().endsWith(':') || (line.trim().length > 0 && line.trim().length < 40 && !line.includes('.'));
-
-                    return (
-                      <span key={index} className="block min-h-[1rem]">
-                        {isHeader ? (
-                          <strong className="text-on-surface font-bold block mt-sm first:mt-0">
-                            {line}
-                          </strong>
-                        ) : (
-                          line
-                        )}
-                      </span>
-                    );
-                  })}
-                </div>
+                  className="text-body-lg text-on-surface-variant leading-relaxed prose prose-sm max-w-none"
+                  dangerouslySetInnerHTML={{ __html: product.detail }}
+                />
 
                 {/* Gradient fade at bottom when collapsed (use theme token instead of hard-coded color) */}
                 {!isExpanded && isClamped && (

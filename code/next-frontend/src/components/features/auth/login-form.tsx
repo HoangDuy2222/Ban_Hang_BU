@@ -27,7 +27,11 @@ export const LoginForm: React.FC = () => {
       messageApi.success(`${APP_TEXT.AUTH.HELLO} ${response.user.fullName}!`);
       
       // Chuyển hướng sau khi đăng nhập thành công
-      router.push('/');
+      if (response.user.role === 'admin' || response.user.role === 'staff') {
+        router.push('/admin/products');
+      } else {
+        router.push('/');
+      }
     } catch (error) {
       console.error(APP_TEXT.AUTH.LOGIN_ERROR, error);
       messageApi.error(APP_TEXT.AUTH.LOGIN_NULL);

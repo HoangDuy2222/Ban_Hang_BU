@@ -59,11 +59,11 @@ export const Header = () => {
   };
 
   const userMenuItems: MenuProps['items'] = [
-    {
-      key: 'profile',
-      label: <span className="font-medium">{APP_TEXT.HEADER.PROFILE}</span>,
-      icon: <UserIcon className="w-4 h-4" />,
-    },
+    // {
+    //   key: 'profile',
+    //   label: <span className="font-medium">{APP_TEXT.HEADER.PROFILE}</span>,
+    //   icon: <UserIcon className="w-4 h-4" />,
+    // },
     {
       key: 'forgot-password',
       label: <span className="font-medium">{APP_TEXT.HEADER.FORGOT_PASSWORD}</span>,
@@ -165,13 +165,13 @@ export const Header = () => {
             </div>
 
             {/* Chat */}
-            <div
+            {/* <div
               onClick={() => handleProtectedAction(ROUTES.CHAT, APP_TEXT.HEADER.CHAT)}
               className="flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg hover:bg-primary-container transition-colors duration-200 cursor-pointer text-background hover:text-on-primary group"
             >
               <MessageCircle className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
               <span className="text-[10px] font-medium leading-none">{APP_TEXT.HEADER.CHAT}</span>
-            </div>
+            </div> */}
 
             {/* Divider */}
             <div className="w-px h-8 bg-background mx-1 shrink-0" />

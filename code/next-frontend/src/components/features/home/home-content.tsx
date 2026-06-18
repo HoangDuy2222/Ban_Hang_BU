@@ -336,10 +336,10 @@ export const HomeContent = () => {
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-            {categories.slice(0, 5).map((cat) => (
+            {categories.slice(0, 5).map((cat, idx) => (
               <Button
                 style={{ borderRadius: '10px' }}
-                key={cat.id}
+                key={`cat-${cat.id}-${idx}`}
                 onClick={() => handleCategoryClick(cat.id)}
                 className="h-42! flex flex-col items-center justify-center p-4 sm:p-6 h-auto bg-surface-container-lowest border border-outline-variant/60 rounded-xl hover:border-primary hover:shadow-md transition-all group text-center gap-2 sm:gap-3"
               >
@@ -383,8 +383,8 @@ export const HomeContent = () => {
               <p className="text-on-surface-variant text-sm py-8 text-center">{APP_TEXT.HOME.EMPTY_FLASH_SALE}</p>
             ) : (
               <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 -mx-1 px-1 snap-x snap-mandatory">
-                {home.flashSale.slice(0, 6).map((prod) => (
-                  <FlashSaleCard key={prod.id} product={prod} onAddToCart={(id, name) => handleAddToCart(id, name)} />
+                {home.flashSale.slice(0, 6).map((prod, idx) => (
+                  <FlashSaleCard key={`flash-${prod.id}-${idx}`} product={prod} onAddToCart={(id, name) => handleAddToCart(id, name)} />
                 ))}
               </div>
             )}
@@ -396,9 +396,9 @@ export const HomeContent = () => {
               <h2 className="text-lg sm:text-headline-md font-bold text-on-surface">{APP_TEXT.HOME.HOT_DEALS}</h2>
             </div>
             <div className="space-y-3 sm:space-y-4 flex-1">
-              {home.hotDeals.slice(0, 6).map((deal) => (
+              {home.hotDeals.slice(0, 6).map((deal, idx) => (
                 <div
-                  key={deal.id}
+                  key={`deal-${deal.id}-${idx}`}
                   className="flex gap-3 sm:gap-4 p-3 bg-surface-container-low border border-outline-variant/60 rounded-xl hover:shadow-sm transition-shadow"
                 >
                   <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden border border-outline-variant/40">
@@ -458,11 +458,11 @@ export const HomeContent = () => {
             </Button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 relative z-10">
-            {home.wholesale.slice(0, 3).map((ws) => {
+            {home.wholesale.slice(0, 3).map((ws, idx) => {
               const status = wholesaleStatus(ws);
               return (
                 <div
-                  key={ws.id}
+                  key={`ws-${ws.id}-${idx}`}
                   className="bg-on-primary/5 backdrop-blur-md border border-on-primary/15 rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-5 hover:border-on-primary/40 transition-all shadow-lg"
                 >
                   <div className="space-y-3 sm:space-y-4">
@@ -527,9 +527,9 @@ export const HomeContent = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-              {catalogProducts.map((prod) => (
+              {catalogProducts.map((prod, idx) => (
                 <ProductCard
-                  key={prod.id}
+                  key={`catalog-${prod.id}-${idx}`}
                   product={prod}
                   onAddToCart={(id, name) => handleAddToCart(id, name)}
                 />

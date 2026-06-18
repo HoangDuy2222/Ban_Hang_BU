@@ -9,10 +9,35 @@ import { LayoutDashboard, Package, KeyRound, LogOut } from 'lucide-react';
 import { Button, Menu } from 'antd';
 import type { MenuProps } from 'antd';
 import { useRouter } from 'next/navigation';
+import { authService } from '@/services/auth-service';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [adminName, setAdminName] = React.useState<string>(APP_TEXT.ADMIN_LAYOUT.ROLE);
+
+  const [isAuthorized, setIsAuthorized] = React.useState(false);
+
+  React.useEffect(() => {
+    const user = authService.getUser();
+    if (!user || (user.role !== 'admin' && user.role !== 'staff')) {
+      router.replace('/login');
+      return;
+    }
+    if (user.fullName) {
+      setAdminName(user.fullName);
+    }
+    setIsAuthorized(true);
+  }, [router]);
+
+  if (!isAuthorized) {
+    return <div className="min-h-screen bg-surface-container" />;
+  }
+
+  const handleLogout = async () => {
+    await authService.logout();
+    router.push('/login');
+  };
 
   const menuItems: MenuProps['items'] = [
     // {
@@ -53,7 +78,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="flex flex-col">
               <h1 className="font-extrabold text-xl tracking-tight leading-tight bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary transition-all duration-300">{APP_TEXT.ADMIN_LAYOUT.APP_NAME}</h1>
               <span className="inline-flex items-center justify-center px-2 py-0.5 mt-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[10px] font-bold uppercase tracking-widest w-max shadow-sm">
-                {APP_TEXT.ADMIN_LAYOUT.ROLE}
+                {adminName}
               </span>
             </div>
           </div>
@@ -73,6 +98,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Button
             type="text"
             danger
+            onClick={() => router.push('/forgot-password')}
             className="w-full flex items-left justify-left gap-3 h-auto py-3 px-4 rounded-xl text-sm font-bold group transition-all duration-300 hover:bg-error-container"
           >
             <div className="p-1.5 rounded-lg bg-surface transition-colors duration-300 group-hover:bg-error group-hover:text-on-error shadow-sm border border-outline-variant flex items-center justify-center">
@@ -83,7 +109,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Button
             type="text"
             danger
-            className=" w-full flex items-left justify-left gap-3 h-auto py-3 px-4 rounded-xl text-sm font-bold group transition-all duration-300 hover:bg-error-container"
+            onClick={handleLogout}
+            className="mt-3 w-full flex items-left justify-left gap-3 h-auto py-3 px-4 rounded-xl text-sm font-bold group transition-all duration-300 hover:bg-error-container"
           >
             <div className="p-1.5 rounded-lg bg-surface transition-colors duration-300 group-hover:bg-error group-hover:text-on-error shadow-sm border border-outline-variant flex items-center justify-center">
               <LogOut className="w-4 h-4" />

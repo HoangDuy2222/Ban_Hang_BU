@@ -130,19 +130,19 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
         {/* Left Column: Category Tree */}
         <div className="w-full md:w-5/12 border-r border-outline-variant/50 bg-surface flex flex-col h-full rounded-bl-lg">
           <div className="p-4 border-b border-outline-variant/30 flex justify-between items-center bg-surface-container-lowest">
-            <h3 className="font-semibold text-on-surface">Danh sách phân cấp</h3>
+            <h3 className="font-semibold text-on-surface">{APP_TEXT.ADMIN_CATEGORY.HIERARCHY_LIST}</h3>
             <Button type="primary" size="small" icon={<PlusOutlined />} onClick={handleAddNew} className="text-xs">
-              Thêm mới
+              {APP_TEXT.ADMIN_CATEGORY.BTN_ADD_NEW}
             </Button>
           </div>
           
           <div className="flex-1 overflow-y-auto p-4 scrollbar-thin">
             {loading && categories.length === 0 ? (
-              <div className="flex justify-center items-center h-full text-outline">Đang tải...</div>
+              <div className="flex justify-center items-center h-full text-outline">{APP_TEXT.AUTH.LOADING}</div>
             ) : parentCategories.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-outline-variant gap-2">
                 <FolderOpenOutlined className="text-4xl" />
-                <p>Chưa có danh mục nào</p>
+                <p>{APP_TEXT.ADMIN_CATEGORY.EMPTY_CATEGORY}</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -177,8 +177,8 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
                             description={APP_TEXT.ADMIN_CATEGORY.DELETE_CONFIRM_CONTENT}
                             onConfirm={(e) => { e?.stopPropagation(); handleDelete(parent.id); }}
                             onCancel={(e) => e?.stopPropagation()}
-                            okText="Xóa"
-                            cancelText="Hủy"
+                            okText={APP_TEXT.ADMIN_CATEGORY.BTN_DELETE}
+                            cancelText={APP_TEXT.ADMIN_CATEGORY.BTN_CANCEL}
                             okButtonProps={{ danger: true }}
                           >
                             <Button danger type="text" icon={<DeleteOutlined />} onClick={(e) => e.stopPropagation()} />
@@ -220,8 +220,8 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
                                     description={APP_TEXT.ADMIN_CATEGORY.DELETE_CONFIRM_CONTENT}
                                     onConfirm={(e) => { e?.stopPropagation(); handleDelete(child.id); }}
                                     onCancel={(e) => e?.stopPropagation()}
-                                    okText="Xóa"
-                                    cancelText="Hủy"
+                                    okText={APP_TEXT.ADMIN_CATEGORY.BTN_DELETE}
+                                    cancelText={APP_TEXT.ADMIN_CATEGORY.BTN_CANCEL}
                                     okButtonProps={{ danger: true }}
                                   >
                                     <Button danger type="text" size="small" icon={<DeleteOutlined />} onClick={(e) => e.stopPropagation()} />
@@ -244,11 +244,11 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
         <div className="w-full md:w-7/12 bg-surface-container-lowest p-6 flex flex-col h-full rounded-br-lg overflow-y-auto">
           <div className="flex justify-between items-center mb-6 pb-3 border-b border-outline-variant/50">
             <h3 className="text-xl font-bold text-primary">
-              {editingId ? 'Chỉnh sửa Danh mục' : 'Thêm Danh mục mới'}
+              {editingId ? APP_TEXT.ADMIN_CATEGORY.MODAL_EDIT_TITLE : APP_TEXT.ADMIN_CATEGORY.MODAL_ADD_TITLE}
             </h3>
             {editingId && (
               <Button type="dashed" icon={<UndoOutlined />} onClick={handleAddNew}>
-                Hủy sửa
+                {APP_TEXT.ADMIN_CATEGORY.BTN_CANCEL_EDIT}
               </Button>
             )}
           </div>
@@ -302,10 +302,10 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
 
             <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-outline-variant/50">
               <Button onClick={onClose} size="large" className="rounded-lg font-medium">
-                Đóng
+                {APP_TEXT.ADMIN_CATEGORY.BTN_CLOSE}
               </Button>
               <Button type="primary" htmlType="submit" loading={saving} size="large" icon={<SaveOutlined />} className="rounded-lg font-medium shadow-sm">
-                {editingId ? 'Cập nhật' : 'Thêm mới'}
+                {editingId ? APP_TEXT.ADMIN_CATEGORY.BTN_UPDATE : APP_TEXT.ADMIN_CATEGORY.BTN_ADD_NEW}
               </Button>
             </div>
           </Form>

@@ -35,6 +35,14 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
   const [priceLists, setPriceLists] = useState<PriceListRow[]>([]);
 
   useEffect(() => {
+    const decodeHtml = (html: string) => {
+      if (!html) return '';
+      if (typeof document === 'undefined') return html;
+      const txt = document.createElement("textarea");
+      txt.innerHTML = html;
+      return txt.value;
+    };
+
     if (isOpen && product) {
       setFormData({
         name: product.name || '',
@@ -45,7 +53,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
         price: product.price || 0,
         quantity: product.quantity || 0,
         description: product.description || '',
-        detail: product.detail || '',
+        detail: decodeHtml(product.detail || ''),
         videoUrl: product.videoUrl || '',
         status: product.status !== undefined ? product.status : 1,
         images: product.imageUrls && product.imageUrls.length > 0 ? product.imageUrls : (product.imageUrl ? [product.imageUrl] : []),
@@ -212,13 +220,13 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
         </div>
 
         <div className="col-span-1 md:col-span-2">
-          <label className="block text-sm font-medium mb-1">Hình ảnh sản phẩm (Tối đa 5 ảnh)</label>
+          <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_IMAGES_LIMIT}</label>
           <MultiImageUploader images={formData.images} onChange={handleImagesChange} maxCount={5} />
         </div>
 
         <div className="col-span-1 md:col-span-2">
-          <label className="block text-sm font-medium mb-1">Video giới thiệu (Link Youtube/Tiktok)</label>
-          <Input name="videoUrl" placeholder="https://www.youtube.com/watch?v=..." value={formData.videoUrl} onChange={handleChange} />
+          <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_VIDEO}</label>
+          <Input name="videoUrl" placeholder={APP_TEXT.ADMIN_PRODUCT.FORM_VIDEO_PLACEHOLDER} value={formData.videoUrl} onChange={handleChange} />
         </div>
 
         <div className="col-span-1 md:col-span-2">
@@ -227,8 +235,8 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
         </div>
 
         <div className="col-span-1 md:col-span-2">
-          <label className="block text-sm font-medium mb-1">Mô tả chi tiết sản phẩm</label>
-          <RichTextEditor value={formData.detail} onChange={handleRichTextChange} placeholder="Nhập mô tả chi tiết sản phẩm..." />
+          <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_DETAIL_LABEL}</label>
+          <RichTextEditor value={formData.detail} onChange={handleRichTextChange} placeholder={APP_TEXT.ADMIN_PRODUCT.FORM_DETAIL_PLACEHOLDER} />
         </div>
 
         <div className="col-span-1 md:col-span-2 border-t pt-4 mt-2">

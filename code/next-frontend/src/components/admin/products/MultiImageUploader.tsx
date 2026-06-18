@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Upload, Modal, App, Tooltip } from 'antd';
+import { Upload, Modal, App, Tooltip, Button } from 'antd';
 import { PlusOutlined, StarFilled, StarOutlined } from '@ant-design/icons';
 import type { UploadFile, UploadProps } from 'antd';
 import { productService } from '@/services/product-service';
+import { APP_TEXT } from '@/constants/text';
 
 interface MultiImageUploaderProps {
   images: string[];
@@ -115,31 +116,17 @@ export default function MultiImageUploader({ images, onChange, maxCount = 5 }: M
       <div style={{ position: 'relative', width: '100%', height: '100%' }}>
         {originNode}
         {file.status === 'done' && (
-          <Tooltip title={isPrimary ? "Ảnh đại diện" : "Đặt làm ảnh đại diện"}>
-            <button
-              type="button"
+          <Tooltip title={isPrimary ? APP_TEXT.ADMIN_PRODUCT.PRIMARY_IMAGE : APP_TEXT.ADMIN_PRODUCT.SET_PRIMARY_IMAGE}>
+            <Button
+              type="text"
+              size="small"
               onClick={(e) => {
                 e.stopPropagation();
                 handleSetPrimary(file.uid);
               }}
-              style={{
-                position: 'absolute',
-                top: 4,
-                left: 4,
-                background: 'rgba(0, 0, 0, 0.45)',
-                color: isPrimary ? '#faad14' : '#fff',
-                border: 'none',
-                borderRadius: '4px',
-                padding: '4px 6px',
-                cursor: 'pointer',
-                zIndex: 10,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {isPrimary ? <StarFilled /> : <StarOutlined />}
-            </button>
+              className={`absolute top-1 left-1 z-10 flex items-center justify-center rounded border-none bg-black/45 hover:bg-black/60 ${isPrimary ? 'text-yellow-500 hover:text-yellow-400' : 'text-white hover:text-gray-200'}`}
+              icon={isPrimary ? <StarFilled /> : <StarOutlined />}
+            />
           </Tooltip>
         )}
       </div>
@@ -147,16 +134,16 @@ export default function MultiImageUploader({ images, onChange, maxCount = 5 }: M
   };
 
   const uploadButton = (
-    <button style={{ border: 0, background: 'none' }} type="button">
+    <Button type="text" className="flex flex-col items-center justify-center w-full h-full border-0 bg-transparent">
       <PlusOutlined />
-      <div style={{ marginTop: 8 }}>Tải ảnh lên</div>
-    </button>
+      <div className="mt-2">{APP_TEXT.ADMIN_PRODUCT.UPLOAD_IMAGE}</div>
+    </Button>
   );
 
   return (
     <div>
       <div className="mb-2 text-sm text-gray-500">
-        Ảnh có biểu tượng <StarFilled className="text-yellow-500" /> sẽ được chọn làm ảnh đại diện chính của sản phẩm.
+        {APP_TEXT.ADMIN_PRODUCT.PRIMARY_IMAGE_GUIDE_PRE}<StarFilled className="text-yellow-500" />{APP_TEXT.ADMIN_PRODUCT.PRIMARY_IMAGE_GUIDE_POST}
       </div>
       <Upload
         customRequest={customRequest}
