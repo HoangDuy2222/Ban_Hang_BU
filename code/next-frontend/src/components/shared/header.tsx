@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Search, ShoppingCart, User as UserIcon, MessageCircle, FileText, LogOut, ChevronDown, ShieldAlert } from 'lucide-react';
-import { Button, message, Dropdown, MenuProps, Avatar } from 'antd';
+import { Button, message, Dropdown, MenuProps, Avatar, Input } from 'antd';
 import { useRouter } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES, AUTH_EVENTS } from '@/constants/routes';
@@ -106,10 +106,10 @@ export const Header = () => {
             {/* Search bar */}
             <div className="flex items-center bg-background rounded-lg px-md py-xs border border-on-primary-container/30 focus-within:border-inverse-primary focus-within:ring-1 focus-within:ring-inverse-primary/40 transition-all duration-200 w-full max-w-[520px]">
               <Search className="text-on-background w-5 h-5 mr-2 shrink-0" />
-              <input
-                className="bg-transparent border-none focus:ring-0 text-body-md w-full outline-none text-on-background placeholder:text-inverse-primary/70"
+              <Input
+                variant="borderless"
+                className="bg-transparent focus:ring-0 text-body-md w-full outline-none text-on-background placeholder:text-inverse-primary/70"
                 placeholder={APP_TEXT.HEADER.SEARCH_PLACEHOLDER}
-                type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 onKeyDown={(e) => {
@@ -124,20 +124,20 @@ export const Header = () => {
             <nav className="flex items-center gap-lg">
               <Link
                 href={ROUTES.HOME}
-                className="text-on-primary font-semibold text-sm border-b-2 border-on-primary pb-0.5"
+                className="text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5"
               >
                 {APP_TEXT.HEADER.HOME}
               </Link>
-              <Link href="#" className="text-inverse-primary text-sm font-medium hover:text-on-primary transition-colors duration-200">
+              <Link href={ROUTES.HOME} className="text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200">
                 {APP_TEXT.HEADER.VECHUNGTOI}
               </Link>
-              <Link href="#" className="text-inverse-primary text-sm font-medium hover:text-on-primary transition-colors duration-200">
+              <Link href={ROUTES.HOME} className="text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200">
                 {APP_TEXT.HEADER.LIENHE}
               </Link>
-              <Link href="#" className="text-inverse-primary text-sm font-medium hover:text-on-primary transition-colors duration-200">
+              <Link href={ROUTES.HOME} className="text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200">
                 {APP_TEXT.HEADER.BLOG}
               </Link>
-              <Link href="#" className="text-inverse-primary text-sm font-medium hover:text-on-primary transition-colors duration-200">
+              <Link href={ROUTES.HOME} className="text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200">
                 {APP_TEXT.HEADER.CHINHSACH}
               </Link>
             </nav>

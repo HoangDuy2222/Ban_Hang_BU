@@ -58,6 +58,27 @@ public class ProductController {
         return ResponseEntity.ok(product);
     }
 
+    @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<com.ioc.internship.dto.ProductDTO> createProduct(@RequestBody com.ioc.internship.dto.ProductRequestDTO requestDTO) {
+        Long userId = getCurrentUserId();
+        return ResponseEntity.ok(productService.createProduct(requestDTO, userId));
+    }
+
+    @PutMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<com.ioc.internship.dto.ProductDTO> updateProduct(@PathVariable Long id, @RequestBody com.ioc.internship.dto.ProductRequestDTO requestDTO) {
+        Long userId = getCurrentUserId();
+        return ResponseEntity.ok(productService.updateProduct(id, requestDTO, userId));
+    }
+
+    @DeleteMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        productService.deleteProduct(id);
+        return ResponseEntity.noContent().build();
+    }
+
     private Long getCurrentUserId() {
         try {
             org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder

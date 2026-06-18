@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import Image from 'next/image';
 import type { Product } from '@/types/product';
 import { APP_TEXT } from '@/constants/text';
+import { Button } from 'antd';
 
 interface ProductDetailsTabProps {
   product: Product;
@@ -79,9 +80,10 @@ export const ProductDetailsTab = ({ product }: ProductDetailsTabProps) => {
               {/* Toggle button — only shown if text is long enough; centered under text */}
               {isClamped && (
                 <div className="flex justify-center">
-                  <button
+                  <Button
+                    type="text"
                     onClick={() => setIsExpanded(!isExpanded)}
-                    className="text-primary font-semibold text-body-md hover:opacity-80 inline-flex items-center gap-xs transition-all focus:outline-none"
+                    className="text-primary font-semibold text-body-md hover:text-primary hover:opacity-80 flex items-center gap-xs focus:outline-none bg-transparent border-none shadow-none"
                   >
                     {isExpanded ? (
                       <>
@@ -92,7 +94,7 @@ export const ProductDetailsTab = ({ product }: ProductDetailsTabProps) => {
                         {APP_TEXT.PRODUCT.VIEW_MORE} <ChevronDown className="w-4 h-4" />
                       </>
                     )}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

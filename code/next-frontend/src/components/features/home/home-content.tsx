@@ -68,8 +68,8 @@ function WholesalePriceList({ tiers, retailPrice }: { tiers?: PriceTier[]; retai
           {APP_TEXT.PRODUCT.WHOLESALE_PRICING}
         </p>
       )}
-      {sortedTiers.map((tier) => (
-        <div key={tier.priceType} className="flex justify-between items-center gap-2">
+      {sortedTiers.map((tier, idx) => (
+        <div key={`${tier.priceType}_${tier.minQuantity}_${idx}`} className="flex justify-between items-center gap-2">
           <span className="text-inverse-primary/90">
             {wholesaleTierRange(tier.minQuantity, tier.maxQuantity ?? undefined)} {APP_TEXT.PRODUCT.BOX}
           </span>
@@ -337,11 +337,11 @@ export const HomeContent = () => {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
             {categories.slice(0, 5).map((cat) => (
-              <button
+              <Button
+                style={{ borderRadius: '10px' }}
                 key={cat.id}
-                type="button"
                 onClick={() => handleCategoryClick(cat.id)}
-                className="flex flex-col items-center justify-center p-4 sm:p-6 bg-surface-container-lowest border border-outline-variant/60 rounded-xl hover:border-primary hover:shadow-md transition-all group text-center gap-2 sm:gap-3"
+                className="h-42! flex flex-col items-center justify-center p-4 sm:p-6 h-auto bg-surface-container-lowest border border-outline-variant/60 rounded-xl hover:border-primary hover:shadow-md transition-all group text-center gap-2 sm:gap-3"
               >
                 <div className="relative overflow-hidden rounded-full p-2.5 sm:p-3 bg-surface-container group-hover:scale-110 transition-transform">
                   <Image
@@ -356,7 +356,7 @@ export const HomeContent = () => {
                 <span className="font-semibold text-on-surface group-hover:text-primary transition-colors text-xs sm:text-sm line-clamp-2">
                   {cat.name}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
         </section>

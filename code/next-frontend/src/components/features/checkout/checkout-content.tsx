@@ -6,16 +6,21 @@ import Image from 'next/image';
 import { cartService, CartDto } from '@/services/cart-service';
 import { authService } from '@/services/auth-service';
 import { orderService, OrderDto } from '@/services/order-service';
-import { ShieldCheck, CheckCircle2, ShoppingBag, ClipboardList, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, ShoppingBag, ClipboardList, ArrowLeft, CreditCard } from 'lucide-react';
 import { formatVnd } from '@/utils/format';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES } from '@/constants/routes';
 import { checkoutSchema } from '@/schemas/checkout';
+import { Button, Input, Radio } from 'antd';
+import Link from 'next/link';
+import { axiosClient } from '@/lib/axios';
 
 export function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const itemsParam = searchParams.get('items');
+  const vnpayStatus = searchParams.get('vnpay_status');
+  const vnpayOrderId = searchParams.get('orderId');
   const selectedItemIds = itemsParam ? itemsParam.split(',').map(Number) : [];
 
   const [cart, setCart] = useState<CartDto | null>(null);
@@ -23,6 +28,9 @@ export function CheckoutContent() {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<OrderDto | null>(null);
+
+  // Payment method state
+  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'VNPAY'>('COD');
 
   // Form states
   const [fullName, setFullName] = useState('');
@@ -57,6 +65,35 @@ export function CheckoutContent() {
       return;
     }
 
+    // Handle VNPay return
+    if (vnpayStatus === 'success' && vnpayOrderId) {
+      // Fetch order to show in success modal
+      orderService.getOrders().then((orders) => {
+        const found = orders.find(o => o.idOrder === Number(vnpayOrderId));
+        if (found) {
+          setCreatedOrder(found);
+          setIsSuccessModalOpen(true);
+        } else {
+          // Mock if not found in list easily
+          setCreatedOrder({
+            idOrder: Number(vnpayOrderId),
+            orderCode: `VNPay-${vnpayOrderId}`,
+            receiverEmail: authService.getUser()?.email || '',
+            totalPrice: 0,
+            status: 2,
+            orderType: 'VNPAY',
+            createDate: new Date().toISOString(),
+          } as OrderDto);
+          setIsSuccessModalOpen(true);
+        }
+      }).catch(() => {
+        setIsSuccessModalOpen(true);
+      });
+      return;
+    } else if (vnpayStatus === 'failed') {
+      alert(APP_TEXT.CHECKOUT.PAYMENT_VNPAY_FAILED);
+    }
+
     // Prefill user profile info
     const currentUser = authService.getUser();
     if (currentUser) {
@@ -67,7 +104,7 @@ export function CheckoutContent() {
     queueMicrotask(() => {
       void fetchCart();
     });
-  }, [fetchCart, router]);
+  }, [fetchCart, router, vnpayStatus, vnpayOrderId]);
 
   const validateForm = () => {
     const result = checkoutSchema.safeParse({
@@ -106,21 +143,33 @@ export function CheckoutContent() {
         email: email.trim(),
         address: address.trim(),
         note: note.trim(),
-        orderType: 'COD',
-        cartItemIds: selectedItemIds
+        orderType: paymentMethod,
+        cartItemIds: selectedItemIds.length > 0 ? selectedItemIds : undefined
       });
 
-      setCreatedOrder(order);
-      setIsSuccessModalOpen(true);
+      if (paymentMethod === 'VNPAY') {
+        // Redirect to VNPay
+        const response = await axiosClient.get(`/api/v1/payment/create_payment?orderId=${order.idOrder}`);
+        if (response.data && response.data.paymentUrl) {
+          window.location.href = response.data.paymentUrl;
+        } else {
+          alert(APP_TEXT.CHECKOUT.PAYMENT_LINK_FAILED);
+          setSubmitLoading(false);
+        }
+      } else {
+        // COD
+        setCreatedOrder(order);
+        setIsSuccessModalOpen(true);
+        setSubmitLoading(false);
+      }
     } catch (error) {
-      console.error('Lỗi đặt hàng:', error);
-      alert('Có lỗi xảy ra khi đặt hàng. Vui lòng thử lại.');
-    } finally {
+      console.error(APP_TEXT.CHECKOUT.ORDER_ERROR_LOG, error);
+      alert(APP_TEXT.CHECKOUT.ORDER_ERROR_ALERT);
       setSubmitLoading(false);
     }
   };
 
-  if (loading && !cart) {
+  if (loading && !cart && !isSuccessModalOpen) {
     return (
       <div className="flex justify-center items-center min-h-100">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -150,18 +199,18 @@ export function CheckoutContent() {
 
   const hasItems = filteredCart && filteredCart.items.length > 0;
 
-  if (!hasItems) {
+  if (!hasItems && !isSuccessModalOpen) {
     return (
       <div className="container mx-auto px-4 py-16 max-w-3xl text-center">
         <div className="bg-surface rounded-lg p-12 shadow-sm border border-outline-variant">
           <p className="text-on-surface-variant mb-6 text-xl">{APP_TEXT.CART.EMPTY_CART}</p>
-          <button
+          <Button
             onClick={() => router.push(ROUTES.HOME)}
             className="bg-primary text-on-primary px-8 py-3 rounded-lg hover:opacity-90 transition font-medium flex items-center justify-center gap-2 mx-auto"
           >
             <ShoppingBag className="w-5 h-5" />
             {APP_TEXT.CART.CONTINUE_SHOPPING}
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -171,13 +220,13 @@ export function CheckoutContent() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
-      <button
-        onClick={() => router.push(ROUTES.CART)}
+      <Link
+        href={ROUTES.CART}
         className="flex items-center gap-2 text-on-surface-variant hover:text-primary transition mb-6 font-medium"
       >
         <ArrowLeft className="w-5 h-5" />
         {APP_TEXT.CHECKOUT.RETURN_TO_CART}
-      </button>
+      </Link>
 
       <form onSubmit={handlePlaceOrder} className="flex flex-col gap-6">
         {/* Shipping Form */}
@@ -191,13 +240,13 @@ export function CheckoutContent() {
               <label className="block text-sm font-semibold text-on-surface-variant mb-1.5">
                 {APP_TEXT.CHECKOUT.FULL_NAME}
               </label>
-              <input
-                type="text"
+              <Input
+                size="large"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={APP_TEXT.CHECKOUT.FULL_NAME_PLACEHOLDER}
-                className={`w-full px-4 py-2.5 rounded-lg border bg-surface outline-none text-on-surface transition ${errors.fullName ? 'border-error focus:ring-1 focus:ring-error' : 'border-outline-variant focus:border-primary'
-                  }`}
+                status={errors.fullName ? 'error' : undefined}
+                className="w-full"
               />
               {errors.fullName && <p className="text-error text-xs mt-1">{errors.fullName}</p>}
             </div>
@@ -206,13 +255,13 @@ export function CheckoutContent() {
               <label className="block text-sm font-semibold text-on-surface-variant mb-1.5">
                 {APP_TEXT.CHECKOUT.PHONE}
               </label>
-              <input
-                type="text"
+              <Input
+                size="large"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder={APP_TEXT.CHECKOUT.PHONE_PLACEHOLDER}
-                className={`w-full px-4 py-2.5 rounded-lg border bg-surface outline-none text-on-surface transition ${errors.phone ? 'border-error focus:ring-1 focus:ring-error' : 'border-outline-variant focus:border-primary'
-                  }`}
+                status={errors.phone ? 'error' : undefined}
+                className="w-full"
               />
               {errors.phone && <p className="text-error text-xs mt-1">{errors.phone}</p>}
             </div>
@@ -222,13 +271,14 @@ export function CheckoutContent() {
             <label className="block text-sm font-semibold text-on-surface-variant mb-1.5">
               {APP_TEXT.CHECKOUT.EMAIL}
             </label>
-            <input
+            <Input
+              size="large"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={APP_TEXT.CHECKOUT.EMAIL_PLACEHOLDER}
-              className={`w-full px-4 py-2.5 rounded-lg border bg-surface outline-none text-on-surface transition ${errors.email ? 'border-error focus:ring-1 focus:ring-error' : 'border-outline-variant focus:border-primary'
-                }`}
+              status={errors.email ? 'error' : undefined}
+              className="w-full"
             />
             {errors.email && <p className="text-error text-xs mt-1">{errors.email}</p>}
           </div>
@@ -237,13 +287,13 @@ export function CheckoutContent() {
             <label className="block text-sm font-semibold text-on-surface-variant mb-1.5">
               {APP_TEXT.CHECKOUT.ADDRESS}
             </label>
-            <input
-              type="text"
+            <Input
+              size="large"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder={APP_TEXT.CHECKOUT.ADDRESS_PLACEHOLDER}
-              className={`w-full px-4 py-2.5 rounded-lg border bg-surface outline-none text-on-surface transition ${errors.address ? 'border-error focus:ring-1 focus:ring-error' : 'border-outline-variant focus:border-primary'
-                }`}
+              status={errors.address ? 'error' : undefined}
+              className="w-full"
             />
             {errors.address && <p className="text-error text-xs mt-1">{errors.address}</p>}
           </div>
@@ -252,12 +302,12 @@ export function CheckoutContent() {
             <label className="block text-sm font-semibold text-on-surface-variant mb-1.5">
               {APP_TEXT.CHECKOUT.NOTE}
             </label>
-            <textarea
+            <Input.TextArea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={APP_TEXT.CHECKOUT.NOTE_PLACEHOLDER}
               rows={3}
-              className="w-full px-4 py-2.5 rounded-lg border border-outline-variant bg-surface outline-none text-on-surface focus:border-primary transition resize-none"
+              className="w-full resize-none"
             />
           </div>
         </div>
@@ -323,24 +373,45 @@ export function CheckoutContent() {
         {/* Payment Method and Totals in same row */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Payment Method */}
-          <div className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-sm h-full">
-            <h2 className="text-xl font-bold text-primary mb-6 pb-2 border-b border-outline-variant">
+          <div className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-sm h-full flex flex-col gap-4">
+            <h2 className="text-xl font-bold text-primary pb-2 border-b border-outline-variant">
               {APP_TEXT.CHECKOUT.PAYMENT_METHOD_TITLE}
             </h2>
 
-            <div className="border border-primary bg-primary/5 rounded-xl p-5 flex items-center justify-between">
+            <div
+              className={`border rounded-xl p-5 flex items-center justify-between cursor-pointer transition ${paymentMethod === 'COD' ? 'border-primary bg-primary/5' : 'border-outline-variant hover:bg-surface-container-low'}`}
+              onClick={() => setPaymentMethod('COD')}
+            >
               <div className="flex items-start gap-4">
-                <input
-                  type="radio"
-                  defaultChecked
-                  className="w-5 h-5 text-primary border-outline focus:ring-primary mt-1 shrink-0"
+                <Radio
+                  checked={paymentMethod === 'COD'}
+                  onChange={() => setPaymentMethod('COD')}
+                  className="self-center shrink-0"
                 />
                 <div>
                   <h3 className="font-bold text-on-surface text-lg">{APP_TEXT.CHECKOUT.PAYMENT_COD_NAME}</h3>
                   <p className="text-sm text-on-surface-variant mt-1">{APP_TEXT.CHECKOUT.PAYMENT_COD_DESC}</p>
                 </div>
               </div>
-              <ShieldCheck className="w-8 h-8 text-primary shrink-0 opacity-80" />
+              <ShieldCheck className={`w-8 h-8 shrink-0 opacity-80 ${paymentMethod === 'COD' ? 'text-primary' : 'text-on-surface-variant'}`} />
+            </div>
+
+            <div
+              className={`border rounded-xl p-5 flex items-center justify-between cursor-pointer transition ${paymentMethod === 'VNPAY' ? 'border-primary bg-primary/5' : 'border-outline-variant hover:bg-surface-container-low'}`}
+              onClick={() => setPaymentMethod('VNPAY')}
+            >
+              <div className="flex items-start gap-4">
+                <Radio
+                  checked={paymentMethod === 'VNPAY'}
+                  onChange={() => setPaymentMethod('VNPAY')}
+                  className="self-center shrink-0"
+                />
+                <div>
+                  <h3 className="font-bold text-on-surface text-lg">{APP_TEXT.CHECKOUT.PAYMENT_VNPAY_NAME}</h3>
+                  <p className="text-sm text-on-surface-variant mt-1">{APP_TEXT.CHECKOUT.PAYMENT_VNPAY_DESC}</p>
+                </div>
+              </div>
+              <CreditCard className={`w-8 h-8 shrink-0 opacity-80 ${paymentMethod === 'VNPAY' ? 'text-primary' : 'text-on-surface-variant'}`} />
             </div>
           </div>
 
@@ -375,17 +446,15 @@ export function CheckoutContent() {
 
         {/* Action Button */}
         <div className="flex justify-center mt-2">
-          <button
-            type="submit"
-            disabled={submitLoading}
-            className="w-full md:w-auto min-w-[240px] bg-primary hover:opacity-90 disabled:opacity-50 text-on-primary font-bold py-4 px-8 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-md"
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={submitLoading}
+            size="large"
+            className="w-full md:w-auto min-w-[240px] font-bold shadow-md text-md"
           >
-            {submitLoading ? (
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-on-primary"></div>
-            ) : (
-              APP_TEXT.CHECKOUT.ORDER_BTN
-            )}
-          </button>
+            {APP_TEXT.CHECKOUT.ORDER_BTN}
+          </Button>
         </div>
       </form>
 
@@ -405,38 +474,47 @@ export function CheckoutContent() {
             <div className="bg-surface-container-low rounded-xl p-4 mb-8 text-left border border-outline-variant space-y-2.5">
               <div className="flex justify-between text-sm">
                 <span className="text-on-surface-variant">{APP_TEXT.CHECKOUT.SUCCESS_MODAL_ORDER_CODE}:</span>
-                <span className="font-bold text-on-surface">{createdOrder.orderCode}</span>
+                <span className="font-bold text-on-surface">{createdOrder.orderCode || '-'}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-on-surface-variant">{APP_TEXT.CHECKOUT.EMAIL}:</span>
-                <span className="font-bold text-on-surface truncate max-w-60">{createdOrder.receiverEmail}</span>
+                <span className="font-bold text-on-surface truncate max-w-60">{createdOrder.receiverEmail || '-'}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-on-surface-variant">{APP_TEXT.CHECKOUT.SUCCESS_MODAL_TOTAL}:</span>
-                <span className="font-bold text-primary">{formatVnd(createdOrder.totalPrice)}</span>
+                <span className="font-bold text-primary">{formatVnd(createdOrder.totalPrice || 0)}</span>
               </div>
+              {createdOrder.orderType === 'VNPAY' && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-on-surface-variant">{APP_TEXT.CHECKOUT.PAYMENT_LABEL}</span>
+                  <span className="font-bold text-green-600">{APP_TEXT.CHECKOUT.PAYMENT_STATUS_VNPAY_PAID}</span>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col gap-3">
-              <button
+              <Button
+                type="primary"
+                size="large"
                 onClick={() => {
                   setIsSuccessModalOpen(false);
                   router.push(ROUTES.ORDERS);
                 }}
-                className="w-full bg-primary text-on-primary font-bold py-3.5 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2"
+                className="w-full font-bold h-12 rounded-xl flex items-center justify-center gap-2"
+                icon={<ClipboardList className="w-5 h-5" />}
               >
-                <ClipboardList className="w-5 h-5" />
                 {APP_TEXT.CHECKOUT.SUCCESS_MODAL_GO_ORDERS}
-              </button>
-              <button
+              </Button>
+              <Button
+                size="large"
                 onClick={() => {
                   setIsSuccessModalOpen(false);
                   router.push(ROUTES.HOME);
                 }}
-                className="w-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-semibold py-3.5 rounded-xl transition"
+                className="w-full font-semibold h-12 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border-none"
               >
                 {APP_TEXT.CHECKOUT.SUCCESS_MODAL_GO_HOME}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -444,3 +522,4 @@ export function CheckoutContent() {
     </div>
   );
 }
+

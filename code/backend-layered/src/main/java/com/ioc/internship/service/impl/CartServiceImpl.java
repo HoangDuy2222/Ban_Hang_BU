@@ -63,13 +63,21 @@ public class CartServiceImpl implements CartService {
 
         if (existingItem.isPresent()) {
             CartItem item = existingItem.get();
-            item.setQuantity(item.getQuantity() + request.getQuantity());
+            int newQuantity = item.getQuantity() + request.getQuantity();
+            if (newQuantity > product.getQuantity()) {
+                newQuantity = product.getQuantity();
+            }
+            item.setQuantity(newQuantity);
             cartItemRepository.save(item);
         } else {
             CartItem newItem = new CartItem();
             newItem.setCart(cart);
             newItem.setProduct(product);
-            newItem.setQuantity(request.getQuantity());
+            int newQuantity = request.getQuantity();
+            if (newQuantity > product.getQuantity()) {
+                newQuantity = product.getQuantity();
+            }
+            newItem.setQuantity(newQuantity);
             cartItemRepository.save(newItem);
         }
     }
@@ -87,7 +95,11 @@ public class CartServiceImpl implements CartService {
         if (quantity <= 0) {
             cartItemRepository.delete(cartItem);
         } else {
-            cartItem.setQuantity(quantity);
+            int newQuantity = quantity;
+            if (newQuantity > cartItem.getProduct().getQuantity()) {
+                newQuantity = cartItem.getProduct().getQuantity();
+            }
+            cartItem.setQuantity(newQuantity);
             cartItemRepository.save(cartItem);
         }
     }
@@ -172,6 +184,8 @@ public class CartServiceImpl implements CartService {
                     imageUrl = product.getImages().get(0).getUrlImage();
                 }
 
+                String productSlug = product.getName().toLowerCase().replaceAll("[^a-z0-9]+", "-") + "-" + product.getIdProduct();
+
                 CartItemDto itemDto = new CartItemDto(
                         item.getIdCartItem(),
                         product.getIdProduct(),
@@ -182,7 +196,9 @@ public class CartServiceImpl implements CartService {
                         actualPrice,
                         item.getQuantity(),
                         itemTotal,
-                        isWholesale
+                        isWholesale,
+                        productSlug,
+                        product.getQuantity()
                 );
                 itemDtos.add(itemDto);
             }

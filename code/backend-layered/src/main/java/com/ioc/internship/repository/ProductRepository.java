@@ -15,6 +15,9 @@ import org.springframework.data.repository.query.Param;
 public interface ProductRepository extends JpaRepository<Product, Long> {
        Page<Product> findByCategory_IdCategory(Long categoryId, Pageable pageable);
 
+       @Query("SELECT p.category.idCategory, COUNT(p) FROM Product p GROUP BY p.category.idCategory")
+       List<Object[]> countProductsByCategory();
+
        @Query("SELECT DISTINCT p.origin FROM Product p WHERE p.origin IS NOT NULL AND TRIM(p.origin) != '' ORDER BY p.origin")
        List<String> findDistinctOrigins();
 

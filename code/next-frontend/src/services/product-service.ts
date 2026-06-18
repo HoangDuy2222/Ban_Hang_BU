@@ -1,4 +1,5 @@
 import type { Category, FeaturedHomeResponse, ProductsPageResponse, Product} from '@/types/product';
+import { axiosClient } from '@/lib/axios';
 
 async function parseJson<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -22,6 +23,7 @@ const getBaseUrl = () => {
   return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL ;
 };
 
+
 export const productService = {
   async getFeaturedHome(): Promise<FeaturedHomeResponse> {
     const res = await fetch(`${getBaseUrl()}/api/v1/products/featured`, { cache: 'no-store' });
@@ -32,6 +34,20 @@ export const productService = {
     const res = await fetch(`${getBaseUrl()}/api/v1/categories`, { cache: 'no-store' });
     const data = await parseJson<{ items: Category[] }>(res);
     return data.items;
+  },
+
+  async createCategory(data: { name: string; parentId?: number | null; image?: string; description?: string }): Promise<Category> {
+    const res = await axiosClient.post<Category>('/api/v1/categories', data);
+    return res.data;
+  },
+
+  async updateCategory(id: number | string, data: { name: string; parentId?: number | null; image?: string; description?: string }): Promise<Category> {
+    const res = await axiosClient.put<Category>(`/api/v1/categories/${id}`, data);
+    return res.data;
+  },
+
+  async deleteCategory(id: number | string): Promise<void> {
+    await axiosClient.delete(`/api/v1/categories/${id}`);
   },
 
   async getBrands(): Promise<string[]> {
@@ -82,6 +98,37 @@ export const productService = {
     return parseJson<Product>(res).catch(() => null);
   },
 
+  async createProduct(data: any): Promise<Product> {
+    const res = await axiosClient.post<Product>('/api/v1/products', data);
+    return res.data;
+  },
 
+  async updateProduct(id: number | string, data: any): Promise<Product> {
+    const res = await axiosClient.put<Product>(`/api/v1/products/${id}`, data);
+    return res.data;
+  },
+
+  async deleteProduct(id: number | string): Promise<void> {
+
+    await axiosClient.delete(`/api/v1/products/${id}`);
+  },
+
+  async uploadImage(file: File): Promise<{ url: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    // Use native fetch to bypass Axios default application/json headers
+    // which strip the multipart boundary.
+    const res = await fetch(`${getBaseUrl()}/api/v1/upload/image`, {
+      method: 'POST',
+      body: formData,
+      credentials: 'include',
+    });
+    
+    if (!res.ok) {
+      throw new Error(`Upload failed with status ${res.status}`);
+    }
+    
+    return await res.json();
+  },
 };
-

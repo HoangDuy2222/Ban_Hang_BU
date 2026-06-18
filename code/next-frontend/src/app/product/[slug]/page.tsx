@@ -57,7 +57,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         {/* Gallery and Purchase Info */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-xl">
           {/* <ProductGallery imageUrls={product.imageUrls ?? []} /> */}
-          <ProductGallery imageUrls={product.imageUrls?.length ? product.imageUrls : ['/img/logo.png']} />
+          <ProductGallery imageUrls={product.imageUrls?.length ? product.imageUrls : ['/img/logo.png']} videoUrl={product.videoUrl} />
           <ProductInfo product={product} />
         </div>
 

@@ -12,6 +12,8 @@ export interface CartItemDto {
   quantity: number;
   itemTotal: number;
   isWholesale: boolean;
+  productSlug: string;
+  productQuantity: number;
 }
 
 export interface CartDto {

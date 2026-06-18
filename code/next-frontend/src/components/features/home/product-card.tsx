@@ -88,7 +88,7 @@ export function ProductCard({
             type="primary"
             loading={adding}
             onClick={handleAddClick}
-            className="w-full bg-primary hover:bg-primary-container text-on-primary font-semibold h-9 shadow-sm border-none"
+            className="w-full hover:bg-primary-container text-on-primary font-semibold h-9 shadow-sm border-none"
           >
             {APP_TEXT.PRODUCT.ADD_TO_CART}
           </Button>

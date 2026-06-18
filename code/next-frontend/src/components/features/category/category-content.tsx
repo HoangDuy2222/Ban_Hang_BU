@@ -212,7 +212,7 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                     const isActive = activeParentId === cat.id;
                     return (
                       <li key={cat.id}>
-                        <button
+                        <Button
                           onClick={() => handleCategoryClick(cat.id)}
                           className={`w-full flex items-center justify-between px-4 py-3 text-sm font-medium transition-colors ${isActive
                             ? 'bg-primary text-on-primary'
@@ -221,7 +221,7 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                         >
                           <span className="truncate">{cat.name}</span>
                           <ChevronRight className={`w-4 h-4 shrink-0 ${isActive ? 'text-on-primary' : 'text-outline'}`} />
-                        </button>
+                        </Button>
                       </li>
                     );
                   })}
@@ -353,10 +353,10 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                 {subcategories.map((sub) => {
                   const isSubActive = activeCategoryId === sub.id;
                   return (
-                    <button
+                    <Button
                       key={sub.id}
                       onClick={() => handleCategoryClick(sub.id)}
-                      className={`flex flex-col items-center justify-center p-4 min-w-[140px] bg-surface-container-lowest border rounded-xl hover:border-primary hover:shadow-sm transition-all cursor-pointer snap-start ${isSubActive ? 'border-primary shadow-sm bg-primary/5' : 'border-outline-variant/60'
+                      className={`flex flex-col items-center justify-center p-4 h-auto min-w-[140px] bg-surface-container-lowest border rounded-xl hover:border-primary hover:shadow-sm transition-all cursor-pointer snap-start ${isSubActive ? 'border-primary shadow-sm bg-primary/5' : 'border-outline-variant/60'
                         }`}
                     >
                       <div className="relative w-12 h-12 mb-3 rounded-lg p-2 flex items-center justify-center">
@@ -372,7 +372,7 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                         }`}>
                         {sub.name}
                       </span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

@@ -38,6 +38,9 @@ public class Product {
     @Column(name = "detail")
     private String detail;
 
+    @Column(name = "video_url")
+    private String videoUrl;
+
     @Column(name = "status")
     private Integer status = 1;
 
@@ -120,6 +123,9 @@ public class Product {
 
     public String getDetail() { return detail; }
     public void setDetail(String detail) { this.detail = detail; }
+
+    public String getVideoUrl() { return videoUrl; }
+    public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
 
     public Integer getStatus() { return status; }
     public void setStatus(Integer status) { this.status = status; }

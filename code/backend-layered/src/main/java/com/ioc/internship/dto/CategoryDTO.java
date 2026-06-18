@@ -5,7 +5,15 @@ public class CategoryDTO {
     private String name;
     private String slug;
     private String image;
+    private String description;
     private Long parentId;
+    private Long productCount;
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public Long getProductCount() { return productCount; }
+    public void setProductCount(Long productCount) { this.productCount = productCount; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

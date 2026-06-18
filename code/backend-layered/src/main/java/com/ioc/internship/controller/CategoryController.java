@@ -3,9 +3,7 @@ package com.ioc.internship.controller;
 import com.ioc.internship.dto.CategoryDTO;
 import com.ioc.internship.service.ProductService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.List;
@@ -27,5 +25,39 @@ public class CategoryController {
         Map<String, List<CategoryDTO>> response = new HashMap<>();
         response.put("items", categories);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<CategoryDTO> createCategory(@RequestBody com.ioc.internship.dto.CategoryRequestDTO requestDTO) {
+        Long userId = getCurrentUserId();
+        return ResponseEntity.ok(productService.createCategory(requestDTO, userId));
+    }
+
+    @PutMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<CategoryDTO> updateCategory(@PathVariable Long id, @RequestBody com.ioc.internship.dto.CategoryRequestDTO requestDTO) {
+        Long userId = getCurrentUserId();
+        return ResponseEntity.ok(productService.updateCategory(id, requestDTO, userId));
+    }
+
+    @DeleteMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
+        productService.deleteCategory(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private Long getCurrentUserId() {
+        try {
+            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder
+                    .getContext().getAuthentication();
+            if (auth != null && auth.getPrincipal() instanceof com.ioc.internship.security.CustomUserDetails) {
+                return ((com.ioc.internship.security.CustomUserDetails) auth.getPrincipal()).getUser().getId();
+            }
+        } catch (Exception e) {
+            // Ignore
+        }
+        return null;
     }
 }

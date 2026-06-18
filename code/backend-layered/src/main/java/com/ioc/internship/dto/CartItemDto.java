@@ -13,11 +13,13 @@ public class CartItemDto {
     private Integer quantity;
     private BigDecimal itemTotal;
     private Boolean isWholesale;
+    private String productSlug;
+    private Integer productQuantity;
     
     // Constructors
     public CartItemDto() {}
 
-    public CartItemDto(Long idCartItem, Long productId, String productName, String productSku, String productImage, BigDecimal price, BigDecimal promotionPrice, Integer quantity, BigDecimal itemTotal, Boolean isWholesale) {
+    public CartItemDto(Long idCartItem, Long productId, String productName, String productSku, String productImage, BigDecimal price, BigDecimal promotionPrice, Integer quantity, BigDecimal itemTotal, Boolean isWholesale, String productSlug, Integer productQuantity) {
         this.idCartItem = idCartItem;
         this.productId = productId;
         this.productName = productName;
@@ -28,6 +30,8 @@ public class CartItemDto {
         this.quantity = quantity;
         this.itemTotal = itemTotal;
         this.isWholesale = isWholesale;
+        this.productSlug = productSlug;
+        this.productQuantity = productQuantity;
     }
 
     // Getters and Setters
@@ -60,4 +64,10 @@ public class CartItemDto {
 
     public Boolean getIsWholesale() { return isWholesale; }
     public void setIsWholesale(Boolean isWholesale) { this.isWholesale = isWholesale; }
+
+    public String getProductSlug() { return productSlug; }
+    public void setProductSlug(String productSlug) { this.productSlug = productSlug; }
+
+    public Integer getProductQuantity() { return productQuantity; }
+    public void setProductQuantity(Integer productQuantity) { this.productQuantity = productQuantity; }
 }

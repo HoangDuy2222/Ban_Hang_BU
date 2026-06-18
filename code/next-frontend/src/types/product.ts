@@ -3,7 +3,9 @@ export interface Category {
   name: string;
   slug: string;
   image?: string;
+  description?: string;
   parentId?: number;
+  productCount?: number;
 }
 
 export interface PriceTier {
@@ -33,9 +35,12 @@ export interface Product {
   price: number;
   promotionPrice?: number | null;
   quantity: number;
+  unit?: string;
   star: number;
   reviewCount: number;
   imageUrl: string;
+  imageUrls?: string[];
+  videoUrl?: string;
   status: number;
   featured?: boolean;
   flashSale?: boolean;

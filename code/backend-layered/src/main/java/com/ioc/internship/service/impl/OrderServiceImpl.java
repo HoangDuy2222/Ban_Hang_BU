@@ -44,6 +44,9 @@ public class OrderServiceImpl implements OrderService {
     private CartItemRepository cartItemRepository;
 
     @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
     private JavaMailSender mailSender;
 
     @Override
@@ -90,6 +93,15 @@ public class OrderServiceImpl implements OrderService {
 
         for (CartItem item : cartItems) {
             Product product = item.getProduct();
+            
+            if (product.getQuantity() != null) {
+                if (product.getQuantity() < item.getQuantity()) {
+                    throw new RuntimeException("Sản phẩm " + product.getName() + " không đủ số lượng trong kho");
+                }
+                product.setQuantity(product.getQuantity() - item.getQuantity());
+                productRepository.save(product);
+            }
+
             BigDecimal originalPrice = product.getPrice();
             BigDecimal actualPrice = originalPrice;
 
@@ -190,6 +202,16 @@ public class OrderServiceImpl implements OrderService {
         order.setStatus(5); // 5: Cancelled (Đã hủy)
         order.setStatusDate(LocalDateTime.now());
         order = orderRepository.save(order);
+
+        if (order.getOrderDetails() != null) {
+            for (OrderDetail detail : order.getOrderDetails()) {
+                Product product = detail.getProduct();
+                if (product != null && product.getQuantity() != null) {
+                    product.setQuantity(product.getQuantity() + detail.getQuantity());
+                    productRepository.save(product);
+                }
+            }
+        }
 
         return mapToDto(order);
     }

@@ -5,10 +5,40 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { cartService, CartDto } from '@/services/cart-service';
 import { authService } from '@/services/auth-service';
-import { Trash2, ShieldCheck, RefreshCw, ArrowRight } from 'lucide-react';
-import { formatVnd } from '@/utils/format';
+import { Trash2, ShieldCheck, RefreshCw, ArrowRight, ShoppingCart } from 'lucide-react';
+import { formatVnd, productHref } from '@/utils/format';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES } from '@/constants/routes';
+import { Button, Input, Checkbox, InputNumber } from 'antd';
+import Link from 'next/link';
+import type { Product } from '@/types/product';
+import { discountPercent } from '@/utils/format';
+import { it } from 'node:test';
+interface ProductCardProps {
+  product: Product;
+  onAddToCart?: (productId: number, productName: string) => Promise<void> | void;
+  imageSizes?: string;
+}
+
+export function ProductCard({
+  product,
+  onAddToCart,
+  imageSizes = "(max-width: 768px) 280px, 33vw"
+}: ProductCardProps) {
+  const [adding, setAdding] = useState(false);
+  const salePrice = product.promotionPrice ?? product.price;
+  const discount = discountPercent(product.price, product.promotionPrice);
+
+  const handleAddClick = async () => {
+    if (!onAddToCart || adding) return;
+    setAdding(true);
+    try {
+      await onAddToCart(product.id, product.name);
+    } finally {
+      setAdding(false);
+    }
+  };
+};
 
 export function CartContent() {
   const router = useRouter();
@@ -59,24 +89,33 @@ export function CartContent() {
     }
   };
 
-  const handleQuantityInputChange = (itemId: number, value: string) => {
+  const handleQuantityInputChange = (itemId: number, value: string, maxQuantity: number) => {
     if (value !== '' && !/^\d+$/.test(value)) return;
 
     setCart(prev => {
       if (!prev) return prev;
       return {
         ...prev,
-        items: prev.items.map(item =>
-          item.idCartItem === itemId
-            ? { ...item, quantity: value === '' ? ('' as unknown as number) : parseInt(value, 10) }
-            : item
-        )
+        items: prev.items.map(item => {
+          if (item.idCartItem === itemId) {
+            let nextVal = value === '' ? ('' as unknown as number) : parseInt(value, 10);
+            if (typeof nextVal === 'number' && nextVal > maxQuantity) {
+              nextVal = maxQuantity;
+            }
+            return { ...item, quantity: nextVal };
+          }
+          return item;
+        })
       };
     });
   };
 
-  const handleQuantityInputBlur = async (itemId: number, currentQuantity: number) => {
-    const finalQuantity = (typeof currentQuantity === 'number' && currentQuantity > 0) ? currentQuantity : 1;
+
+  const handleQuantityInputBlur = async (itemId: number, currentQuantity: number, maxQuantity: number) => {
+    let finalQuantity = (typeof currentQuantity === 'number' && currentQuantity > 0) ? currentQuantity : 1;
+    if (finalQuantity > maxQuantity) {
+      finalQuantity = maxQuantity;
+    }
 
     // Always sync with backend on blur to ensure we have the correct total and wholesale price
     try {
@@ -132,7 +171,7 @@ export function CartContent() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-on-surface mb-2">{APP_TEXT.CART.PAGE_TITLE}</h1>
+        <h1 className="text-3xl font-bold text-primary mb-2">{APP_TEXT.CART.PAGE_TITLE}</h1>
         <p className="text-on-surface-variant">{APP_TEXT.CART.PAGE_SUBTITLE}</p>
       </div>
 
@@ -141,27 +180,26 @@ export function CartContent() {
         {!cart || cart.items.length === 0 ? (
           <div className="bg-surface rounded-lg p-8 text-center shadow-sm border border-outline-variant w-full">
             <p className="text-on-surface-variant mb-4 text-lg">{APP_TEXT.CART.EMPTY_CART}</p>
-            <button
+            <Button
+              type="primary"
+              size="large"
               onClick={() => router.push(ROUTES.HOME)}
-              className="bg-primary text-on-primary px-6 py-2 rounded-md hover:opacity-90 transition"
             >
               {APP_TEXT.CART.CONTINUE_SHOPPING}
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="flex-1">
             <div className="bg-surface rounded-lg border border-outline-variant shadow-sm overflow-hidden">
               <div className="px-6 py-4 border-b border-outline-variant bg-surface-container-low flex items-center">
                 <h2 className="font-semibold text-on-surface text-lg flex items-center gap-2">
-                  {APP_TEXT.CART.PRODUCT_LIST_TITLE} ({cart.items.length})
+                  <ShoppingCart />{APP_TEXT.CART.PRODUCT_LIST_TITLE} ({cart.items.length})
                 </h2>
               </div>
 
-              <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 border-b border-outline-variant text-sm font-medium text-on-surface-variant uppercase items-center">
+              <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 border-b border-outline-variant text-sm font-medium text-on-surface-variant! uppercase items-center">
                 <div className="col-span-5 flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 rounded border-outline text-primary focus:ring-primary cursor-pointer"
+                  <Checkbox
                     checked={cart.items.length > 0 && selectedItemIds.length === cart.items.length}
                     onChange={(e) => handleSelectAll(e.target.checked)}
                   />
@@ -177,28 +215,29 @@ export function CartContent() {
                 {cart.items.map((item) => (
                   <div key={item.idCartItem} className="p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                     <div className="col-span-1 md:col-span-5 flex items-center gap-3 min-w-0">
-                      <input
-                        type="checkbox"
-                        className="w-4 h-4 rounded border-outline text-primary focus:ring-primary cursor-pointer shrink-0"
+                      <Checkbox
+                        className="shrink-0"
                         checked={selectedItemIds.includes(item.idCartItem)}
                         onChange={(e) => handleSelectItem(item.idCartItem, e.target.checked)}
                       />
-                      <div className="flex gap-3 min-w-0">
-                        <div className="w-20 h-20 relative bg-surface-container rounded border border-outline-variant shrink-0">
-                          {item.productImage ? (
-                            <Image src={item.productImage} alt={item.productName} fill className="object-cover rounded" />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-on-surface-variant text-xs">{APP_TEXT.CART.NO_IMAGE}</div>
-                          )}
+                      <Link href={productHref(item.productSlug)} className="block">
+                        <div className="flex gap-3 min-w-0">
+                          <div className="w-20 h-20 relative bg-surface-container rounded border border-outline-variant shrink-0">
+                            {item.productImage ? (
+                              <Image src={item.productImage} alt={item.productName} fill className="object-cover rounded" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-on-surface-variant text-xs">{APP_TEXT.CART.NO_IMAGE}</div>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-semibold text-on-surface line-clamp-2 wrap-break-word">{item.productName}</h3>
+                            <p className="text-sm text-on-surface-variant mb-1 truncate">{APP_TEXT.CART.SKU_LABEL} {item.productSku}</p>
+                            <span className="inline-block px-2 py-0.5 text-xs bg-primary/10 text-primary rounded font-medium">
+                              {item.isWholesale ? APP_TEXT.CART.TYPE_WHOLESALE : APP_TEXT.CART.TYPE_RETAIL}
+                            </span>
+                          </div>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="font-semibold text-on-surface line-clamp-2 wrap-break-word">{item.productName}</h3>
-                          <p className="text-sm text-on-surface-variant mb-1 truncate">{APP_TEXT.CART.SKU_LABEL} {item.productSku}</p>
-                          <span className="inline-block px-2 py-0.5 text-xs bg-primary/10 text-primary rounded font-medium">
-                            {item.isWholesale ? APP_TEXT.CART.TYPE_WHOLESALE : APP_TEXT.CART.TYPE_RETAIL}
-                          </span>
-                        </div>
-                      </div>
+                      </Link>
                     </div>
 
                     <div className="col-span-1 md:col-span-2 flex flex-col items-center justify-center mt-2 md:mt-0">
@@ -211,33 +250,27 @@ export function CartContent() {
                     </div>
 
                     <div className="col-span-1 md:col-span-2 flex items-center justify-center mt-2 md:mt-0">
-                      <div className="flex items-center border border-outline-variant rounded-md h-9 overflow-hidden w-24">
-                        <button
-                          className="w-8 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container disabled:opacity-50"
-                          onClick={() => handleUpdateQuantity(item.idCartItem, item.quantity - 1)}
-                          disabled={item.quantity <= 1}
-                        >
-                          -
-                        </button>
-                        <input
-                          type="text"
-                          className="w-8 text-center h-full text-sm outline-none bg-transparent text-on-surface"
-                          value={item.quantity || ''}
-                          onChange={(e) => handleQuantityInputChange(item.idCartItem, e.target.value)}
-                          onBlur={() => handleQuantityInputBlur(item.idCartItem, item.quantity)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              (e.target as HTMLInputElement).blur();
-                            }
-                          }}
-                        />
-                        <button
-                          className="w-8 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container"
-                          onClick={() => handleUpdateQuantity(item.idCartItem, item.quantity + 1)}
-                        >
-                          +
-                        </button>
-                      </div>
+                      <InputNumber
+                        size="small"
+                        min={1}
+                        max={item.productQuantity}
+                        mode="spinner"
+                        value={item.quantity}
+                        onChange={(value) => {
+                          handleQuantityInputChange(item.idCartItem, value === null ? '' : value.toString(), item.productQuantity);
+                        }}
+                        onStep={(value) => {
+                          handleUpdateQuantity(item.idCartItem, Number(value));
+                        }}
+                        onBlur={(e) => {
+                          const valStr = e.target.value.replace(/\D/g, '');
+                          const val = valStr ? parseInt(valStr, 10) : 1;
+                          handleQuantityInputBlur(item.idCartItem, val, item.productQuantity);
+                        }}
+                        onPressEnter={(e) => {
+                          (e.target as HTMLInputElement).blur();
+                        }}
+                      />
                     </div>
 
                     <div className="col-span-1 md:col-span-2 text-center font-semibold text-primary mt-2 md:mt-0">
@@ -245,12 +278,12 @@ export function CartContent() {
                     </div>
 
                     <div className="col-span-1 md:col-span-1 flex justify-center mt-2 md:mt-0">
-                      <button
+                      <Button
+                        type="text"
+                        danger
                         onClick={() => handleRemoveItem(item.idCartItem)}
-                        className="text-error hover:opacity-80 hover:bg-error/10 p-2 rounded transition"
-                      >
-                        <Trash2 className="w-5 h-5" />
-                      </button>
+                        icon={<Trash2 className="w-5 h-5 text-error!" />}
+                      />
                     </div>
                   </div>
                 ))}
@@ -296,14 +329,17 @@ export function CartContent() {
               )}
             </div>
 
-            <button
-              className="w-full bg-primary hover:opacity-90 disabled:bg-outline text-on-primary font-medium py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition shadow-sm mb-6"
+            <Button
+              type="primary"
+              size="large"
+              block
               disabled={selectedItemIds.length === 0}
               onClick={() => router.push(`${ROUTES.CHECKOUT}?items=${selectedItemIds.join(',')}`)}
+              className="mb-6 h-12 text-base flex items-center justify-center"
             >
               {APP_TEXT.CART.CONFIRM_ORDER_BTN}
-              <ArrowRight className="w-5 h-5" />
-            </button>
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
 
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-sm text-on-surface-variant bg-surface/60 p-3 rounded-md">

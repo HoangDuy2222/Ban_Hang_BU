@@ -32,6 +32,7 @@ public class ProductDTO {
     private String unitName;
     private String description;
     private String detail;
+    private String videoUrl;
     private List<ReviewDTO> reviews;
     private Map<Integer, Integer> ratingBreakdown;
     private List<ProductDTO> relatedProducts;
@@ -110,6 +111,9 @@ public class ProductDTO {
 
     public String getDetail() { return detail; }
     public void setDetail(String detail) { this.detail = detail; }
+
+    public String getVideoUrl() { return videoUrl; }
+    public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
 
     public List<ReviewDTO> getReviews() { return reviews; }
     public void setReviews(List<ReviewDTO> reviews) { this.reviews = reviews; }

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ConfigProvider } from 'antd';
+import { ConfigProvider, App } from 'antd';
 import {
   createCache,
   extractStyle,
@@ -34,7 +34,7 @@ export function AntdProvider({
             colorPrimary: 'var(--primary)',
             colorSuccess: 'var(--tertiary)',
             colorWarning: 'var(--secondary-container)',
-            colorError: 'var(--error)', 
+            colorError: 'var(--error)',
             colorErrorBg: 'var(--error-container)',
             colorErrorBorder: 'var(--error)',
             colorErrorText: 'var(--error)',
@@ -61,18 +61,37 @@ export function AntdProvider({
           },
 
           components: {
+            Menu: {
+              itemBg: 'transparent',
+              itemSelectedBg: 'var(--primary)',
+              itemSelectedColor: 'var(--on-primary)',
+              itemHoverBg: 'var(--surface-container)',
+              itemHoverColor: 'var(--primary)',
+              itemColor: 'var(--on-surface-variant)',
+              itemBorderRadius: 12,
+              itemMarginInline: 16,
+              iconSize: 20,
+              itemHeight: 48,
+            },
+
             Button: {
+              borderRadiusLG: 4,
               borderRadius: 4,
               controlHeightLG: 48,
               fontWeight: 600,
-              colorPrimary: 'var(--primary)',
+              colorPrimary: 'var(--primary) !important',
               colorPrimaryHover: 'var(--on-primary-fixed-variant)',
             },
 
             Message: {
-              contentBg: 'var(--surface-container-low)', // Sử dụng biến thay vì mã màu cứng
-              colorText: 'var(--primary)', 
+              contentBg: 'var(--surface-container-low)',
+              colorText: 'var(--tertiary)',
               colorInfo: 'var(--primary)',
+              colorSuccess: 'var(--tertiary)',
+              colorError: 'var(--error)',
+              colorWarning: 'var(--error)',
+              colorWarningText: 'var(--error) ',
+              colorErrorText: 'var(--error)',
             },
 
             Card: {
@@ -95,17 +114,25 @@ export function AntdProvider({
             },
 
             Form: {
-              verticalLabelMargin: '0 0 4px', // Đưa nhãn gần input hơn
+              verticalLabelMargin: '0 0 4px',
               verticalLabelPadding: '0 0 0',
             },
 
             Radio: {
-              colorPrimary: 'var(--primary)', // Đảm bảo tick chọn có màu xanh
+              colorPrimary: 'var(--primary)',
+              colorPrimaryHover: 'var(--on-primary-fixed-variant)',
+            },
+
+            Checkbox: {
+              colorPrimary: 'var(--primary)',
+              colorPrimaryHover: 'var(--on-primary-fixed-variant)',
             },
           },
         }}
       >
-        {children}
+        <App>
+          {children}
+        </App>
       </ConfigProvider>
     </StyleProvider>
   );

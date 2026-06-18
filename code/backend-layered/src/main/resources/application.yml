@@ -40,3 +40,11 @@ server:
 app:
   jwtSecret: ${JWT_SECRET:PharmaFlowSuperSecretKeyForJwtGenerationWith512BitsSecurityLength}
   jwtExpirationMs: ${JWT_EXPIRATION_MS:86400000}
+
+vnpay:
+  tmnCode: F8BZWS1M
+  hashSecret: 4TW07TJTIIVP77JS9N8QI5XH0SIIA6Q5
+  payUrl: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+  returnUrl: http://localhost:8081/api/v1/payment/vnpay_return
+  version: 2.1.0
+  command: pay

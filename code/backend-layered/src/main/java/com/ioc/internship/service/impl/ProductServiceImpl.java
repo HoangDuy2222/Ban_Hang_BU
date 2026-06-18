@@ -28,19 +28,28 @@ public class ProductServiceImpl implements ProductService {
     private final OrderDetailRepository orderDetailRepository;
     private final UserRepository userRepository;
     private final PromotionRepository promotionRepository;
+    private final UnitRepository unitRepository;
+    private final PriceListRepository priceListRepository;
+    private final ProductImageRepository productImageRepository;
 
     public ProductServiceImpl(ProductRepository productRepository,
             CategoryRepository categoryRepository,
             ReviewRepository reviewRepository,
             OrderDetailRepository orderDetailRepository,
             UserRepository userRepository,
-            PromotionRepository promotionRepository) {
+            PromotionRepository promotionRepository,
+            UnitRepository unitRepository,
+            PriceListRepository priceListRepository,
+            ProductImageRepository productImageRepository) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.reviewRepository = reviewRepository;
         this.orderDetailRepository = orderDetailRepository;
         this.userRepository = userRepository;
         this.promotionRepository = promotionRepository;
+        this.unitRepository = unitRepository;
+        this.priceListRepository = priceListRepository;
+        this.productImageRepository = productImageRepository;
     }
 
     @Override
@@ -125,8 +134,31 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<CategoryDTO> getCategories() {
-        return categoryRepository.findAll().stream().map(this::mapToCategoryDTO)
-                .collect(Collectors.toList());
+        List<Object[]> counts = productRepository.countProductsByCategory();
+        Map<Long, Long> countMap = new HashMap<>();
+        for (Object[] row : counts) {
+            if (row[0] != null && row[1] != null) {
+                countMap.put((Long) row[0], (Long) row[1]);
+            }
+        }
+        
+        List<CategoryDTO> dtos = categoryRepository.findAll().stream().map(c -> {
+            CategoryDTO dto = mapToCategoryDTO(c);
+            dto.setProductCount(countMap.getOrDefault(c.getIdCategory(), 0L));
+            return dto;
+        }).collect(Collectors.toList());
+
+        for (CategoryDTO parent : dtos) {
+            if (parent.getParentId() == null) {
+                long childrenSum = dtos.stream()
+                        .filter(child -> parent.getId().equals(child.getParentId()))
+                        .mapToLong(CategoryDTO::getProductCount)
+                        .sum();
+                parent.setProductCount(parent.getProductCount() + childrenSum);
+            }
+        }
+        
+        return dtos;
     }
 
     @Override
@@ -161,6 +193,100 @@ public class ProductServiceImpl implements ProductService {
         return null;
     }
 
+    @Override
+    @Transactional
+    public ProductDTO createProduct(ProductRequestDTO requestDTO, Long userId) {
+        Product product = new Product();
+        mapRequestToEntity(requestDTO, product);
+        product.setCreateBy(userId);
+        Product savedProduct = productRepository.save(product);
+        saveImagesAndPriceLists(requestDTO, savedProduct);
+        return mapToDTO(savedProduct);
+    }
+
+    @Override
+    @Transactional
+    public ProductDTO updateProduct(Long id, ProductRequestDTO requestDTO, Long userId) {
+        Product product = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
+        mapRequestToEntity(requestDTO, product);
+        product.setUpdateBy(userId);
+        
+        // Clear old relations manually if needed, or rely on cascade. For safety with explicit repos:
+        productImageRepository.deleteByProduct_IdProduct(id);
+        priceListRepository.deleteByProduct_IdProduct(id);
+        
+        // Clear collections so Hibernate doesn't cascade save the old items back into the DB
+        product.setImages(null);
+        product.setPriceLists(null);
+        
+        Product savedProduct = productRepository.save(product);
+        saveImagesAndPriceLists(requestDTO, savedProduct);
+        return mapToDTO(savedProduct);
+    }
+
+    @Override
+    @Transactional
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
+        // Assuming soft delete or hard delete. Since we have a status, let's do soft delete if preferred, but user said "xóa khỏi database".
+        productRepository.delete(product);
+    }
+
+    private void mapRequestToEntity(ProductRequestDTO requestDTO, Product product) {
+        product.setName(requestDTO.getName());
+        product.setSku(requestDTO.getSku());
+        product.setBrand(requestDTO.getBrand());
+        product.setPrice(requestDTO.getPrice());
+        product.setQuantity(requestDTO.getQuantity());
+        product.setDescription(requestDTO.getDescription());
+        product.setDetail(requestDTO.getDetail());
+        product.setVideoUrl(requestDTO.getVideoUrl());
+        product.setOrigin(requestDTO.getOrigin());
+        if (requestDTO.getStatus() != null) {
+            product.setStatus(requestDTO.getStatus());
+        }
+
+        if (requestDTO.getCategoryId() != null) {
+            Category category = categoryRepository.findById(requestDTO.getCategoryId()).orElse(null);
+            if (category != null) {
+                boolean hasChildren = categoryRepository.existsByParentId(category.getIdCategory());
+                if (hasChildren) {
+                    throw new RuntimeException("Không thể thêm sản phẩm trực tiếp vào danh mục cha.");
+                }
+            }
+            product.setCategory(category);
+        }
+        if (requestDTO.getUnitId() != null) {
+            Unit unit = unitRepository.findById(requestDTO.getUnitId()).orElse(null);
+            product.setUnit(unit);
+        }
+    }
+
+    private void saveImagesAndPriceLists(ProductRequestDTO requestDTO, Product product) {
+        if (requestDTO.getImages() != null) {
+            List<ProductImage> images = requestDTO.getImages().stream().map(url -> {
+                ProductImage img = new ProductImage();
+                img.setUrlImage(url);
+                img.setProduct(product);
+                return img;
+            }).collect(Collectors.toList());
+            productImageRepository.saveAll(images);
+        }
+
+        if (requestDTO.getPriceLists() != null) {
+            List<PriceList> priceLists = requestDTO.getPriceLists().stream().map(plDto -> {
+                PriceList pl = new PriceList();
+                pl.setPriceType(plDto.getPriceType());
+                pl.setSellingPrice(plDto.getSellingPrice());
+                pl.setMinQuantity(plDto.getMinQuantity());
+                pl.setMaxQuantity(plDto.getMaxQuantity());
+                pl.setProduct(product);
+                return pl;
+            }).collect(Collectors.toList());
+            priceListRepository.saveAll(priceLists);
+        }
+    }
+
     private ProductDTO mapToDTO(Product product) {
         return mapToDTO(product, true);
     }
@@ -188,6 +314,7 @@ public class ProductServiceImpl implements ProductService {
         dto.setUnitName(product.getUnit() != null ? product.getUnit().getName() : "Hộp");
         dto.setDescription(product.getDescription());
         dto.setDetail(product.getDetail());
+        dto.setVideoUrl(product.getVideoUrl());
 
         // Images
         if (product.getImages() != null && !product.getImages().isEmpty()) {
@@ -256,6 +383,43 @@ public class ProductServiceImpl implements ProductService {
         return dto;
     }
 
+    @Override
+    @Transactional
+    public CategoryDTO createCategory(com.ioc.internship.dto.CategoryRequestDTO requestDTO, Long userId) {
+        Category category = new Category();
+        category.setName(requestDTO.getName());
+        category.setParentId(requestDTO.getParentId());
+        category.setImage(requestDTO.getImage());
+        category.setDescription(requestDTO.getDescription());
+        category.setCreateBy(userId);
+        category.setStatus(1);
+        Category saved = categoryRepository.save(category);
+        return mapToCategoryDTO(saved);
+    }
+
+    @Override
+    @Transactional
+    public CategoryDTO updateCategory(Long id, com.ioc.internship.dto.CategoryRequestDTO requestDTO, Long userId) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
+        category.setName(requestDTO.getName());
+        category.setParentId(requestDTO.getParentId());
+        category.setImage(requestDTO.getImage());
+        category.setDescription(requestDTO.getDescription());
+        category.setUpdateBy(userId);
+        Category saved = categoryRepository.save(category);
+        return mapToCategoryDTO(saved);
+    }
+
+    @Override
+    @Transactional
+    public void deleteCategory(Long id) {
+        if (!categoryRepository.existsById(id)) {
+            throw new RuntimeException("Category not found with id: " + id);
+        }
+        categoryRepository.deleteById(id);
+    }
+
     private ReviewDTO mapToReviewDTO(Review review) {
         ReviewDTO dto = new ReviewDTO();
         dto.setIdReview(review.getIdReview());
@@ -275,6 +439,7 @@ public class ProductServiceImpl implements ProductService {
         dto.setName(category.getName());
         dto.setSlug(category.getName().toLowerCase().replace(" ", "-"));
         dto.setImage(category.getImage());
+        dto.setDescription(category.getDescription());
         dto.setParentId(category.getParentId());
         return dto;
     }

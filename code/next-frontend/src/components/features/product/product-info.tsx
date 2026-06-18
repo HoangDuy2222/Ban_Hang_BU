@@ -159,7 +159,7 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
             <div className="space-y-sm">
               <p className="text-on-surface font-semibold text-label-md">{APP_TEXT.PRODUCT.WHOLESALE_PRICING}</p>
               <div className="grid grid-cols-3 gap-xs">
-                {product.priceTiers.map((tier) => {
+                {product.priceTiers.map((tier, idx) => {
                   const qtyRange = tier.maxQuantity
                     ? `${tier.minQuantity} - ${tier.maxQuantity}`
                     : `${tier.minQuantity}+`;
@@ -169,7 +169,7 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
 
                   return (
                     <div
-                      key={tier.priceType}
+                      key={`${tier.priceType}_${tier.minQuantity}_${idx}`}
                       className={`rounded-lg p-sm border transition-all text-center ${isCurrent
                         ? 'bg-secondary-container/10 border-secondary ring-1 ring-secondary'
                         : 'bg-surface-container border-outline-variant hover:border-primary'
@@ -191,26 +191,29 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
           {/* Actions */}
           <div className="flex flex-col gap-sm pt-sm">
             <div className="flex items-center gap-md">
-              <div className="flex items-center border border-outline-variant rounded-lg overflow-hidden h-12">
-                <button
-                  onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                  className="px-md h-full bg-surface-container hover:bg-outline-variant/20 font-bold transition-colors"
-                >
-                  -
-                </button>
+              <div className="flex items-center h-12">
                 <InputNumber
+                  size="large"
                   min={1}
+                  max={product.quantity}
+                  mode="spinner"
                   value={quantity}
-                  onChange={(val) => setQuantity(val ? Math.max(1, val) : 1)}
-                  controls={false}
-                  className="w-16 h-full flex items-center justify-center font-bold text-lg [&_.ant-input-number-input]:text-center! border-none"
+                  onChange={(value) => {
+                    setQuantity(value as number);
+                  }}
+                  onStep={(value) => {
+                    setQuantity(Number(value));
+                  }}
+                  onBlur={(e) => {
+                    const valStr = e.target.value.replace(/\D/g, '');
+                    const val = valStr ? parseInt(valStr, 10) : 1;
+                    setQuantity(val);
+                  }}
+                  onPressEnter={(e) => {
+                    (e.target as HTMLInputElement).blur();
+                  }}
+                  className="w-48! h-full flex items-center text-lg font-bold"
                 />
-                <button
-                  onClick={() => setQuantity((prev) => prev + 1)}
-                  className="px-md h-full bg-surface-container hover:bg-outline-variant/20 font-bold transition-colors"
-                >
-                  +
-                </button>
               </div>
               <Button
                 type="primary"
