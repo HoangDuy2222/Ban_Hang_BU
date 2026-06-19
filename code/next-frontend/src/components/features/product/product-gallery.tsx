@@ -20,6 +20,14 @@ interface MediaItem {
 export const ProductGallery = ({ imageUrls = [], videoUrl }: ProductGalleryProps) => {
   const mediaList: MediaItem[] = [];
 
+  imageUrls.forEach(url => {
+    mediaList.push({
+      type: 'image',
+      url,
+      thumbnail: url,
+    });
+  });
+
   if (videoUrl) {
     // Check if it's YouTube
     const ytRegExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
@@ -53,14 +61,6 @@ export const ProductGallery = ({ imageUrls = [], videoUrl }: ProductGalleryProps
       });
     }
   }
-
-  imageUrls.forEach(url => {
-    mediaList.push({
-      type: 'image',
-      url,
-      thumbnail: url,
-    });
-  });
 
   const hasMedia = mediaList.length > 0;
   const [activeIndex, setActiveIndex] = useState(0);

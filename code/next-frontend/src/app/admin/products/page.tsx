@@ -43,7 +43,7 @@ export default function AdminProductsPage() {
       setTotalPages(res.totalPages || 1);
       setTotalItems(res.total || 0);
     } catch (error) {
-      message.error('Lỗi tải sản phẩm');
+      message.error(APP_TEXT.ADMIN_PRODUCT.FETCH_ERROR);
     } finally {
       setLoading(false);
     }
@@ -54,7 +54,7 @@ export default function AdminProductsPage() {
       const cats = await productService.getCategories();
       setCategories(cats || []);
     } catch (error) {
-      message.error('Lỗi tải danh mục');
+      message.error(APP_TEXT.ADMIN_CATEGORY.FETCH_ERROR);
     }
   };
 

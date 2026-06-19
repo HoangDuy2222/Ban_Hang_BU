@@ -18,6 +18,7 @@ public class ProductRequestDTO {
     private List<String> images;
     private List<PriceListRequestDTO> priceLists;
     private Integer status;
+    private BigDecimal importPrice;
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
@@ -60,4 +61,7 @@ public class ProductRequestDTO {
 
     public Integer getStatus() { return status; }
     public void setStatus(Integer status) { this.status = status; }
+
+    public BigDecimal getImportPrice() { return importPrice; }
+    public void setImportPrice(BigDecimal importPrice) { this.importPrice = importPrice; }
 }

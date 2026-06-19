@@ -4,7 +4,7 @@ import { Category, Product } from '@/types/product';
 import MultiImageUploader from './MultiImageUploader';
 import PriceListManager, { PriceListRow } from './PriceListManager';
 import RichTextEditor from './RichTextEditor';
-import { Modal, Input, Select, InputNumber, Button } from 'antd';
+import { Modal, Input, Select, InputNumber, Button, App } from 'antd';
 
 const { TextArea } = Input;
 
@@ -17,6 +17,7 @@ interface ProductModalProps {
 }
 
 export default function ProductModal({ isOpen, onClose, onSave, product, categories }: ProductModalProps) {
+  const { message } = App.useApp();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -26,6 +27,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
     origin: '',
     price: 0,
     quantity: 0,
+    importPrice: 0,
     description: '',
     detail: '',
     videoUrl: '',
@@ -52,6 +54,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
         origin: product.origin || '',
         price: product.price || 0,
         quantity: product.quantity || 0,
+        importPrice: 0,
         description: product.description || '',
         detail: decodeHtml(product.detail || ''),
         videoUrl: product.videoUrl || '',
@@ -62,7 +65,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
       if (product.priceTiers && product.priceTiers.length > 0) {
         setPriceLists(product.priceTiers.map((p, i) => ({
           id: `existing-${i}`,
-          priceType: p.priceType as 'Sỉ'|'Lẻ',
+          priceType: p.priceType as 'Sỉ' | 'Lẻ',
           sellingPrice: p.sellingPrice,
           minQuantity: p.minQuantity,
           maxQuantity: p.maxQuantity ?? null,
@@ -79,6 +82,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
         origin: '',
         price: 0,
         quantity: 0,
+        importPrice: 0,
         description: '',
         detail: '',
         videoUrl: '',
@@ -107,8 +111,11 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
   };
 
   const handleSubmit = async () => {
-    if (!formData.name || formData.price < 0 || formData.quantity < 0) return;
-    
+    if (!formData.name || formData.price < 0 || formData.quantity < 0 || !formData.categoryId || (!product && !formData.importPrice)) {
+      message.error("Vui lòng điền đầy đủ các trường bắt buộc.");
+      return;
+    }
+
     setLoading(true);
     try {
       const payload = {
@@ -116,6 +123,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
         categoryId: formData.categoryId ? Number(formData.categoryId) : null,
         price: Number(formData.price),
         quantity: Number(formData.quantity),
+        importPrice: formData.importPrice ? Number(formData.importPrice) : null,
         status: Number(formData.status),
         priceLists: priceLists.map(p => ({
           priceType: p.priceType,
@@ -162,18 +170,18 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
         </div>
 
         <div className="col-span-1">
-          <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_CATEGORY}</label>
+          <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_CATEGORY} <span className="text-error">*</span></label>
           <Select
             value={formData.categoryId || undefined}
             onChange={(val) => handleSelectChange('categoryId', val)}
             className="w-full"
-            placeholder="-- Chọn danh mục --"
+            placeholder={APP_TEXT.ADMIN_PRODUCT.FORM_CATEGORY_PLACEHOLDER}
             options={categories.map(c => {
               const hasChildren = categories.some(child => child.parentId === c.id);
-              return { 
-                value: c.id?.toString(), 
-                label: hasChildren ? `${c.name} (Chứa mục con)` : c.name,
-                disabled: hasChildren 
+              return {
+                value: c.id?.toString(),
+                label: hasChildren ? `${c.name} ${APP_TEXT.ADMIN_PRODUCT.CATEGORY_HAS_CHILDREN}` : c.name,
+                disabled: hasChildren
               };
             })}
           />
@@ -185,22 +193,35 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
 
         <div className="col-span-1">
           <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_PRICE} <span className="text-error">*</span></label>
-          <InputNumber 
-            min={0} 
-            value={formData.price} 
-            onChange={(val) => handleSelectChange('price', val)} 
-            className="w-full" 
+          <InputNumber
+            min={0}
+            value={formData.price}
+            onChange={(val) => handleSelectChange('price', val)}
+            className="w-full"
           />
         </div>
         <div className="col-span-1">
           <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_QUANTITY} <span className="text-error">*</span></label>
-          <InputNumber 
-            min={0} 
-            value={formData.quantity} 
-            onChange={(val) => handleSelectChange('quantity', val)} 
-            className="w-full" 
+          <InputNumber
+            min={0}
+            value={formData.quantity}
+            onChange={(val) => handleSelectChange('quantity', val)}
+            className="w-full"
+            disabled={!!product}
           />
+          {!!product && <div className="text-xs text-on-surface-variant mt-1">{APP_TEXT.ADMIN_PRODUCT.QUANTITY_WARNING}</div>}
         </div>
+        {!product && (
+          <div className="col-span-1">
+            <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_IMPORT_PRICE}</label>
+            <InputNumber
+              min={0}
+              value={formData.importPrice}
+              onChange={(val) => handleSelectChange('importPrice', val)}
+              className="w-full"
+            />
+          </div>
+        )}
 
         <div className="col-span-1">
           <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_ORIGIN}</label>

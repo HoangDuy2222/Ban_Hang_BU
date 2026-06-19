@@ -19,4 +19,7 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, Long> 
 
     @Query("SELECT COALESCE(SUM(od.quantity), 0L) FROM OrderDetail od WHERE od.product.idProduct = :productId")
     Long sumQuantitySoldByProductId(@Param("productId") Long productId);
+
+    @Query("SELECT od FROM OrderDetail od WHERE od.order.status != 5 ORDER BY od.createDate DESC")
+    org.springframework.data.domain.Page<OrderDetail> findRecentExports(org.springframework.data.domain.Pageable pageable);
 }

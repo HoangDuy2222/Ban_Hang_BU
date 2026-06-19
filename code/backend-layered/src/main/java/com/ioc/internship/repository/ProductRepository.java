@@ -85,4 +85,17 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
        @Query("SELECT p FROM Product p WHERE p.status = 1 ORDER BY p.idProduct DESC")
        List<Product> findFeaturedProducts(Pageable pageable);
+
+       @Query("SELECT SUM(p.quantity) FROM Product p")
+       Long sumTotalStockUnits();
+
+       @Query("SELECT COUNT(p) FROM Product p WHERE p.quantity > 0 AND p.quantity <= 20")
+       Long countLowStockProducts();
+
+       @Query("SELECT COUNT(p) FROM Product p WHERE p.quantity <= 0")
+       Long countOutOfStockProducts();
+
+       @Query("SELECT p FROM Product p WHERE " +
+              "(:keywordPattern IS NULL OR LOWER(p.name) LIKE :keywordPattern OR LOWER(p.sku) LIKE :keywordPattern)")
+       Page<Product> searchInventoryProducts(@Param("keywordPattern") String keywordPattern, Pageable pageable);
 }

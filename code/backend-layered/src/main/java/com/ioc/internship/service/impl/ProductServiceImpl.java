@@ -31,6 +31,10 @@ public class ProductServiceImpl implements ProductService {
     private final UnitRepository unitRepository;
     private final PriceListRepository priceListRepository;
     private final ProductImageRepository productImageRepository;
+    
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private com.ioc.internship.service.InventoryService inventoryService;
 
     public ProductServiceImpl(ProductRepository productRepository,
             CategoryRepository categoryRepository,
@@ -197,10 +201,24 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public ProductDTO createProduct(ProductRequestDTO requestDTO, Long userId) {
         Product product = new Product();
-        mapRequestToEntity(requestDTO, product);
+        mapRequestToEntity(requestDTO, product, false);
+        product.setQuantity(0); // Will be updated by InventoryService
         product.setCreateBy(userId);
         Product savedProduct = productRepository.save(product);
         saveImagesAndPriceLists(requestDTO, savedProduct);
+        
+        if (requestDTO.getQuantity() != null && requestDTO.getQuantity() > 0 && requestDTO.getImportPrice() != null) {
+            com.ioc.internship.dto.inventory.ImportStockRequestDTO importReq = new com.ioc.internship.dto.inventory.ImportStockRequestDTO();
+            importReq.setProductId(savedProduct.getIdProduct());
+            importReq.setQuantity(requestDTO.getQuantity());
+            importReq.setImportPrice(requestDTO.getImportPrice());
+            importReq.setNote("Nhập kho khởi tạo sản phẩm");
+            inventoryService.addStock(importReq, userId);
+        }
+        
+        // Refresh product to get updated quantity
+        savedProduct = productRepository.findById(savedProduct.getIdProduct()).orElse(savedProduct);
+
         return mapToDTO(savedProduct);
     }
 
@@ -208,7 +226,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public ProductDTO updateProduct(Long id, ProductRequestDTO requestDTO, Long userId) {
         Product product = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
-        mapRequestToEntity(requestDTO, product);
+        mapRequestToEntity(requestDTO, product, true);
         product.setUpdateBy(userId);
         
         // Clear old relations manually if needed, or rely on cascade. For safety with explicit repos:
@@ -232,12 +250,14 @@ public class ProductServiceImpl implements ProductService {
         productRepository.delete(product);
     }
 
-    private void mapRequestToEntity(ProductRequestDTO requestDTO, Product product) {
+    private void mapRequestToEntity(ProductRequestDTO requestDTO, Product product, boolean isUpdate) {
         product.setName(requestDTO.getName());
         product.setSku(requestDTO.getSku());
         product.setBrand(requestDTO.getBrand());
         product.setPrice(requestDTO.getPrice());
-        product.setQuantity(requestDTO.getQuantity());
+        if (!isUpdate) {
+            product.setQuantity(requestDTO.getQuantity());
+        }
         product.setDescription(requestDTO.getDescription());
         product.setDetail(requestDTO.getDetail());
         product.setVideoUrl(requestDTO.getVideoUrl());

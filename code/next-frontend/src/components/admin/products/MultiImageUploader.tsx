@@ -113,21 +113,23 @@ export default function MultiImageUploader({ images, onChange, maxCount = 5 }: M
   const itemRender = (originNode: React.ReactElement, file: UploadFile, currFileList: UploadFile[]) => {
     const isPrimary = currFileList.indexOf(file) === 0;
     return (
-      <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <div className="relative w-full h-full group" style={{ minHeight: '100px' }}>
         {originNode}
         {file.status === 'done' && (
-          <Tooltip title={isPrimary ? APP_TEXT.ADMIN_PRODUCT.PRIMARY_IMAGE : APP_TEXT.ADMIN_PRODUCT.SET_PRIMARY_IMAGE}>
-            <Button
-              type="text"
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSetPrimary(file.uid);
-              }}
-              className={`absolute top-1 left-1 z-10 flex items-center justify-center rounded border-none bg-black/45 hover:bg-black/60 ${isPrimary ? 'text-yellow-500 hover:text-yellow-400' : 'text-white hover:text-gray-200'}`}
-              icon={isPrimary ? <StarFilled /> : <StarOutlined />}
-            />
-          </Tooltip>
+          <div className="absolute top-1 left-1 z-10">
+            <Tooltip title={isPrimary ? APP_TEXT.ADMIN_PRODUCT.PRIMARY_IMAGE : APP_TEXT.ADMIN_PRODUCT.SET_PRIMARY_IMAGE}>
+              <Button
+                type="text"
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSetPrimary(file.uid);
+                }}
+                className={`flex items-center justify-center rounded border-none bg-black/45 hover:bg-black/60 !w-7 !h-7 !min-w-0 !p-0 ${isPrimary ? 'text-yellow-500 hover:text-yellow-400' : 'text-white hover:text-gray-200'}`}
+                icon={isPrimary ? <StarFilled /> : <StarOutlined />}
+              />
+            </Tooltip>
+          </div>
         )}
       </div>
     );

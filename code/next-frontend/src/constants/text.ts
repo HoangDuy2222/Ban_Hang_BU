@@ -443,9 +443,15 @@ export const APP_TEXT = {
     PRICE_UNLIMITED: 'Không giới hạn',
     ACTION_EDIT: 'Sửa',
     ACTION_DELETE: 'Xóa',
-    MANAGE_CATEGORIES: 'Quản lý danh mục'
+    MANAGE_CATEGORIES: 'Quản lý danh mục',
+    QUANTITY_WARNING: 'Số lượng chỉ có thể thay đổi bằng cách nhập/xuất kho.',
+    FORM_IMPORT_PRICE: 'Giá nhập lô sản phẩm (cho phiếu nhập kho)',
+    FORM_CATEGORY_PLACEHOLDER: '-- Chọn danh mục --',
+    CATEGORY_HAS_CHILDREN: '(Chứa mục con)',
+    FETCH_ERROR: 'Lỗi tải sản phẩm'
   },
   ADMIN_CATEGORY: {
+    FETCH_ERROR: 'Lỗi tải danh mục',
     MODAL_TITLE: 'Quản lý Danh mục',
     MODAL_EDIT_TITLE: 'Chỉnh sửa Danh mục',
     MODAL_ADD_TITLE: 'Thêm Danh mục mới',
@@ -479,6 +485,7 @@ export const APP_TEXT = {
     ROLE: 'Admin',
     MENU_DASHBOARD: 'Dashboard',
     MENU_PRODUCTS: 'Quản lý sản phẩm',
+    MENU_INVENTORY: 'Quản lý kho hàng',
     MENU_FORGOT_PASSWORD: 'Quên mật khẩu',
     BTN_LOGOUT: 'Đăng xuất'
   }
