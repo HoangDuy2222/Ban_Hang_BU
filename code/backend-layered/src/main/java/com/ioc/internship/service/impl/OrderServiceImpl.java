@@ -2,6 +2,7 @@ package com.ioc.internship.service.impl;
 
 import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.common.text.TextBundle;
+import com.ioc.internship.dto.AdminOrderOverviewDTO;
 import com.ioc.internship.dto.CheckoutRequest;
 import com.ioc.internship.dto.OrderDetailDto;
 import com.ioc.internship.dto.OrderDto;
@@ -335,5 +336,108 @@ public class OrderServiceImpl implements OrderService {
         }
         dto.setDetails(detailDtos);
         return dto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public com.ioc.internship.dto.AdminOrderOverviewDTO getAdminOverviewStats() {
+        long totalOrders = orderRepository.count();
+        long processingOrders = orderRepository.countByStatus(1) + orderRepository.countByStatus(2);
+        
+        BigDecimal totalRevenue = orderRepository.sumTotalPriceByStatus(4); // Completed
+        if (totalRevenue == null) totalRevenue = BigDecimal.ZERO;
+        
+        Long totalProductsSold = orderRepository.sumProductsSoldByStatus(4);
+        if (totalProductsSold == null) totalProductsSold = 0L;
+        
+        AdminOrderOverviewDTO dto = new AdminOrderOverviewDTO();
+        dto.setTotalOrders(totalOrders);
+        dto.setProcessingOrders(processingOrders);
+        dto.setTotalRevenue(totalRevenue);
+        dto.setTotalProductsSold(totalProductsSold);
+        
+        dto.setPendingCount(orderRepository.countByStatus(1));
+        dto.setConfirmedCount(orderRepository.countByStatus(2));
+        dto.setShippingCount(orderRepository.countByStatus(3));
+        dto.setCompletedCount(orderRepository.countByStatus(4));
+        dto.setCancelledCount(orderRepository.countByStatus(5));
+        
+        return dto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<OrderDto> getAdminOrders(int page, int pageSize, Integer status, String keyword, String startDateStr, String endDateStr) {
+        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page - 1, pageSize);
+        
+        LocalDateTime startDate = null;
+        LocalDateTime endDate = null;
+        if (startDateStr != null && !startDateStr.isEmpty()) {
+            startDate = java.time.LocalDate.parse(startDateStr, DateTimeFormatter.ISO_DATE).atStartOfDay();
+        }
+        if (endDateStr != null && !endDateStr.isEmpty()) {
+            endDate = java.time.LocalDate.parse(endDateStr, DateTimeFormatter.ISO_DATE).atTime(23, 59, 59);
+        }
+        if (keyword != null && keyword.trim().isEmpty()) {
+            keyword = null;
+        }
+        
+        org.springframework.data.domain.Page<Order> orders = orderRepository.findForAdmin(status, keyword, startDate, endDate, pageable);
+        return orders.map(this::mapToDto);
+    }
+
+    @Override
+    @Transactional
+    public OrderDto updateOrderStatus(Long orderId, Integer newStatus) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+                
+        int currentStatus = order.getStatus();
+        
+        // 1: Pending, 2: Processing, 3: Shipping, 4: Completed, 5: Cancelled
+        if (currentStatus == 5) {
+            throw new RuntimeException("Không thể thay đổi trạng thái đơn hàng đã hủy");
+        }
+        if (currentStatus == 4) {
+            throw new RuntimeException("Không thể thay đổi trạng thái đơn hàng đã hoàn thành");
+        }
+        
+        // Ensure sequential progression (1 -> 2 -> 3 -> 4)
+        if (newStatus != currentStatus + 1) {
+            throw new RuntimeException("Việc chuyển trạng thái phải theo thứ tự tuần tự (1 -> 2 -> 3 -> 4). Trạng thái hiện tại: " + currentStatus + ", Trạng thái yêu cầu: " + newStatus);
+        }
+
+        order.setStatus(newStatus);
+        order.setStatusDate(LocalDateTime.now());
+        order = orderRepository.save(order);
+        
+        return mapToDto(order);
+    }
+
+    @Override
+    @Transactional
+    public OrderDto adminCancelOrder(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+
+        if (order.getStatus() != 1) {
+            throw new RuntimeException("Chỉ có thể hủy đơn hàng ở trạng thái Chờ xác nhận (1)");
+        }
+
+        order.setStatus(5); // 5: Cancelled
+        order.setStatusDate(LocalDateTime.now());
+        order = orderRepository.save(order);
+
+        if (order.getOrderDetails() != null) {
+            for (OrderDetail detail : order.getOrderDetails()) {
+                Product product = detail.getProduct();
+                if (product != null && product.getQuantity() != null) {
+                    product.setQuantity(product.getQuantity() + detail.getQuantity());
+                    productRepository.save(product);
+                }
+            }
+        }
+
+        return mapToDto(order);
     }
 }

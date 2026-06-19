@@ -26,6 +26,13 @@ export const ORDERS_API = {
   CANCEL: (id: number) => `/api/v1/orders/${id}/cancel` as const,
 } as const;
 
+export const ADMIN_ORDERS_API = {
+  GET_OVERVIEW: '/api/v1/admin/orders/overview',
+  GET: '/api/v1/admin/orders',
+  UPDATE_STATUS: (id: number) => `/api/v1/admin/orders/${id}/status` as const,
+  CANCEL: (id: number) => `/api/v1/admin/orders/${id}/cancel` as const,
+} as const;
+
 export const AUTH_EVENTS = {
   AUTH_CHANGE: 'pharmaflow_auth_change',
 } as const;

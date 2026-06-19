@@ -204,24 +204,24 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                 <List className="w-5 h-5 text-primary" />
                 <h2 className="font-bold text-on-surface text-lg">{APP_TEXT.CATEGORY.TITLE}</h2>
               </div>
-              <ul className="flex flex-col py-2">
+              <ul className="flex flex-col p-3 gap-1">
                 {categories
-                  // Lọc ra các danh mục cha
                   .filter(cat => cat.parentId === null || cat.parentId === undefined)
                   .map((cat) => {
                     const isActive = activeParentId === cat.id;
                     return (
                       <li key={cat.id}>
-                        <Button
+                        <button
                           onClick={() => handleCategoryClick(cat.id)}
-                          className={`w-full flex items-center justify-between px-4 py-3 text-sm font-medium transition-colors ${isActive
-                            ? 'bg-primary text-on-primary'
-                            : 'text-on-surface hover:bg-surface-container hover:text-primary'
-                            }`}
+                          className={`w-full flex items-center justify-between px-4 py-3 text-sm font-semibold transition-all duration-300 rounded-xl ${
+                            isActive
+                              ? 'bg-primary/10 text-primary border border-primary/20 shadow-sm'
+                              : 'text-on-surface hover:bg-surface-container hover:text-primary border border-transparent'
+                          }`}
                         >
                           <span className="truncate">{cat.name}</span>
-                          <ChevronRight className={`w-4 h-4 shrink-0 ${isActive ? 'text-on-primary' : 'text-outline'}`} />
-                        </Button>
+                          <ChevronRight className={`w-4 h-4 shrink-0 transition-transform ${isActive ? 'text-primary translate-x-1' : 'text-outline-variant'}`} />
+                        </button>
                       </li>
                     );
                   })}
@@ -353,13 +353,18 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                 {subcategories.map((sub) => {
                   const isSubActive = activeCategoryId === sub.id;
                   return (
-                    <Button
+                    <button
                       key={sub.id}
                       onClick={() => handleCategoryClick(sub.id)}
-                      className={`flex flex-col items-center justify-center p-4 h-auto min-w-[140px] bg-surface-container-lowest border rounded-xl hover:border-primary hover:shadow-sm transition-all cursor-pointer snap-start ${isSubActive ? 'border-primary shadow-sm bg-primary/5' : 'border-outline-variant/60'
-                        }`}
+                      className={`group flex flex-col items-center justify-center p-4 min-w-[120px] rounded-2xl transition-all duration-300 cursor-pointer snap-start ${
+                        isSubActive 
+                          ? 'bg-primary/10 border border-primary/30 shadow-sm' 
+                          : 'bg-surface-container-lowest border border-outline-variant/30 hover:border-primary/40 hover:shadow-md hover:-translate-y-1'
+                      }`}
                     >
-                      <div className="relative w-12 h-12 mb-3 rounded-lg p-2 flex items-center justify-center">
+                      <div className={`relative w-14 h-14 mb-3 rounded-2xl p-2.5 flex items-center justify-center transition-colors duration-300 ${
+                        isSubActive ? 'bg-white shadow-sm' : 'bg-surface-container group-hover:bg-primary/5'
+                      }`}>
                         <Image
                           src={sub.image?.trim() || '/img/logo.png'}
                           alt={sub.name}
@@ -368,11 +373,12 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                           unoptimized
                         />
                       </div>
-                      <span className={`text-xs font-semibold text-center line-clamp-2 ${isSubActive ? 'text-primary' : 'text-on-surface'
-                        }`}>
+                      <span className={`text-xs font-bold text-center line-clamp-2 transition-colors duration-300 ${
+                        isSubActive ? 'text-primary' : 'text-on-surface group-hover:text-primary'
+                      }`}>
                         {sub.name}
                       </span>
-                    </Button>
+                    </button>
                   );
                 })}
               </div>

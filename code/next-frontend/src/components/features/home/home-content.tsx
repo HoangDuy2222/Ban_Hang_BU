@@ -341,16 +341,16 @@ export const HomeContent = () => {
                 style={{ borderRadius: '10px' }}
                 key={`cat-${cat.id}-${idx}`}
                 onClick={() => handleCategoryClick(cat.id)}
-                className="h-42! flex flex-col items-center justify-center p-4 sm:p-6 h-auto bg-surface-container-lowest border border-outline-variant/60 rounded-xl hover:border-primary hover:shadow-md transition-all group text-center gap-2 sm:gap-3"
+                className="h-38! flex flex-col items-center justify-center p-4 sm:p-6 h-auto bg-surface-container-lowest border border-outline-variant/60 hover:border-primary hover:shadow-md transition-all group text-center gap-2 sm:gap-3"
               >
-                <div className="relative overflow-hidden rounded-full p-2.5 sm:p-3 bg-surface-container group-hover:scale-110 transition-transform">
+                <div className="relative overflow-hidden p-2.5 sm:p-3 group-hover:scale-110 transition-transform">
                   <Image
                     unoptimized
                     src={cat.image?.trim() || '/img/logo.png'}
                     alt={cat.name}
-                    width={40}
-                    height={40}
-                    className="object-cover w-10 h-10 rounded-full"
+                    width={80}
+                    height={80}
+                    className="object-cover w-20 h-20 rounded-lg"
                   />
                 </div>
                 <span className="font-semibold text-on-surface group-hover:text-primary transition-colors text-xs sm:text-sm line-clamp-2">

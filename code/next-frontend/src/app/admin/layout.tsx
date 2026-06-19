@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
-import { LayoutDashboard, Package, KeyRound, LogOut, Warehouse } from 'lucide-react';
+import { LayoutDashboard, Package, KeyRound, LogOut, Warehouse, ShoppingCart } from 'lucide-react';
 import { Button, Menu } from 'antd';
 import type { MenuProps } from 'antd';
 import { useRouter } from 'next/navigation';
@@ -54,6 +54,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       key: '/admin/inventory',
       icon: <Warehouse className="w-5 h-5" />,
       label: APP_TEXT.ADMIN_LAYOUT.MENU_INVENTORY,
+    },
+    {
+      key: '/admin/orders',
+      icon: <ShoppingCart className="w-5 h-5" />,
+      label: APP_TEXT.ADMIN_LAYOUT.MENU_ORDERS,
     }
     // {
     //   key: '/admin/forgot-password',
@@ -71,6 +76,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     selectedKey = '/admin/products';
   } else if (pathname.startsWith('/admin/inventory')) {
     selectedKey = '/admin/inventory';
+  } else if (pathname.startsWith('/admin/orders')) {
+    selectedKey = '/admin/orders';
   }
 
   return (
