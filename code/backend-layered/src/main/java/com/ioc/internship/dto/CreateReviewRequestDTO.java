@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotNull;
 
 public class CreateReviewRequestDTO {
 
-    @NotNull(message = "Id sản phẩm không được trống")
-    private Long idProduct;
+    @NotNull(message = "Id chi tiết đơn hàng không được trống")
+    private Long idOrderDetail;
 
     @NotNull(message = "Số sao không được trống")
     @Min(value = 1, message = "Số sao tối thiểu là 1")
@@ -19,8 +19,8 @@ public class CreateReviewRequestDTO {
     private String comment;
 
     // Getters and Setters
-    public Long getIdProduct() { return idProduct; }
-    public void setIdProduct(Long idProduct) { this.idProduct = idProduct; }
+    public Long getIdOrderDetail() { return idOrderDetail; }
+    public void setIdOrderDetail(Long idOrderDetail) { this.idOrderDetail = idOrderDetail; }
 
     public Integer getStar() { return star; }
     public void setStar(Integer star) { this.star = star; }

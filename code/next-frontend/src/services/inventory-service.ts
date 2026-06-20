@@ -45,7 +45,7 @@ export const inventoryService = {
     keyword?: string,
     sortBy?: string
   ): Promise<{ content: InventoryProduct[]; totalElements: number; totalPages: number }> => {
-    const params: any = { page, pageSize };
+    const params: Record<string, string | number> = { page, pageSize };
     if (keyword) params.keyword = keyword;
     if (sortBy && sortBy !== 'default') params.sortBy = sortBy;
     

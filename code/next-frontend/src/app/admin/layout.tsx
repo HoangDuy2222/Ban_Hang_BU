@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
-import { LayoutDashboard, Package, KeyRound, LogOut, Warehouse, ShoppingCart } from 'lucide-react';
+import { LayoutDashboard, Package, KeyRound, LogOut, Warehouse, ShoppingCart, Tag, Users, Star } from 'lucide-react';
 import { Button, Menu } from 'antd';
 import type { MenuProps } from 'antd';
 import { useRouter } from 'next/navigation';
@@ -15,7 +15,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const [adminName, setAdminName] = React.useState<string>(APP_TEXT.ADMIN_LAYOUT.ROLE);
-
+  const [userRole, setUserRole] = React.useState<string>('');
   const [isAuthorized, setIsAuthorized] = React.useState(false);
 
   React.useEffect(() => {
@@ -27,6 +27,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (user.fullName) {
       setAdminName(user.fullName);
     }
+    setUserRole(user.role);
     setIsAuthorized(true);
   }, [router]);
 
@@ -59,13 +60,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       key: '/admin/orders',
       icon: <ShoppingCart className="w-5 h-5" />,
       label: APP_TEXT.ADMIN_LAYOUT.MENU_ORDERS,
+    },
+    {
+      key: '/admin/promotions',
+      icon: <Tag className="w-5 h-5" />,
+      label: APP_TEXT.ADMIN_LAYOUT.MENU_PROMOTIONS,
+    },
+    {
+      key: '/admin/reviews',
+      icon: <Star className="w-5 h-5" />,
+      label: APP_TEXT.ADMIN_LAYOUT.MENU_REVIEWS,
     }
-    // {
-    //   key: '/admin/forgot-password',
-    //   icon: <KeyRound className="w-5 h-5" />,
-    //   label: APP_TEXT.ADMIN_LAYOUT.MENU_FORGOT_PASSWORD,
-    // }
   ];
+
+  if (userRole === 'admin') {
+    menuItems.push({
+      key: '/admin/users',
+      icon: <Users className="w-5 h-5" />,
+      label: APP_TEXT.ADMIN_LAYOUT.MENU_USERS,
+    });
+  }
 
   const handleMenuClick: MenuProps['onClick'] = (e) => {
     router.push(e.key);
@@ -78,6 +92,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     selectedKey = '/admin/inventory';
   } else if (pathname.startsWith('/admin/orders')) {
     selectedKey = '/admin/orders';
+  } else if (pathname.startsWith('/admin/promotions')) {
+    selectedKey = '/admin/promotions';
+  } else if (pathname.startsWith('/admin/users')) {
+    selectedKey = '/admin/users';
+  } else if (pathname.startsWith('/admin/reviews')) {
+    selectedKey = '/admin/reviews';
   }
 
   return (

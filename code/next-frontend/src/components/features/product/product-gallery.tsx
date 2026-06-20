@@ -142,6 +142,7 @@ export const ProductGallery = ({ imageUrls = [], videoUrl }: ProductGalleryProps
                 alt={`Detail ${idx + 1}`} 
                 fill 
                 sizes="(max-width: 768px) 25vw, 15vw" 
+                priority={idx === 0}
                 className={`object-cover ${isLastAndMore ? 'opacity-40' : ''}`}
                 referrerPolicy="no-referrer"
               />

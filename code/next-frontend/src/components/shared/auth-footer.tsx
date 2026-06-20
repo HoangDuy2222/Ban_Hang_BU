@@ -4,6 +4,7 @@ import React from 'react';
 import { Row, Col, Typography, Flex, Divider } from 'antd';
 import Link from 'next/link';
 import { APP_TEXT } from '@/constants/text';
+import { ROUTES } from '@/constants/routes';
 
 const { Title, Text } = Typography;
 
@@ -20,19 +21,19 @@ export const AuthFooter: React.FC = () => {
               {APP_TEXT.AUTH.AUTH_FOOTER.DESCRIPTION}
             </p>
           </Col>
-          
+
           <Col xs={12} md={5}>
             <Title level={5} className="!text-primary !mb-4 uppercase !text-xs tracking-widest text-on-surface">
               {APP_TEXT.FOOTER.ABOUT}
             </Title>
             <Flex vertical gap={12}>
-              <Link href="" className="text-on-surface-variant hover:text-primary transition-colors">
+              <Link href={ROUTES.ABOUT} className="text-on-surface-variant hover:text-primary transition-colors">
                 {APP_TEXT.FOOTER.ABOUT_PHARMAFLOW}
               </Link>
-              <Link href="" className="text-on-surface-variant hover:text-primary transition-colors">
+              {/* <Link href="" className="text-on-surface-variant hover:text-primary transition-colors">
                 {APP_TEXT.FOOTER.CAREERS}
-              </Link>
-              <Link href="" className="text-on-surface-variant hover:text-primary transition-colors">
+              </Link> */}
+              <Link href={ROUTES.CONTACT} className="text-on-surface-variant hover:text-primary transition-colors">
                 {APP_TEXT.FOOTER.CONTACT}
               </Link>
             </Flex>
@@ -43,13 +44,13 @@ export const AuthFooter: React.FC = () => {
               {APP_TEXT.AUTH.AUTH_FOOTER.CUSTOMER_SERVICE}
             </Title>
             <Flex vertical gap={12}>
-              <Link href="" className="text-on-surface-variant hover:text-primary transition-colors">
+              <Link href={ROUTES.POLICY} className="text-on-surface-variant hover:text-primary transition-colors">
                 {APP_TEXT.AUTH.AUTH_FOOTER.HELP_CENTER}
               </Link>
-              <Link href="" className="text-on-surface-variant hover:text-primary transition-colors">
+              {/* <Link href="" className="text-on-surface-variant hover:text-primary transition-colors">
                 {APP_TEXT.AUTH.AUTH_FOOTER.BLOG}
-              </Link>
-              <Link href="" className="text-on-surface-variant hover:text-primary transition-colors">
+              </Link> */}
+              <Link href={ROUTES.CONTACT} className="text-on-surface-variant hover:text-primary transition-colors">
                 {APP_TEXT.AUTH.AUTH_FOOTER.GUIDE}
               </Link>
             </Flex>
@@ -60,23 +61,23 @@ export const AuthFooter: React.FC = () => {
               {APP_TEXT.AUTH.AUTH_FOOTER.DOWNLOAD_APP}
             </Title>
             <div className="w-full overflow-hidden rounded-lg shadow-sm">
-              <iframe 
+              <iframe
                 src={`https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(APP_TEXT.AUTH.AUTH_FOOTER.FACEBOOK_EMBED_URL)}&tabs=timeline&width=270&height=130&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&appId`}
-                width="100%" 
-                height="130" 
-                style={{ border: 'none', overflow: 'hidden', background: 'white' }} 
-                scrolling="no" 
-                frameBorder="0" 
-                allowFullScreen={true} 
+                width="100%"
+                height="130"
+                style={{ border: 'none', overflow: 'hidden', background: 'white' }}
+                scrolling="no"
+                frameBorder="0"
+                allowFullScreen={true}
                 allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                 title="Facebook Page"
               />
             </div>
           </Col>
         </Row>
-        
+
         <Divider className="mt-12! mb-4! border-outline-variant/20" />
-        
+
         <Flex justify="center" align="center" className="w-full flex-wrap gap-4 text-center">
           <Text type="secondary" className="text-xs">
             {APP_TEXT.FOOTER.COPYRIGHT}

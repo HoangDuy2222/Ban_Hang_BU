@@ -52,10 +52,13 @@ public class User {
 
     private LocalDateTime resetTokenExpiry;
 
+    @Column(name = "is_active", columnDefinition = "boolean default true")
+    private Boolean isActive = true;
+
     public User() {
     }
 
-    public User(Long id, String username, String email, String password, String fullName, String gender, LocalDate dob, String phone, Set<Role> roles, String resetToken, LocalDateTime resetTokenExpiry) {
+    public User(Long id, String username, String email, String password, String fullName, String gender, LocalDate dob, String phone, Set<Role> roles, String resetToken, LocalDateTime resetTokenExpiry, Boolean isActive) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -67,6 +70,7 @@ public class User {
         this.roles = roles;
         this.resetToken = resetToken;
         this.resetTokenExpiry = resetTokenExpiry;
+        this.isActive = isActive;
     }
 
     public Long getId() {
@@ -155,5 +159,13 @@ public class User {
 
     public void setResetTokenExpiry(LocalDateTime resetTokenExpiry) {
         this.resetTokenExpiry = resetTokenExpiry;
+    }
+
+    public Boolean getIsActive() {
+        return isActive;
+    }
+
+    public void setIsActive(Boolean isActive) {
+        this.isActive = isActive;
     }
 }

@@ -25,6 +25,7 @@ public class ProductDTO {
     private Boolean wholesale;
     private Integer soldPercent;
     private List<PriceTierDTO> priceTiers;
+    private List<PromotionDTO> promotions;
 
     // Additional fields for detail page
     private List<String> imageUrls;
@@ -96,6 +97,9 @@ public class ProductDTO {
 
     public List<PriceTierDTO> getPriceTiers() { return priceTiers; }
     public void setPriceTiers(List<PriceTierDTO> priceTiers) { this.priceTiers = priceTiers; }
+
+    public List<PromotionDTO> getPromotions() { return promotions; }
+    public void setPromotions(List<PromotionDTO> promotions) { this.promotions = promotions; }
 
     public List<String> getImageUrls() { return imageUrls; }
     public void setImageUrls(List<String> imageUrls) { this.imageUrls = imageUrls; }

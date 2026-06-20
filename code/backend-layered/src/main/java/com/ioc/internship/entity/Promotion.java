@@ -31,6 +31,9 @@ public class Promotion {
     @Column(name = "end_date")
     private LocalDateTime endDate;
 
+    @Column(name = "status")
+    private Integer status = 1;
+
     public Long getIdPromotion() { return idPromotion; }
     public void setIdPromotion(Long idPromotion) { this.idPromotion = idPromotion; }
 
@@ -51,4 +54,7 @@ public class Promotion {
 
     public LocalDateTime getEndDate() { return endDate; }
     public void setEndDate(LocalDateTime endDate) { this.endDate = endDate; }
+
+    public Integer getStatus() { return status; }
+    public void setStatus(Integer status) { this.status = status; }
 }

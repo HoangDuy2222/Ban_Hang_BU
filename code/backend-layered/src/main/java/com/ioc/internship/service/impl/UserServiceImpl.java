@@ -109,6 +109,10 @@ public class UserServiceImpl implements UserService {
             User user = userRepository.findByEmail(request.getEmail())
                     .orElseThrow(() -> new Exception(TextBundle.getText("err.user.not.found")));
 
+            if (user.getIsActive() != null && !user.getIsActive()) {
+                throw new Exception("Tài khoản của bạn đã bị vô hiệu hóa.");
+            }
+
             String roleStr = "customer";
             if (user.getRoles() != null && !user.getRoles().isEmpty()) {
                 String rawRole = user.getRoles().iterator().next().getRoleName();

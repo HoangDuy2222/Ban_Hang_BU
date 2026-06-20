@@ -22,6 +22,11 @@ export interface Review {
   comment: string;
   createdDate: string;
   isVerified?: boolean;
+  adminResponse?: string;
+  responseDate?: string;
+  userId?: number;
+  orderDetailId?: number;
+  isEditable?: boolean;
 }
 
 export interface Product {
@@ -50,7 +55,6 @@ export interface Product {
   priceTiers?: PriceTier[];
   
   // New detail fields
-  imageUrls?: string[];
   origin?: string;
   unitName?: string;
   description?: string;
@@ -58,6 +62,7 @@ export interface Product {
   reviews?: Review[];
   ratingBreakdown?: Record<number, number>;
   relatedProducts?: Product[];
+  promotions?: import('./promotion').Promotion[];
 }
 
 

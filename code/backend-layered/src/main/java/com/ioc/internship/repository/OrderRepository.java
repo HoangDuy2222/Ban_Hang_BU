@@ -30,4 +30,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @org.springframework.data.jpa.repository.Query("SELECT SUM(d.quantity) FROM OrderDetail d WHERE d.order.status = :status")
     Long sumProductsSoldByStatus(@org.springframework.data.repository.query.Param("status") Integer status);
+
+    @org.springframework.data.jpa.repository.Query("SELECT COUNT(o) FROM Order o WHERE o.discountPrice > 0 AND o.status != 5")
+    long countOrdersWithDiscount();
 }

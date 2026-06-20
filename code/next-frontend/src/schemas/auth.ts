@@ -9,7 +9,7 @@ export const loginSchema = z.object({
 export const registerSchema = z.object({
   fullName: z.string().min(2, { message: APP_TEXT.AUTH.FULL_NAME_PLACEHOLDER }),
   gender: z.enum(['male', 'female', 'other']),
-  dob: z.any().optional(),
+  dob: z.unknown().optional(),
   phone: z.string()
     .regex(/^0[0-9]{9}$/, { message: APP_TEXT.AUTH.PHONE_INVALID }),
   email: z.string().email({ message: APP_TEXT.AUTH.EMAIL_LABEL }),

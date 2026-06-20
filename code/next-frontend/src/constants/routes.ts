@@ -1,5 +1,9 @@
 export const ROUTES = {
   HOME: '/',
+  ABOUT: '/about',
+  CONTACT: '/contact',
+  BLOG: '/blog',
+  POLICY: '/policy',
   LOGIN: '/login',
   REGISTER: '/register',
   FORGOT_PASSWORD: '/forgot-password',
@@ -31,6 +35,27 @@ export const ADMIN_ORDERS_API = {
   GET: '/api/v1/admin/orders',
   UPDATE_STATUS: (id: number) => `/api/v1/admin/orders/${id}/status` as const,
   CANCEL: (id: number) => `/api/v1/admin/orders/${id}/cancel` as const,
+} as const;
+
+export const ADMIN_USERS_API = {
+  GET: '/api/v1/admin/users',
+  CREATE: '/api/v1/admin/users',
+  UPDATE: (id: number) => `/api/v1/admin/users/${id}` as const,
+  UPDATE_STATUS: (id: number) => `/api/v1/admin/users/${id}/status` as const,
+  DELETE: (id: number) => `/api/v1/admin/users/${id}` as const,
+} as const;
+
+export const ADMIN_REVIEWS_API = {
+  GET: '/api/v1/admin/reviews',
+  GET_DETAIL: (id: number) => `/api/v1/admin/reviews/${id}` as const,
+  RESPOND: (id: number) => `/api/v1/admin/reviews/${id}/respond` as const,
+  DELETE: (id: number) => `/api/v1/admin/reviews/${id}` as const,
+} as const;
+
+export const USER_REVIEWS_API = {
+  GET_USER_REVIEWS: '/api/v1/reviews/user',
+  CREATE: '/api/v1/reviews',
+  UPDATE: (id: number) => `/api/v1/reviews/${id}` as const,
 } as const;
 
 export const AUTH_EVENTS = {

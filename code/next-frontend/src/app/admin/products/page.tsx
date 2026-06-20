@@ -4,9 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { Product, Category } from '@/types/product';
 import { productService } from '@/services/product-service';
 import { APP_TEXT } from '@/constants/text';
-import ProductTable from '@/components/admin/products/ProductTable';
-import ProductModal from '@/components/admin/products/ProductModal';
-import CategoryManagerModal from '@/components/admin/products/CategoryManagerModal';
+import ProductTable from '@/components/admin/products/product-table';
+import ProductModal from '@/components/admin/products/product-modal';
+import CategoryManagerModal from '@/components/admin/products/category-manager-modal';
 import { Button, Input, Pagination, Select, Spin, Space, App } from 'antd';
 import { SearchOutlined, FilterOutlined, PlusOutlined } from '@ant-design/icons';
 
@@ -81,7 +81,7 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleSaveProduct = async (data: any) => {
+  const handleSaveProduct = async (data: Record<string, unknown>) => {
     try {
       if (editingProduct) {
         await productService.updateProduct(editingProduct.id, data);

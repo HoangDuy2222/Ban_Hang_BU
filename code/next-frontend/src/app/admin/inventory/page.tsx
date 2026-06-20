@@ -3,12 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { Breadcrumb, Typography, App } from 'antd';
 import { HomeOutlined } from '@ant-design/icons';
-import { INVENTORY_TEXT } from '@/constants/admin/inventory';
-import InventoryOverview from '@/components/admin/inventory/InventoryOverview';
-import ProductInventoryTable from '@/components/admin/inventory/ProductInventoryTable';
-import RecentTransactions from '@/components/admin/inventory/RecentTransactions';
-import ImportStockModal from '@/components/admin/inventory/ImportStockModal';
-import { inventoryService } from '@/services/inventory-service';
+import { APP_TEXT } from '@/constants/text';
+import InventoryOverview from '@/components/admin/inventory/inventory-overview';
+import ProductInventoryTable from '@/components/admin/inventory/product-inventory-table';
+import RecentTransactions from '@/components/admin/inventory/recent-transactions';
+import ImportStockModal from '@/components/admin/inventory/import-stock-modal';
+import { inventoryService, InventoryProduct, ImportStockRequest } from '@/services/inventory-service';
 
 const { Title } = Typography;
 
@@ -20,10 +20,10 @@ export default function InventoryPage() {
     lowStockCount: 0,
     outOfStockCount: 0,
   });
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<InventoryProduct[]>([]);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
   const [keyword, setKeyword] = useState('');
   const [sortBy, setSortBy] = useState('default');
@@ -34,47 +34,49 @@ export default function InventoryPage() {
   // NOTE: This uses dummy data for now as the backend API URL/fetch mechanism needs to be wired up.
   // We can easily replace this with actual fetch calls.
   useEffect(() => {
-    fetchData();
-  }, [pagination.current, pagination.pageSize, keyword, sortBy]);
+    async function fetchData() {
+      try {
+        const [overviewData, productsData] = await Promise.all([
+          inventoryService.getOverviewStats(),
+          inventoryService.getProducts(pagination.current, pagination.pageSize, keyword, sortBy)
+        ]);
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const [overviewData, productsData] = await Promise.all([
-        inventoryService.getOverviewStats(),
-        inventoryService.getProducts(pagination.current, pagination.pageSize, keyword, sortBy)
-      ]);
-
-      setOverviewStats(overviewData);
-      setProducts(productsData.content as any);
-      setPagination(prev => ({ ...prev, total: productsData.totalElements }));
-    } catch (error) {
-      console.error('Error fetching inventory data:', error);
-      message.error(INVENTORY_TEXT.FETCH_ERROR);
-    } finally {
-      setLoading(false);
+        setOverviewStats(overviewData);
+        setProducts(productsData.content);
+        setPagination(prev => ({ ...prev, total: productsData.totalElements }));
+      } catch (error) {
+        console.error('Error fetching inventory data:', error);
+        message.error(APP_TEXT.ADMIN_INVENTORY.FETCH_ERROR);
+      } finally {
+        setLoading(false);
+      }
     }
-  };
+
+    fetchData();
+  }, [pagination.current, pagination.pageSize, keyword, sortBy, refreshTrigger, message]);
 
   const handleSearch = (kw: string) => {
+    setLoading(true);
     setKeyword(kw);
     setPagination(prev => ({ ...prev, current: 1 }));
   };
 
   const handleSort = (sort: string) => {
+    setLoading(true);
     setSortBy(sort);
   };
 
   const handlePageChange = (page: number, pageSize: number) => {
+    setLoading(true);
     setPagination(prev => ({ ...prev, current: page, pageSize }));
   };
 
-  const openImportModal = (product: any) => {
+  const openImportModal = (product: InventoryProduct) => {
     setSelectedProduct({ id: product.productId, name: product.name });
     setImportModalOpen(true);
   };
 
-  const handleImportSave = async (data: any) => {
+  const handleImportSave = async (data: ImportStockRequest) => {
     try {
       await inventoryService.addStock({
         productId: data.productId,
@@ -82,12 +84,12 @@ export default function InventoryPage() {
         importPrice: data.importPrice,
         note: data.note
       });
-      message.success(INVENTORY_TEXT.IMPORT_MODAL.SUCCESS_MSG);
+      message.success(APP_TEXT.ADMIN_INVENTORY.IMPORT_MODAL.SUCCESS_MSG);
+      setLoading(true);
       setRefreshTrigger(prev => prev + 1);
-      fetchData();
     } catch (error) {
       console.error('Error importing stock:', error);
-      message.error(INVENTORY_TEXT.IMPORT_MODAL.ERROR_MSG);
+      message.error(APP_TEXT.ADMIN_INVENTORY.IMPORT_MODAL.ERROR_MSG);
       throw error;
     }
   };
@@ -96,11 +98,11 @@ export default function InventoryPage() {
     <div className="p-6 pb-20 bg-background min-h-screen">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <Title level={3} className="!mb-1 text-on-surface">{INVENTORY_TEXT.PAGE_TITLE}</Title>
+          <Title level={3} className="!mb-1 text-on-surface">{APP_TEXT.ADMIN_INVENTORY.PAGE_TITLE}</Title>
           <Breadcrumb
             items={[
               { href: '/admin', title: <HomeOutlined /> },
-              { title: INVENTORY_TEXT.PAGE_TITLE },
+              { title: APP_TEXT.ADMIN_INVENTORY.PAGE_TITLE },
             ]}
           />
         </div>

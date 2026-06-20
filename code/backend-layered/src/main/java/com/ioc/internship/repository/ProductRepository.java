@@ -14,6 +14,8 @@ import org.springframework.data.repository.query.Param;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
        Page<Product> findByCategory_IdCategory(Long categoryId, Pageable pageable);
+       
+       List<Product> findByPromotion_IdPromotion(Long promotionId);
 
        @Query("SELECT p.category.idCategory, COUNT(p) FROM Product p GROUP BY p.category.idCategory")
        List<Object[]> countProductsByCategory();
@@ -98,4 +100,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
        @Query("SELECT p FROM Product p WHERE " +
               "(:keywordPattern IS NULL OR LOWER(p.name) LIKE :keywordPattern OR LOWER(p.sku) LIKE :keywordPattern)")
        Page<Product> searchInventoryProducts(@Param("keywordPattern") String keywordPattern, Pageable pageable);
+
+       @Query("SELECT COUNT(p) FROM Product p WHERE p.promotion IS NOT NULL AND p.promotion.status = 1")
+       long countProductsWithPromotion();
+
+       @Query("SELECT p FROM Product p WHERE p.promotion IS NULL OR (:promotionId IS NOT NULL AND p.promotion.idPromotion = :promotionId)")
+       List<Product> findProductsAvailableForPromotion(@Param("promotionId") Long promotionId);
 }

@@ -4,27 +4,27 @@ import React, { useEffect, useState } from 'react';
 import { App, Input, DatePicker, Pagination, Badge } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import { APP_TEXT } from '@/constants/text';
-import { adminOrderService, AdminOrderOverviewDTO } from '@/services/admin/order.service';
+import { adminOrderService, AdminOrderOverviewDTO } from '@/services/admin/order-service';
 import { OrderDto } from '@/services/order-service';
-import OrderOverview from '@/components/admin/orders/OrderOverview';
-import OrderTable from '@/components/admin/orders/OrderTable';
-import OrderDetailModal from '@/components/admin/orders/OrderDetailModal';
+import OrderOverview from '@/components/admin/orders/order-overview';
+import OrderTable from '@/components/admin/orders/order-table';
+import OrderDetailModal from '@/components/admin/orders/order-detail-modal';
 import dayjs from 'dayjs';
 
 const { RangePicker } = DatePicker;
 
 export default function AdminOrdersPage() {
   const { message } = App.useApp();
-  
+
   // Data State
   const [overview, setOverview] = useState<AdminOrderOverviewDTO | null>(null);
   const [orders, setOrders] = useState<OrderDto[]>([]);
   const [totalItems, setTotalItems] = useState(0);
-  
+
   // Loading State
   const [loadingOverview, setLoadingOverview] = useState(true);
   const [loadingOrders, setLoadingOrders] = useState(true);
-  
+
   // Filter & Pagination State
   const [page, setPage] = useState(1);
   const [keyword, setKeyword] = useState('');
@@ -36,7 +36,8 @@ export default function AdminOrdersPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const fetchOverview = async () => {
-    setLoadingOverview(true);
+    // Defer state update to avoid synchronous setState in useEffect warning
+    Promise.resolve().then(() => setLoadingOverview(true));
     try {
       const data = await adminOrderService.getOverview();
       setOverview(data);
@@ -48,7 +49,8 @@ export default function AdminOrdersPage() {
   };
 
   const fetchOrders = async () => {
-    setLoadingOrders(true);
+    // Defer state update to avoid synchronous setState in useEffect warning
+    Promise.resolve().then(() => setLoadingOrders(true));
     try {
       const res = await adminOrderService.getOrders({
         page,
@@ -75,7 +77,7 @@ export default function AdminOrdersPage() {
     fetchOrders();
   }, [page, keyword, status, dateRange]);
 
-  const handleDateChange = (dates: any, dateStrings: [string, string]) => {
+  const handleDateChange = (dates: unknown, dateStrings: [string, string]) => {
     if (dates) {
       setDateRange(dateStrings);
     } else {
@@ -133,7 +135,7 @@ export default function AdminOrdersPage() {
             />
           </div>
           <div className="flex-none">
-            <RangePicker 
+            <RangePicker
               format="DD/MM/YYYY"
               onChange={handleDateChange}
               className="rounded-xl h-11 border-outline-variant hover:border-primary focus:border-primary"
@@ -155,21 +157,19 @@ export default function AdminOrdersPage() {
               }
             };
             const count = status === tab.value ? totalItems : getTabCount(tab.value as number);
-            
+
             return (
               <div
                 key={tab.value || 'all'}
-                className={`px-4 py-2 cursor-pointer whitespace-nowrap border-b-2 transition-colors ${
-                  status === tab.value
+                className={`px-4 py-2 cursor-pointer whitespace-nowrap border-b-2 transition-colors ${status === tab.value
                     ? 'border-primary text-primary font-semibold'
                     : 'border-transparent text-on-surface-variant hover:text-on-surface'
-                }`}
+                  }`}
                 onClick={() => { setStatus(tab.value); setPage(1); }}
               >
                 {tab.label}
-                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
-                  status === tab.value ? 'bg-primary text-white' : 'bg-surface-variant text-on-surface-variant'
-                }`}>
+                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${status === tab.value ? 'bg-primary text-white' : 'bg-surface-variant text-on-surface-variant'
+                  }`}>
                   {count}
                 </span>
               </div>
@@ -178,10 +178,10 @@ export default function AdminOrdersPage() {
         </div>
 
         {/* Table */}
-        <OrderTable 
-          orders={orders} 
-          loading={loadingOrders} 
-          onViewDetail={openDetailModal} 
+        <OrderTable
+          orders={orders}
+          loading={loadingOrders}
+          onViewDetail={openDetailModal}
         />
 
         {/* Pagination */}

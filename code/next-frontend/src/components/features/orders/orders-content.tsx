@@ -11,26 +11,52 @@ import { formatVnd } from '@/utils/format';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES } from '@/constants/routes';
 import { Button } from 'antd';
+import { userReviewService } from '@/services/user/review.service';
+import { ReviewDTO } from '@/services/admin/review-service';
+import UserReviewModal from '@/components/features/orders/user-review-modal';
 
 export function OrdersContent() {
   const router = useRouter();
   const [orders, setOrders] = useState<OrderDto[]>([]);
+  const [reviews, setReviews] = useState<ReviewDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<number>(0); // 0: All, 1: Pending, 2: Confirmed, 3: Shipping, 4: Completed, 5: Cancelled, 6: Refunded
   const [actionLoadingMap, setActionLoadingMap] = useState<Record<number, boolean>>({});
   const [rebuyLoadingMap, setRebuyLoadingMap] = useState<Record<number, boolean>>({});
 
-  const fetchOrders = useCallback(async () => {
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [selectedOrderDetailId, setSelectedOrderDetailId] = useState<number | null>(null);
+  const [selectedReview, setSelectedReview] = useState<ReviewDTO | null>(null);
+  const [selectedProductName, setSelectedProductName] = useState('');
+
+  const fetchOrdersAndReviews = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await orderService.getOrders();
-      setOrders(data);
+      const [ordersData, reviewsData] = await Promise.all([
+        orderService.getOrders(),
+        userReviewService.getUserReviews(0, 100)
+      ]);
+      setOrders(ordersData);
+      setReviews(reviewsData.content);
     } catch (error) {
       console.error(APP_TEXT.ORDERS.FETCH_ORDERS_ERROR_LOG, error);
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const isWithinReviewPeriod = (statusDateStr: string | undefined) => {
+    if (!statusDateStr) return false;
+    const statusDate = new Date(statusDateStr);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - statusDate.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays <= 7;
+  };
+
+  const getReviewForProduct = (orderId: number, productId: number) => {
+    return reviews.find(r => r.orderId === orderId && r.productId === productId);
+  };
 
   useEffect(() => {
     if (!authService.isAuthenticated()) {
@@ -39,9 +65,9 @@ export function OrdersContent() {
     }
 
     queueMicrotask(() => {
-      void fetchOrders();
+      void fetchOrdersAndReviews();
     });
-  }, [fetchOrders, router]);
+  }, [fetchOrdersAndReviews, router]);
 
   const handleCancelOrder = async (orderId: number) => {
     if (!confirm(APP_TEXT.ORDERS.CANCEL_ORDER_CONFIRM)) return;
@@ -50,7 +76,7 @@ export function OrdersContent() {
       setActionLoadingMap(prev => ({ ...prev, [orderId]: true }));
       await orderService.cancelOrder(orderId);
       alert(APP_TEXT.ORDERS.CANCEL_SUCCESS);
-      fetchOrders();
+      fetchOrdersAndReviews();
     } catch (error) {
       console.error(APP_TEXT.ORDERS.CANCEL_ERROR, error);
       alert(APP_TEXT.ORDERS.CANCEL_ERROR);
@@ -81,7 +107,7 @@ export function OrdersContent() {
     { id: 3, label: APP_TEXT.ORDERS.TAB_SHIPPING },
     { id: 4, label: APP_TEXT.ORDERS.TAB_COMPLETED },
     { id: 5, label: APP_TEXT.ORDERS.TAB_CANCELLED },
-    { id: 6, label: APP_TEXT.ORDERS.TAB_REFUNDED },
+    // { id: 6, label: APP_TEXT.ORDERS.TAB_REFUNDED },
   ];
 
   // Filter orders based on active tab
@@ -102,8 +128,8 @@ export function OrdersContent() {
         return 'bg-success-green/10 text-success-green border border-success-green/20';
       case 5: // Cancelled
         return 'bg-outline-variant text-on-surface-variant border border-outline-variant';
-      case 6: // Refunded
-        return 'bg-error/10 text-error border border-error/20';
+      // case 6: // Refunded
+      //   return 'bg-error/10 text-error border border-error/20';
       default:
         return 'bg-outline text-on-surface';
     }
@@ -116,7 +142,7 @@ export function OrdersContent() {
       case 3: return APP_TEXT.ORDERS.STATUS_SHIPPING;
       case 4: return APP_TEXT.ORDERS.STATUS_COMPLETED;
       case 5: return APP_TEXT.ORDERS.STATUS_CANCELLED;
-      case 6: return APP_TEXT.ORDERS.STATUS_REFUNDED;
+      //case 6: return APP_TEXT.ORDERS.STATUS_REFUNDED;
       default: return APP_TEXT.ORDERS.STATUS_PROCESSING;
     }
   };
@@ -292,7 +318,7 @@ export function OrdersContent() {
                       <div key={item.idOrderDetail} className="py-4 flex gap-4 items-center">
                         <div className="w-16 h-16 relative bg-surface-container rounded border border-outline-variant shrink-0">
                           {item.productImage ? (
-                            <Image src={item.productImage} alt={item.productName} fill className="object-cover rounded" />
+                            <Image src={item.productImage} alt={item.productName} fill sizes="64px" className="object-cover rounded" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-on-surface-variant text-xs">{APP_TEXT.CART.NO_IMAGE}</div>
                           )}
@@ -308,6 +334,61 @@ export function OrdersContent() {
                               {formatVnd(item.lineTotal)}
                             </span>
                           </div>
+
+                          {order.status === 4 && (
+                            <div className="mt-3 flex justify-end">
+                              {(() => {
+                                const existingReview = getReviewForProduct(order.idOrder, item.productId);
+                                const canReview = isWithinReviewPeriod(order.statusDate);
+
+                                if (!existingReview) {
+                                  if (canReview) {
+                                    return (
+                                      <Button
+                                        size="small"
+                                        type="primary"
+                                        ghost
+                                        onClick={() => {
+                                          setSelectedOrderDetailId(item.idOrderDetail);
+                                          setSelectedReview(null);
+                                          setSelectedProductName(item.productName);
+                                          setIsReviewModalOpen(true);
+                                        }}
+                                        className="rounded-lg text-xs"
+                                      >
+                                        {APP_TEXT.USER_REVIEW.BTN_REVIEW}
+                                      </Button>
+                                    );
+                                  }
+                                  return null;
+                                } else {
+                                  if (canReview) {
+                                    return (
+                                      <Button
+                                        size="small"
+                                        type="default"
+                                        onClick={() => {
+                                          setSelectedOrderDetailId(item.idOrderDetail);
+                                          setSelectedReview(existingReview);
+                                          setSelectedProductName(item.productName);
+                                          setIsReviewModalOpen(true);
+                                        }}
+                                        className="rounded-lg text-xs font-medium"
+                                      >
+                                        {APP_TEXT.USER_REVIEW.BTN_EDIT_REVIEW}
+                                      </Button>
+                                    );
+                                  } else {
+                                    return (
+                                      <span className="text-xs text-success-green flex items-center gap-1 font-medium bg-success-green/10 px-2 py-1 rounded">
+                                        <CheckCircle2 className="w-3.5 h-3.5" /> {APP_TEXT.USER_REVIEW.REVIEW_COMPLETED}
+                                      </span>
+                                    );
+                                  }
+                                }
+                              })()}
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -380,15 +461,6 @@ export function OrdersContent() {
                     >
                       {APP_TEXT.ORDERS.REBUY_BTN}
                     </Button>
-                    {order.status === 4 && (
-                      <Button
-                        onClick={() => alert(APP_TEXT.ORDERS.REVIEW_NOT_AVAILABLE)}
-                        className="flex-1 font-bold h-10 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border-outline-variant text-sm"
-                        icon={<CheckCircle2 className="w-4 h-4 text-success-green" />}
-                      >
-                        {APP_TEXT.ORDERS.REVIEW_BTN}
-                      </Button>
-                    )}
                   </div>
                 </div>
               </div>
@@ -396,6 +468,24 @@ export function OrdersContent() {
           ))}
         </div>
       )}
+
+      <UserReviewModal
+        open={isReviewModalOpen}
+        orderDetailId={selectedOrderDetailId}
+        existingReview={selectedReview}
+        productName={selectedProductName}
+        onCancel={() => {
+          setIsReviewModalOpen(false);
+          setSelectedReview(null);
+          setSelectedOrderDetailId(null);
+        }}
+        onSuccess={() => {
+          setIsReviewModalOpen(false);
+          setSelectedReview(null);
+          setSelectedOrderDetailId(null);
+          fetchOrdersAndReviews();
+        }}
+      />
     </div>
   );
 }

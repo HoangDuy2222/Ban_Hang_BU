@@ -29,6 +29,18 @@ public class Review {
     @Column(name = "created_date", insertable = false, updatable = false)
     private LocalDateTime createdDate;
 
+    @Column(name = "admin_response")
+    private String adminResponse;
+
+    @Column(name = "status")
+    private Integer status = 1; // 1: Chưa phản hồi, 2: Đã phản hồi, 3: Khách sửa sau phản hồi
+
+    @Column(name = "response_date")
+    private LocalDateTime responseDate;
+
+    @Column(name = "last_modified_date")
+    private LocalDateTime lastModifiedDate;
+
     // Getters and Setters
     public Long getIdReview() { return idReview; }
     public void setIdReview(Long idReview) { this.idReview = idReview; }
@@ -47,4 +59,16 @@ public class Review {
 
     public LocalDateTime getCreatedDate() { return createdDate; }
     public void setCreatedDate(LocalDateTime createdDate) { this.createdDate = createdDate; }
+
+    public String getAdminResponse() { return adminResponse; }
+    public void setAdminResponse(String adminResponse) { this.adminResponse = adminResponse; }
+
+    public Integer getStatus() { return status; }
+    public void setStatus(Integer status) { this.status = status; }
+
+    public LocalDateTime getResponseDate() { return responseDate; }
+    public void setResponseDate(LocalDateTime responseDate) { this.responseDate = responseDate; }
+
+    public LocalDateTime getLastModifiedDate() { return lastModifiedDate; }
+    public void setLastModifiedDate(LocalDateTime lastModifiedDate) { this.lastModifiedDate = lastModifiedDate; }
 }

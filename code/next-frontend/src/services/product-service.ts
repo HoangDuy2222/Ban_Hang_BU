@@ -1,4 +1,4 @@
-import type { Category, FeaturedHomeResponse, ProductsPageResponse, Product} from '@/types/product';
+import type { Category, FeaturedHomeResponse, ProductsPageResponse, Product } from '@/types/product';
 import { axiosClient } from '@/lib/axios';
 
 async function parseJson<T>(res: Response): Promise<T> {
@@ -20,7 +20,7 @@ interface ReviewResponse {
 
 const getBaseUrl = () => {
   if (typeof window !== 'undefined') return ''; // Browser uses relative (proxied via next.config.js)
-  return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL ;
+  return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL;
 };
 
 
@@ -98,12 +98,12 @@ export const productService = {
     return parseJson<Product>(res).catch(() => null);
   },
 
-  async createProduct(data: any): Promise<Product> {
+  async createProduct(data: FormData | Record<string, unknown>): Promise<Product> {
     const res = await axiosClient.post<Product>('/api/v1/products', data);
     return res.data;
   },
 
-  async updateProduct(id: number | string, data: any): Promise<Product> {
+  async updateProduct(id: number | string, data: FormData | Record<string, unknown>): Promise<Product> {
     const res = await axiosClient.put<Product>(`/api/v1/products/${id}`, data);
     return res.data;
   },
@@ -116,19 +116,20 @@ export const productService = {
   async uploadImage(file: File): Promise<{ url: string }> {
     const formData = new FormData();
     formData.append('file', file);
-    
-    // Use native fetch to bypass Axios default application/json headers
-    // which strip the multipart boundary.
-    const res = await fetch(`${getBaseUrl()}/api/v1/upload/image`, {
+
+    // Hit the backend directly instead of using the Next.js proxy (which returns 400 
+    // due to multipart boundary stripping).
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL;
+    const res = await fetch(`${backendUrl}/api/v1/upload/image`, {
       method: 'POST',
       body: formData,
       credentials: 'include',
     });
-    
+
     if (!res.ok) {
       throw new Error(`Upload failed with status ${res.status}`);
     }
-    
+
     return await res.json();
   },
 };

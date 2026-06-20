@@ -42,7 +42,7 @@ export function AntdProvider({
 
             colorBgBase: 'var(--background)',
             colorBgContainer: 'var(--surface-container-lowest)',
-            colorBgElevated: 'var(--surface-container-highest)',
+            colorBgElevated: 'var(--surface-container-lowest)',
             colorBgLayout: 'var(--surface)',
 
             colorText: 'var(--on-surface)',
@@ -52,7 +52,7 @@ export function AntdProvider({
             colorBorderSecondary: 'var(--outline-variant)',
             colorSplit: 'var(--outline-variant)',
 
-            fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+            fontFamily: 'var(--font-sans)',
             borderRadius: 6,
 
             controlHeight: 40,
@@ -79,7 +79,7 @@ export function AntdProvider({
               borderRadius: 4,
               controlHeightLG: 48,
               fontWeight: 600,
-              colorPrimary: 'var(--primary) !important',
+              colorPrimary: 'var(--primary)',
               colorPrimaryHover: 'var(--on-primary-fixed-variant)',
             },
 
@@ -90,13 +90,13 @@ export function AntdProvider({
               colorSuccess: 'var(--tertiary)',
               colorError: 'var(--error)',
               colorWarning: 'var(--error)',
-              colorWarningText: 'var(--error) ',
+              colorWarningText: 'var(--error)',
               colorErrorText: 'var(--error)',
             },
 
             Card: {
               borderRadiusLG: 8,
-              boxShadow: 'var(--shadow-md)',
+              boxShadow: '0 4px 6px rgb(0 0 0 / 0.07)',
             },
 
             Input: {
@@ -126,6 +126,13 @@ export function AntdProvider({
             Checkbox: {
               colorPrimary: 'var(--primary)',
               colorPrimaryHover: 'var(--on-primary-fixed-variant)',
+            },
+
+            Table: {
+              headerBg: 'var(--surface-container)',
+              headerColor: 'var(--on-surface)',
+              headerBorderRadius: 8,
+              rowHoverBg: 'var(--surface-container-lowest)',
             },
           },
         }}

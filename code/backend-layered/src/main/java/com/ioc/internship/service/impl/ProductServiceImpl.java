@@ -361,6 +361,26 @@ public class ProductServiceImpl implements ProductService {
                     product.getPriceLists().stream().map(this::mapToPriceTierDTO).collect(Collectors.toList()));
         }
 
+        if (product.getPromotion() != null) {
+            Promotion p = product.getPromotion();
+            LocalDateTime now = LocalDateTime.now();
+            if ((p.getStartDate() == null || p.getStartDate().isBefore(now)) &&
+                (p.getEndDate() == null || p.getEndDate().isAfter(now)) &&
+                p.getStatus() != null && p.getStatus() == 1) {
+                PromotionDTO pDto = new PromotionDTO();
+                pDto.setIdPromotion(p.getIdPromotion());
+                pDto.setName(p.getName());
+                pDto.setDescription(p.getDescription());
+                pDto.setPromotionValue(p.getPromotionValue());
+                pDto.setStartDate(p.getStartDate());
+                pDto.setEndDate(p.getEndDate());
+                pDto.setImage(p.getImage());
+                pDto.setStatus(p.getStatus());
+                
+                dto.setPromotions(java.util.Collections.singletonList(pDto));
+            }
+        }
+
         if (deep) {
             List<Review> dbReviews = reviewRepository
                     .findByOrderDetail_Product_IdProductOrderByCreatedDateDesc(product.getIdProduct());
@@ -450,6 +470,21 @@ public class ProductServiceImpl implements ProductService {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd 'Tháng' MM, yyyy");
         dto.setCreatedDate(review.getCreatedDate() != null ? review.getCreatedDate().format(formatter) : "Gần đây");
         dto.setIsVerified(true);
+        
+        dto.setAdminResponse(review.getAdminResponse());
+        dto.setStatus(review.getStatus());
+        dto.setResponseDate(review.getResponseDate() != null ? review.getResponseDate().format(formatter) : null);
+        
+        dto.setUserId(review.getUser() != null ? review.getUser().getId() : null);
+        dto.setOrderDetailId(review.getOrderDetail() != null ? review.getOrderDetail().getIdOrderDetail() : null);
+        
+        if (review.getOrderDetail() != null && review.getOrderDetail().getOrder() != null && review.getOrderDetail().getOrder().getStatusDate() != null) {
+            java.time.LocalDateTime threshold = review.getOrderDetail().getOrder().getStatusDate().plusDays(3);
+            dto.setIsEditable(java.time.LocalDateTime.now().isBefore(threshold) || java.time.LocalDateTime.now().isEqual(threshold));
+        } else {
+            dto.setIsEditable(false);
+        }
+        
         return dto;
     }
 

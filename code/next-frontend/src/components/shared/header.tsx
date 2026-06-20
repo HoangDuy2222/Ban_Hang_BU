@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Search, ShoppingCart, User as UserIcon, MessageCircle, FileText, LogOut, ChevronDown, ShieldAlert } from 'lucide-react';
+import { Search, ShoppingCart, User as  FileText, LogOut, ChevronDown, ShieldAlert } from 'lucide-react';
 import { Button, message, Dropdown, MenuProps, Avatar, Input } from 'antd';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES, AUTH_EVENTS } from '@/constants/routes';
 import { authService } from '@/services/auth-service';
@@ -16,6 +16,7 @@ export const Header = () => {
 
   const [messageApi, contextHolder] = message.useMessage();
   const router = useRouter();
+  const pathname = usePathname();
   const [keyword, setKeyword] = useState('');
 
   // Luôn null lúc đầu để SSR và lần render hydrate khớp; đọc localStorage trong useEffect (chỉ client).
@@ -124,20 +125,20 @@ export const Header = () => {
             <nav className="flex items-center gap-lg">
               <Link
                 href={ROUTES.HOME}
-                className="text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5"
+                className={pathname === ROUTES.HOME ? "text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5" : "text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200"}
               >
                 {APP_TEXT.HEADER.HOME}
               </Link>
-              <Link href={ROUTES.HOME} className="text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200">
+              <Link href={ROUTES.ABOUT} className={pathname === ROUTES.ABOUT ? "text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5" : "text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200"}>
                 {APP_TEXT.HEADER.VECHUNGTOI}
               </Link>
-              <Link href={ROUTES.HOME} className="text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200">
+              <Link href={ROUTES.CONTACT} className={pathname === ROUTES.CONTACT ? "text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5" : "text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200"}>
                 {APP_TEXT.HEADER.LIENHE}
               </Link>
-              <Link href={ROUTES.HOME} className="text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200">
+              {/* <Link href={ROUTES.BLOG} className={pathname === ROUTES.BLOG ? "text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5" : "text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200"}>
                 {APP_TEXT.HEADER.BLOG}
-              </Link>
-              <Link href={ROUTES.HOME} className="text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200">
+              </Link> */}
+              <Link href={ROUTES.POLICY} className={pathname === ROUTES.POLICY ? "text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5" : "text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200"}>
                 {APP_TEXT.HEADER.CHINHSACH}
               </Link>
             </nav>
