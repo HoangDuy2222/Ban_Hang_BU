@@ -1,12 +1,13 @@
 'use client';
 import React, { useState } from 'react';
-import { Form, Input, Select, Button, message as antdMessage } from 'antd';
+import { Form, Input, Select, Button, App } from 'antd';
 import { APP_TEXT } from '@/constants/text';
 import { Send } from 'lucide-react';
 
 export default function ContactForm() {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const { message } = App.useApp();
 
   const onFinish = async (values: Record<string, string>) => {
     setLoading(true);
@@ -23,11 +24,11 @@ export default function ContactForm() {
         throw new Error('Network response was not ok');
       }
 
-      antdMessage.success(APP_TEXT.CONTACT.FORM_SUCCESS);
+      message.success(APP_TEXT.CONTACT.FORM_SUCCESS);
       form.resetFields();
     } catch (error) {
       console.error('Error submitting form:', error);
-      antdMessage.error(APP_TEXT.CONTACT.FORM_ERROR);
+      message.error(APP_TEXT.CONTACT.FORM_ERROR);
     } finally {
       setLoading(false);
     }
