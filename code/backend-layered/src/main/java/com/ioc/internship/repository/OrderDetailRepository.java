@@ -10,16 +10,16 @@ import java.util.List;
 
 @Repository
 public interface OrderDetailRepository extends JpaRepository<OrderDetail, Long> {
-    
+
     @Query("SELECT od FROM OrderDetail od WHERE od.order.user.id = :userId AND od.product.idProduct = :productId AND od.order.status = 4")
     List<OrderDetail> findCompletedPurchases(
-            @Param("userId") Long userId, 
-            @Param("productId") Long productId
-    );
+            @Param("userId") Long userId,
+            @Param("productId") Long productId);
 
     @Query("SELECT COALESCE(SUM(od.quantity), 0L) FROM OrderDetail od WHERE od.product.idProduct = :productId")
     Long sumQuantitySoldByProductId(@Param("productId") Long productId);
 
     @Query("SELECT od FROM OrderDetail od WHERE od.order.status != 5 ORDER BY od.createDate DESC")
-    org.springframework.data.domain.Page<OrderDetail> findRecentExports(org.springframework.data.domain.Pageable pageable);
+    org.springframework.data.domain.Page<OrderDetail> findRecentExports(
+            org.springframework.data.domain.Pageable pageable);
 }

@@ -29,14 +29,16 @@ public class CategoryController {
 
     @PostMapping
     @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<CategoryDTO> createCategory(@RequestBody com.ioc.internship.dto.CategoryRequestDTO requestDTO) {
+    public ResponseEntity<CategoryDTO> createCategory(
+            @RequestBody com.ioc.internship.dto.CategoryRequestDTO requestDTO) {
         Long userId = getCurrentUserId();
         return ResponseEntity.ok(productService.createCategory(requestDTO, userId));
     }
 
     @PutMapping("/{id}")
     @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<CategoryDTO> updateCategory(@PathVariable Long id, @RequestBody com.ioc.internship.dto.CategoryRequestDTO requestDTO) {
+    public ResponseEntity<CategoryDTO> updateCategory(@PathVariable Long id,
+            @RequestBody com.ioc.internship.dto.CategoryRequestDTO requestDTO) {
         Long userId = getCurrentUserId();
         return ResponseEntity.ok(productService.updateCategory(id, requestDTO, userId));
     }

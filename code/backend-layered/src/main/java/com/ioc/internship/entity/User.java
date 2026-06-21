@@ -41,11 +41,7 @@ public class User {
     private String phone;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-        name = "user_role",
-        joinColumns = @JoinColumn(name = "user_id"),
-        inverseJoinColumns = @JoinColumn(name = "id_role")
-    )
+    @JoinTable(name = "user_role", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "id_role"))
     private Set<Role> roles = new HashSet<>();
 
     private String resetToken;
@@ -58,7 +54,8 @@ public class User {
     public User() {
     }
 
-    public User(Long id, String username, String email, String password, String fullName, String gender, LocalDate dob, String phone, Set<Role> roles, String resetToken, LocalDateTime resetTokenExpiry, Boolean isActive) {
+    public User(Long id, String username, String email, String password, String fullName, String gender, LocalDate dob,
+            String phone, Set<Role> roles, String resetToken, LocalDateTime resetTokenExpiry, Boolean isActive) {
         this.id = id;
         this.username = username;
         this.email = email;

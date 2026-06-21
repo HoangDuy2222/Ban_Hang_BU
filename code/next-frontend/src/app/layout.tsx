@@ -6,6 +6,7 @@ import { APP_TEXT } from '@/constants/text';
 import { RouteGuard } from '@/components/layout/route-guard';
 
 export const metadata: Metadata = {
+  
   title: APP_TEXT.META_TITLE,
   description: APP_TEXT.META_DESCRIPTION,
 };

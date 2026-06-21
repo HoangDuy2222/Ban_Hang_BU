@@ -50,40 +50,100 @@ public class Order {
     private List<OrderDetail> orderDetails;
 
     // Getters and Setters
-    public Address getAddress() { return address; }
-    public void setAddress(Address address) { this.address = address; }
+    public Address getAddress() {
+        return address;
+    }
+
+    public void setAddress(Address address) {
+        this.address = address;
+    }
 
     // Getters and Setters
-    public Long getIdOrder() { return idOrder; }
-    public void setIdOrder(Long idOrder) { this.idOrder = idOrder; }
+    public Long getIdOrder() {
+        return idOrder;
+    }
 
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
+    public void setIdOrder(Long idOrder) {
+        this.idOrder = idOrder;
+    }
 
-    public String getOrderType() { return orderType; }
-    public void setOrderType(String orderType) { this.orderType = orderType; }
+    public User getUser() {
+        return user;
+    }
 
-    public BigDecimal getSubtotal() { return subtotal; }
-    public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
+    public void setUser(User user) {
+        this.user = user;
+    }
 
-    public BigDecimal getDiscountPrice() { return discountPrice; }
-    public void setDiscountPrice(BigDecimal discountPrice) { this.discountPrice = discountPrice; }
+    public String getOrderType() {
+        return orderType;
+    }
 
-    public BigDecimal getTotalPrice() { return totalPrice; }
-    public void setTotalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; }
+    public void setOrderType(String orderType) {
+        this.orderType = orderType;
+    }
 
-    public Integer getStatus() { return status; }
-    public void setStatus(Integer status) { this.status = status; }
+    public BigDecimal getSubtotal() {
+        return subtotal;
+    }
 
-    public LocalDateTime getStatusDate() { return statusDate; }
-    public void setStatusDate(LocalDateTime statusDate) { this.statusDate = statusDate; }
+    public void setSubtotal(BigDecimal subtotal) {
+        this.subtotal = subtotal;
+    }
 
-    public String getNote() { return note; }
-    public void setNote(String note) { this.note = note; }
+    public BigDecimal getDiscountPrice() {
+        return discountPrice;
+    }
 
-    public LocalDateTime getCreateDate() { return createDate; }
-    public void setCreateDate(LocalDateTime createDate) { this.createDate = createDate; }
+    public void setDiscountPrice(BigDecimal discountPrice) {
+        this.discountPrice = discountPrice;
+    }
 
-    public List<OrderDetail> getOrderDetails() { return orderDetails; }
-    public void setOrderDetails(List<OrderDetail> orderDetails) { this.orderDetails = orderDetails; }
+    public BigDecimal getTotalPrice() {
+        return totalPrice;
+    }
+
+    public void setTotalPrice(BigDecimal totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getStatusDate() {
+        return statusDate;
+    }
+
+    public void setStatusDate(LocalDateTime statusDate) {
+        this.statusDate = statusDate;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public LocalDateTime getCreateDate() {
+        return createDate;
+    }
+
+    public void setCreateDate(LocalDateTime createDate) {
+        this.createDate = createDate;
+    }
+
+    public List<OrderDetail> getOrderDetails() {
+        return orderDetails;
+    }
+
+    public void setOrderDetails(List<OrderDetail> orderDetails) {
+        this.orderDetails = orderDetails;
+    }
 }

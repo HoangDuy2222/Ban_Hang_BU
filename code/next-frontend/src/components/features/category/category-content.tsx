@@ -363,7 +363,7 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                       }`}
                     >
                       <div className={`relative w-14 h-14 mb-3 rounded-2xl p-2.5 flex items-center justify-center transition-colors duration-300 ${
-                        isSubActive ? 'bg-white shadow-sm' : 'bg-surface-container group-hover:bg-primary/5'
+                        isSubActive ? 'bg-on-primary shadow-sm' : 'bg-surface-container group-hover:bg-primary/5'
                       }`}>
                         <Image
                           src={sub.image?.trim() || '/img/logo.png'}

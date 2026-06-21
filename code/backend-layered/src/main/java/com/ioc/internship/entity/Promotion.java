@@ -34,27 +34,67 @@ public class Promotion {
     @Column(name = "status")
     private Integer status = 1;
 
-    public Long getIdPromotion() { return idPromotion; }
-    public void setIdPromotion(Long idPromotion) { this.idPromotion = idPromotion; }
+    public Long getIdPromotion() {
+        return idPromotion;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public void setIdPromotion(Long idPromotion) {
+        this.idPromotion = idPromotion;
+    }
 
-    public String getImage() { return image; }
-    public void setImage(String image) { this.image = image; }
+    public String getName() {
+        return name;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public BigDecimal getPromotionValue() { return promotionValue; }
-    public void setPromotionValue(BigDecimal promotionValue) { this.promotionValue = promotionValue; }
+    public String getImage() {
+        return image;
+    }
 
-    public LocalDateTime getStartDate() { return startDate; }
-    public void setStartDate(LocalDateTime startDate) { this.startDate = startDate; }
+    public void setImage(String image) {
+        this.image = image;
+    }
 
-    public LocalDateTime getEndDate() { return endDate; }
-    public void setEndDate(LocalDateTime endDate) { this.endDate = endDate; }
+    public String getDescription() {
+        return description;
+    }
 
-    public Integer getStatus() { return status; }
-    public void setStatus(Integer status) { this.status = status; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public BigDecimal getPromotionValue() {
+        return promotionValue;
+    }
+
+    public void setPromotionValue(BigDecimal promotionValue) {
+        this.promotionValue = promotionValue;
+    }
+
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    public LocalDateTime getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(LocalDateTime endDate) {
+        this.endDate = endDate;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
 }

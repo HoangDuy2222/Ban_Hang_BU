@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, Star, ShoppingCart, MessageSquare, Truck, ShieldCheck, BriefcaseMedical, Calendar, Clock } from 'lucide-react';
+import { CheckCircle2, Star, ShoppingCart, MessageSquare, Truck, ShieldCheck } from 'lucide-react';
 import { Button, InputNumber, message } from 'antd';
 import { useRouter } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
@@ -137,45 +137,8 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
 
         </div>
 
-        {/* Promotions */}
-        {product.promotions && product.promotions.length > 0 && (
-          <div className="space-y-sm border-b border-outline-variant pb-md">
-            {product.promotions.map((promo) => (
-              <div key={promo.idPromotion} className="flex border border-primary/20 rounded-xl overflow-hidden bg-surface shadow-sm">
-                <div className="w-24 bg-primary/10 flex items-center justify-center border-r border-primary/20 shrink-0 border-dashed relative">
-                  {/* Cutout circles for dashed border effect */}
-                  <div className="absolute -top-2 -right-2 w-4 h-4 rounded-full bg-surface-container-lowest" />
-                  <div className="absolute -bottom-2 -right-2 w-4 h-4 rounded-full bg-surface-container-lowest" />
-                  {promo.image ? (
-                    <img src={promo.image} alt={promo.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-12 h-12 bg-surface-container-lowest rounded-2xl flex items-center justify-center shadow-sm">
-                      <BriefcaseMedical size={24} className="text-primary" />
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1 p-md bg-primary/5 flex flex-col justify-center">
-                  <h4 className="font-bold text-on-surface mb-1">{promo.name}</h4>
-                  {promo.description && <p className="text-body-sm text-on-surface-variant mb-2">{promo.description}</p>}
-                  
-                  <div className="flex items-center gap-3 flex-wrap mt-1">
-                    <span className="inline-block px-2 py-1 bg-primary/10 text-primary font-semibold text-body-sm rounded-md border border-primary/20">
-                      {APP_TEXT.PRODUCT.PROMO_DISCOUNT.replace('{value}', promo.promotionValue.toString())}
-                    </span>
-                    {promo.endDate && (
-                      <p className="text-body-sm text-on-surface-variant flex items-center gap-1">
-                        <Clock size={14} /> {APP_TEXT.PRODUCT.PROMO_EXPIRE} {new Date(promo.endDate).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
         {/* Pricing Card */}
-        <div className="bg-surface rounded-2xl shadow-sm border border-outline-variant p-6 flex flex-col">
+        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-md shadow-sm space-y-md">
 
           {/* Main Price */}
           <div className="flex justify-between items-end border-b border-outline-variant pb-sm gap-4 flex-wrap">
@@ -263,14 +226,14 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
               </Button>
             </div>
 
-            {/* <Button
+            <Button
               size="large"
               onClick={handleChatSupport}
               className="w-full h-12 text-primary border-primary font-bold hover:bg-primary/5 transition-all flex items-center justify-center gap-sm"
             >
               <MessageSquare className="w-5 h-5 text-primary" />
               {APP_TEXT.PRODUCT.CHAT_SUPPORT}
-            </Button> */}
+            </Button>
           </div>
         </div>
 

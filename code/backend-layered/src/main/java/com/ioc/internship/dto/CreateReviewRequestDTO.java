@@ -19,12 +19,27 @@ public class CreateReviewRequestDTO {
     private String comment;
 
     // Getters and Setters
-    public Long getIdOrderDetail() { return idOrderDetail; }
-    public void setIdOrderDetail(Long idOrderDetail) { this.idOrderDetail = idOrderDetail; }
+    public Long getIdOrderDetail() {
+        return idOrderDetail;
+    }
 
-    public Integer getStar() { return star; }
-    public void setStar(Integer star) { this.star = star; }
+    public void setIdOrderDetail(Long idOrderDetail) {
+        this.idOrderDetail = idOrderDetail;
+    }
 
-    public String getComment() { return comment; }
-    public void setComment(String comment) { this.comment = comment; }
+    public Integer getStar() {
+        return star;
+    }
+
+    public void setStar(Integer star) {
+        this.star = star;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
+    }
 }

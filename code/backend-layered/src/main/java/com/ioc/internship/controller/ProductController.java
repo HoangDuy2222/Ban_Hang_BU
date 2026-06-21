@@ -34,7 +34,8 @@ public class ProductController {
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false) String sortBy) {
-        return ResponseEntity.ok(productService.getProducts(page, pageSize, keyword, categoryId, brands, origins, minPrice, maxPrice, sortBy));
+        return ResponseEntity.ok(productService.getProducts(page, pageSize, keyword, categoryId, brands, origins,
+                minPrice, maxPrice, sortBy));
     }
 
     @GetMapping("/brands")
@@ -47,8 +48,6 @@ public class ProductController {
         return ResponseEntity.ok(productService.getOrigins());
     }
 
-
-
     @GetMapping("/{slug:.+}")
     public ResponseEntity<com.ioc.internship.dto.ProductDTO> getProductBySlug(@PathVariable String slug) {
         com.ioc.internship.dto.ProductDTO product = productService.getProductBySlug(slug);
@@ -60,14 +59,16 @@ public class ProductController {
 
     @PostMapping
     @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<com.ioc.internship.dto.ProductDTO> createProduct(@RequestBody com.ioc.internship.dto.ProductRequestDTO requestDTO) {
+    public ResponseEntity<com.ioc.internship.dto.ProductDTO> createProduct(
+            @RequestBody com.ioc.internship.dto.ProductRequestDTO requestDTO) {
         Long userId = getCurrentUserId();
         return ResponseEntity.ok(productService.createProduct(requestDTO, userId));
     }
 
     @PutMapping("/{id}")
     @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<com.ioc.internship.dto.ProductDTO> updateProduct(@PathVariable Long id, @RequestBody com.ioc.internship.dto.ProductRequestDTO requestDTO) {
+    public ResponseEntity<com.ioc.internship.dto.ProductDTO> updateProduct(@PathVariable Long id,
+            @RequestBody com.ioc.internship.dto.ProductRequestDTO requestDTO) {
         Long userId = getCurrentUserId();
         return ResponseEntity.ok(productService.updateProduct(id, requestDTO, userId));
     }

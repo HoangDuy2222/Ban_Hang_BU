@@ -31,7 +31,7 @@ public class ProductServiceImpl implements ProductService {
     private final UnitRepository unitRepository;
     private final PriceListRepository priceListRepository;
     private final ProductImageRepository productImageRepository;
-    
+
     @org.springframework.beans.factory.annotation.Autowired
     @org.springframework.context.annotation.Lazy
     private com.ioc.internship.service.InventoryService inventoryService;
@@ -145,7 +145,7 @@ public class ProductServiceImpl implements ProductService {
                 countMap.put((Long) row[0], (Long) row[1]);
             }
         }
-        
+
         List<CategoryDTO> dtos = categoryRepository.findAll().stream().map(c -> {
             CategoryDTO dto = mapToCategoryDTO(c);
             dto.setProductCount(countMap.getOrDefault(c.getIdCategory(), 0L));
@@ -161,7 +161,7 @@ public class ProductServiceImpl implements ProductService {
                 parent.setProductCount(parent.getProductCount() + childrenSum);
             }
         }
-        
+
         return dtos;
     }
 
@@ -206,7 +206,7 @@ public class ProductServiceImpl implements ProductService {
         product.setCreateBy(userId);
         Product savedProduct = productRepository.save(product);
         saveImagesAndPriceLists(requestDTO, savedProduct);
-        
+
         if (requestDTO.getQuantity() != null && requestDTO.getQuantity() > 0 && requestDTO.getImportPrice() != null) {
             com.ioc.internship.dto.inventory.ImportStockRequestDTO importReq = new com.ioc.internship.dto.inventory.ImportStockRequestDTO();
             importReq.setProductId(savedProduct.getIdProduct());
@@ -215,7 +215,7 @@ public class ProductServiceImpl implements ProductService {
             importReq.setNote("Nhập kho khởi tạo sản phẩm");
             inventoryService.addStock(importReq, userId);
         }
-        
+
         // Refresh product to get updated quantity
         savedProduct = productRepository.findById(savedProduct.getIdProduct()).orElse(savedProduct);
 
@@ -228,15 +228,17 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
         mapRequestToEntity(requestDTO, product, true);
         product.setUpdateBy(userId);
-        
-        // Clear old relations manually if needed, or rely on cascade. For safety with explicit repos:
+
+        // Clear old relations manually if needed, or rely on cascade. For safety with
+        // explicit repos:
         productImageRepository.deleteByProduct_IdProduct(id);
         priceListRepository.deleteByProduct_IdProduct(id);
-        
-        // Clear collections so Hibernate doesn't cascade save the old items back into the DB
+
+        // Clear collections so Hibernate doesn't cascade save the old items back into
+        // the DB
         product.setImages(null);
         product.setPriceLists(null);
-        
+
         Product savedProduct = productRepository.save(product);
         saveImagesAndPriceLists(requestDTO, savedProduct);
         return mapToDTO(savedProduct);
@@ -246,7 +248,8 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public void deleteProduct(Long id) {
         Product product = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
-        // Assuming soft delete or hard delete. Since we have a status, let's do soft delete if preferred, but user said "xóa khỏi database".
+        // Assuming soft delete or hard delete. Since we have a status, let's do soft
+        // delete if preferred, but user said "xóa khỏi database".
         productRepository.delete(product);
     }
 
@@ -365,8 +368,8 @@ public class ProductServiceImpl implements ProductService {
             Promotion p = product.getPromotion();
             LocalDateTime now = LocalDateTime.now();
             if ((p.getStartDate() == null || p.getStartDate().isBefore(now)) &&
-                (p.getEndDate() == null || p.getEndDate().isAfter(now)) &&
-                p.getStatus() != null && p.getStatus() == 1) {
+                    (p.getEndDate() == null || p.getEndDate().isAfter(now)) &&
+                    p.getStatus() != null && p.getStatus() == 1) {
                 PromotionDTO pDto = new PromotionDTO();
                 pDto.setIdPromotion(p.getIdPromotion());
                 pDto.setName(p.getName());
@@ -376,7 +379,7 @@ public class ProductServiceImpl implements ProductService {
                 pDto.setEndDate(p.getEndDate());
                 pDto.setImage(p.getImage());
                 pDto.setStatus(p.getStatus());
-                
+
                 dto.setPromotions(java.util.Collections.singletonList(pDto));
             }
         }
@@ -470,21 +473,23 @@ public class ProductServiceImpl implements ProductService {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd 'Tháng' MM, yyyy");
         dto.setCreatedDate(review.getCreatedDate() != null ? review.getCreatedDate().format(formatter) : "Gần đây");
         dto.setIsVerified(true);
-        
+
         dto.setAdminResponse(review.getAdminResponse());
         dto.setStatus(review.getStatus());
         dto.setResponseDate(review.getResponseDate() != null ? review.getResponseDate().format(formatter) : null);
-        
+
         dto.setUserId(review.getUser() != null ? review.getUser().getId() : null);
         dto.setOrderDetailId(review.getOrderDetail() != null ? review.getOrderDetail().getIdOrderDetail() : null);
-        
-        if (review.getOrderDetail() != null && review.getOrderDetail().getOrder() != null && review.getOrderDetail().getOrder().getStatusDate() != null) {
+
+        if (review.getOrderDetail() != null && review.getOrderDetail().getOrder() != null
+                && review.getOrderDetail().getOrder().getStatusDate() != null) {
             java.time.LocalDateTime threshold = review.getOrderDetail().getOrder().getStatusDate().plusDays(3);
-            dto.setIsEditable(java.time.LocalDateTime.now().isBefore(threshold) || java.time.LocalDateTime.now().isEqual(threshold));
+            dto.setIsEditable(java.time.LocalDateTime.now().isBefore(threshold)
+                    || java.time.LocalDateTime.now().isEqual(threshold));
         } else {
             dto.setIsEditable(false);
         }
-        
+
         return dto;
     }
 

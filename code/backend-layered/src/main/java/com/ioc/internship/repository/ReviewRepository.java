@@ -23,11 +23,13 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     @Query("SELECT r.star, COUNT(r) FROM Review r WHERE r.orderDetail.product.idProduct = :productId GROUP BY r.star")
     List<Object[]> getRatingBreakdownForProduct(@Param("productId") Long productId);
 
-    org.springframework.data.domain.Page<Review> findByUser_IdOrderByCreatedDateDesc(Long userId, org.springframework.data.domain.Pageable pageable);
+    org.springframework.data.domain.Page<Review> findByUser_IdOrderByCreatedDateDesc(Long userId,
+            org.springframework.data.domain.Pageable pageable);
 
     @Query("SELECT r.status, COUNT(r) FROM Review r GROUP BY r.status")
     List<Object[]> getReviewStatsByStatus();
 
-    org.springframework.data.domain.Page<Review> findByStatus(Integer status, org.springframework.data.domain.Pageable pageable);
+    org.springframework.data.domain.Page<Review> findByStatus(Integer status,
+            org.springframework.data.domain.Pageable pageable);
 
 }

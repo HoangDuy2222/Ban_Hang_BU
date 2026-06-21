@@ -38,94 +38,243 @@ public class ProductDTO {
     private Map<Integer, Integer> ratingBreakdown;
     private List<ProductDTO> relatedProducts;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getSlug() { return slug; }
-    public void setSlug(String slug) { this.slug = slug; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getSlug() {
+        return slug;
+    }
 
-    public String getSku() { return sku; }
-    public void setSku(String sku) { this.sku = sku; }
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
 
-    public Long getCategoryId() { return categoryId; }
-    public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
+    public String getName() {
+        return name;
+    }
 
-    public String getCategoryName() { return categoryName; }
-    public void setCategoryName(String categoryName) { this.categoryName = categoryName; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public String getBrand() { return brand; }
-    public void setBrand(String brand) { this.brand = brand; }
+    public String getSku() {
+        return sku;
+    }
 
-    public BigDecimal getPrice() { return price; }
-    public void setPrice(BigDecimal price) { this.price = price; }
+    public void setSku(String sku) {
+        this.sku = sku;
+    }
 
-    public BigDecimal getPromotionPrice() { return promotionPrice; }
-    public void setPromotionPrice(BigDecimal promotionPrice) { this.promotionPrice = promotionPrice; }
+    public Long getCategoryId() {
+        return categoryId;
+    }
 
-    public Integer getQuantity() { return quantity; }
-    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
+    }
 
-    public Integer getStar() { return star; }
-    public void setStar(Integer star) { this.star = star; }
+    public String getCategoryName() {
+        return categoryName;
+    }
 
-    public Integer getReviewCount() { return reviewCount; }
-    public void setReviewCount(Integer reviewCount) { this.reviewCount = reviewCount; }
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
+    }
 
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public String getBrand() {
+        return brand;
+    }
 
-    public Integer getStatus() { return status; }
-    public void setStatus(Integer status) { this.status = status; }
+    public void setBrand(String brand) {
+        this.brand = brand;
+    }
 
-    public Boolean getFeatured() { return featured; }
-    public void setFeatured(Boolean featured) { this.featured = featured; }
+    public BigDecimal getPrice() {
+        return price;
+    }
 
-    public Boolean getFlashSale() { return flashSale; }
-    public void setFlashSale(Boolean flashSale) { this.flashSale = flashSale; }
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
 
-    public Boolean getHotDeal() { return hotDeal; }
-    public void setHotDeal(Boolean hotDeal) { this.hotDeal = hotDeal; }
+    public BigDecimal getPromotionPrice() {
+        return promotionPrice;
+    }
 
-    public Boolean getWholesale() { return wholesale; }
-    public void setWholesale(Boolean wholesale) { this.wholesale = wholesale; }
+    public void setPromotionPrice(BigDecimal promotionPrice) {
+        this.promotionPrice = promotionPrice;
+    }
 
-    public Integer getSoldPercent() { return soldPercent; }
-    public void setSoldPercent(Integer soldPercent) { this.soldPercent = soldPercent; }
+    public Integer getQuantity() {
+        return quantity;
+    }
 
-    public List<PriceTierDTO> getPriceTiers() { return priceTiers; }
-    public void setPriceTiers(List<PriceTierDTO> priceTiers) { this.priceTiers = priceTiers; }
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
 
-    public List<PromotionDTO> getPromotions() { return promotions; }
-    public void setPromotions(List<PromotionDTO> promotions) { this.promotions = promotions; }
+    public Integer getStar() {
+        return star;
+    }
 
-    public List<String> getImageUrls() { return imageUrls; }
-    public void setImageUrls(List<String> imageUrls) { this.imageUrls = imageUrls; }
+    public void setStar(Integer star) {
+        this.star = star;
+    }
 
-    public String getOrigin() { return origin; }
-    public void setOrigin(String origin) { this.origin = origin; }
+    public Integer getReviewCount() {
+        return reviewCount;
+    }
 
-    public String getUnitName() { return unitName; }
-    public void setUnitName(String unitName) { this.unitName = unitName; }
+    public void setReviewCount(Integer reviewCount) {
+        this.reviewCount = reviewCount;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getImageUrl() {
+        return imageUrl;
+    }
 
-    public String getDetail() { return detail; }
-    public void setDetail(String detail) { this.detail = detail; }
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
 
-    public String getVideoUrl() { return videoUrl; }
-    public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
+    public Integer getStatus() {
+        return status;
+    }
 
-    public List<ReviewDTO> getReviews() { return reviews; }
-    public void setReviews(List<ReviewDTO> reviews) { this.reviews = reviews; }
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
 
-    public Map<Integer, Integer> getRatingBreakdown() { return ratingBreakdown; }
-    public void setRatingBreakdown(Map<Integer, Integer> ratingBreakdown) { this.ratingBreakdown = ratingBreakdown; }
+    public Boolean getFeatured() {
+        return featured;
+    }
 
-    public List<ProductDTO> getRelatedProducts() { return relatedProducts; }
-    public void setRelatedProducts(List<ProductDTO> relatedProducts) { this.relatedProducts = relatedProducts; }
+    public void setFeatured(Boolean featured) {
+        this.featured = featured;
+    }
+
+    public Boolean getFlashSale() {
+        return flashSale;
+    }
+
+    public void setFlashSale(Boolean flashSale) {
+        this.flashSale = flashSale;
+    }
+
+    public Boolean getHotDeal() {
+        return hotDeal;
+    }
+
+    public void setHotDeal(Boolean hotDeal) {
+        this.hotDeal = hotDeal;
+    }
+
+    public Boolean getWholesale() {
+        return wholesale;
+    }
+
+    public void setWholesale(Boolean wholesale) {
+        this.wholesale = wholesale;
+    }
+
+    public Integer getSoldPercent() {
+        return soldPercent;
+    }
+
+    public void setSoldPercent(Integer soldPercent) {
+        this.soldPercent = soldPercent;
+    }
+
+    public List<PriceTierDTO> getPriceTiers() {
+        return priceTiers;
+    }
+
+    public void setPriceTiers(List<PriceTierDTO> priceTiers) {
+        this.priceTiers = priceTiers;
+    }
+
+    public List<PromotionDTO> getPromotions() {
+        return promotions;
+    }
+
+    public void setPromotions(List<PromotionDTO> promotions) {
+        this.promotions = promotions;
+    }
+
+    public List<String> getImageUrls() {
+        return imageUrls;
+    }
+
+    public void setImageUrls(List<String> imageUrls) {
+        this.imageUrls = imageUrls;
+    }
+
+    public String getOrigin() {
+        return origin;
+    }
+
+    public void setOrigin(String origin) {
+        this.origin = origin;
+    }
+
+    public String getUnitName() {
+        return unitName;
+    }
+
+    public void setUnitName(String unitName) {
+        this.unitName = unitName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getDetail() {
+        return detail;
+    }
+
+    public void setDetail(String detail) {
+        this.detail = detail;
+    }
+
+    public String getVideoUrl() {
+        return videoUrl;
+    }
+
+    public void setVideoUrl(String videoUrl) {
+        this.videoUrl = videoUrl;
+    }
+
+    public List<ReviewDTO> getReviews() {
+        return reviews;
+    }
+
+    public void setReviews(List<ReviewDTO> reviews) {
+        this.reviews = reviews;
+    }
+
+    public Map<Integer, Integer> getRatingBreakdown() {
+        return ratingBreakdown;
+    }
+
+    public void setRatingBreakdown(Map<Integer, Integer> ratingBreakdown) {
+        this.ratingBreakdown = ratingBreakdown;
+    }
+
+    public List<ProductDTO> getRelatedProducts() {
+        return relatedProducts;
+    }
+
+    public void setRelatedProducts(List<ProductDTO> relatedProducts) {
+        this.relatedProducts = relatedProducts;
+    }
 }
-
