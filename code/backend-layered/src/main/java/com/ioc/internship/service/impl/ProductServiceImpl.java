@@ -78,7 +78,7 @@ public class ProductServiceImpl implements ProductService {
         Pageable limit8 = PageRequest.of(0, 8);
 
         List<ProductDTO> flashSales = productRepository.findFlashSales(LocalDateTime.now(), limit8)
-                .stream().map(this::mapToDTO).collect(Collectors.toList());
+                .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setFlashSale(flashSales);
 
         List<ProductDTO> hotDeals = productRepository.findHotDeals(limit8)
