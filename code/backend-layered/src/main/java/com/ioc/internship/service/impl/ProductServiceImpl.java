@@ -166,6 +166,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    public List<UnitDTO> getUnits() {
+        return unitRepository.findAll().stream()
+                .map(u -> new UnitDTO(u.getIdUnit(), u.getName()))
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<String> getBrands() {
         return productRepository.findDistinctBrands();
     }
@@ -334,7 +341,12 @@ public class ProductServiceImpl implements ProductService {
 
         // Deep data fields
         dto.setOrigin(product.getOrigin());
-        dto.setUnitName(product.getUnit() != null ? product.getUnit().getName() : "Hộp");
+        if (product.getUnit() != null) {
+            dto.setUnitId(product.getUnit().getIdUnit());
+            dto.setUnitName(product.getUnit().getName());
+        } else {
+            dto.setUnitName("Hộp");
+        }
         dto.setDescription(product.getDescription());
         dto.setDetail(product.getDetail());
         dto.setVideoUrl(product.getVideoUrl());

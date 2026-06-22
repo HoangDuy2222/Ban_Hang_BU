@@ -29,6 +29,11 @@ export interface Review {
   isEditable?: boolean;
 }
 
+export interface Unit {
+  id: number;
+  name: string;
+}
+
 export interface Product {
   id: number;
   slug: string;
@@ -56,6 +61,7 @@ export interface Product {
   
   // New detail fields
   origin?: string;
+  unitId?: number;
   unitName?: string;
   description?: string;
   detail?: string;

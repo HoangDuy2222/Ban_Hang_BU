@@ -19,6 +19,8 @@ public interface ProductService {
 
     List<CategoryDTO> getCategories();
 
+    List<com.ioc.internship.dto.UnitDTO> getUnits();
+
     CategoryDTO createCategory(com.ioc.internship.dto.CategoryRequestDTO requestDTO, Long userId);
 
     CategoryDTO updateCategory(Long id, com.ioc.internship.dto.CategoryRequestDTO requestDTO, Long userId);

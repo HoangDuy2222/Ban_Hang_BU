@@ -60,6 +60,11 @@ export const productService = {
     return parseJson<string[]>(res);
   },
 
+  async getUnits(): Promise<import('@/types/product').Unit[]> {
+    const res = await fetch(`${getBaseUrl()}/api/v1/products/units`, { cache: 'no-store' });
+    return parseJson<import('@/types/product').Unit[]>(res);
+  },
+
   async getProducts(params?: {
     page?: number;
     pageSize?: number;

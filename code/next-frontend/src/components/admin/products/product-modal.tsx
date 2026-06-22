@@ -14,15 +14,17 @@ interface ProductModalProps {
   onSave: (data: Record<string, unknown>) => Promise<void>;
   product?: Product | null;
   categories: Category[];
+  units?: import('@/types/product').Unit[];
 }
 
-export default function ProductModal({ isOpen, onClose, onSave, product, categories }: ProductModalProps) {
+export default function ProductModal({ isOpen, onClose, onSave, product, categories, units = [] }: ProductModalProps) {
   const { message } = App.useApp();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     sku: '',
     categoryId: '',
+    unitId: '',
     brand: '',
     origin: '',
     price: 0,
@@ -50,6 +52,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
         name: product.name || '',
         sku: product.sku || '',
         categoryId: product.categoryId?.toString() || '',
+        unitId: product.unitId?.toString() || '',
         brand: product.brand || '',
         origin: product.origin || '',
         price: product.price || 0,
@@ -78,6 +81,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
         name: '',
         sku: '',
         categoryId: '',
+        unitId: '',
         brand: '',
         origin: '',
         price: 0,
@@ -121,6 +125,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
       const payload = {
         ...formData,
         categoryId: formData.categoryId ? Number(formData.categoryId) : null,
+        unitId: formData.unitId ? Number(formData.unitId) : null,
         price: Number(formData.price),
         quantity: Number(formData.quantity),
         importPrice: formData.importPrice ? Number(formData.importPrice) : null,
@@ -222,6 +227,20 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
             />
           </div>
         )}
+
+        <div className="col-span-1">
+          <label className="block text-sm font-medium mb-1">Đơn vị tính</label>
+          <Select
+            value={formData.unitId || undefined}
+            onChange={(val) => handleSelectChange('unitId', val)}
+            className="w-full"
+            placeholder="Chọn đơn vị tính..."
+            options={units.map(u => ({
+              value: u.id?.toString(),
+              label: u.name
+            }))}
+          />
+        </div>
 
         <div className="col-span-1">
           <label className="block text-sm font-medium mb-1">{APP_TEXT.ADMIN_PRODUCT.FORM_ORIGIN}</label>

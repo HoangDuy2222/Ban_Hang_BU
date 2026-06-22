@@ -43,6 +43,11 @@ public class ProductController {
         return ResponseEntity.ok(productService.getBrands());
     }
 
+    @GetMapping("/units")
+    public ResponseEntity<List<com.ioc.internship.dto.UnitDTO>> getUnits() {
+        return ResponseEntity.ok(productService.getUnits());
+    }
+
     @GetMapping("/origins")
     public ResponseEntity<List<String>> getOrigins() {
         return ResponseEntity.ok(productService.getOrigins());

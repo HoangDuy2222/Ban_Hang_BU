@@ -14,6 +14,7 @@ export default function AdminProductsPage() {
   const { message } = App.useApp();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [units, setUnits] = useState<import('@/types/product').Unit[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -49,17 +50,21 @@ export default function AdminProductsPage() {
     }
   };
 
-  const fetchCategories = async () => {
+  const fetchCategoriesAndUnits = async () => {
     try {
-      const cats = await productService.getCategories();
+      const [cats, uns] = await Promise.all([
+        productService.getCategories(),
+        productService.getUnits()
+      ]);
       setCategories(cats || []);
+      setUnits(uns || []);
     } catch (error) {
       message.error(APP_TEXT.ADMIN_CATEGORY.FETCH_ERROR);
     }
   };
 
   useEffect(() => {
-    fetchCategories();
+    fetchCategoriesAndUnits();
   }, []);
 
   useEffect(() => {
@@ -194,12 +199,13 @@ export default function AdminProductsPage() {
         onSave={handleSaveProduct}
         product={editingProduct}
         categories={categories}
+        units={units}
       />
 
       <CategoryManagerModal
         open={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
-        onCategoriesUpdated={fetchCategories}
+        onCategoriesUpdated={fetchCategoriesAndUnits}
       />
     </div>
   );

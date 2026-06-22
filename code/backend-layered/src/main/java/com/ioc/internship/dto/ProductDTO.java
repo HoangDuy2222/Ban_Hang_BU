@@ -30,6 +30,7 @@ public class ProductDTO {
     // Additional fields for detail page
     private List<String> imageUrls;
     private String origin;
+    private Long unitId;
     private String unitName;
     private String description;
     private String detail;
@@ -220,6 +221,14 @@ public class ProductDTO {
 
     public void setOrigin(String origin) {
         this.origin = origin;
+    }
+
+    public Long getUnitId() {
+        return unitId;
+    }
+
+    public void setUnitId(Long unitId) {
+        this.unitId = unitId;
     }
 
     public String getUnitName() {

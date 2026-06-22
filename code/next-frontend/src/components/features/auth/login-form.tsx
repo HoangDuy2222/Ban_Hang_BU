@@ -32,9 +32,10 @@ export const LoginForm: React.FC = () => {
       } else {
         router.push('/');
       }
-    } catch (error) {
-      console.error(APP_TEXT.AUTH.LOGIN_ERROR, error);
-      messageApi.error(APP_TEXT.AUTH.LOGIN_NULL);
+    } catch (error: any) {
+      console.error(APP_TEXT.AUTH.LOGIN_ERROR, error.response?.data || error.message);
+      const errorMsg = error.response?.data?.message || APP_TEXT.AUTH.LOGIN_NULL;
+      messageApi.error(errorMsg);
     } finally {
       setLoading(false);
     }
