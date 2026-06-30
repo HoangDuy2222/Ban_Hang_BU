@@ -7,6 +7,7 @@ import com.ioc.internship.dto.request.UserRegisterSdi;
 import com.ioc.internship.service.UserService;
 import com.ioc.internship.dto.response.UserLoginSdo;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,12 @@ import java.util.Map;
 @RequestMapping(value = "/users")
 public class AuthController {
     private final UserService userService;
+
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
+
+    @Value("${app.cookie.sameSite:Lax}")
+    private String cookieSameSite;
 
     public AuthController(UserService userService) {
         this.userService = userService;
@@ -104,10 +111,10 @@ public class AuthController {
         try {
             ResponseCookie cookie = ResponseCookie.from("pharmaflow_token", "")
                     .httpOnly(true)
-                    .secure(false) // Set to true if deploying with HTTPS
+                    .secure(cookieSecure)
                     .path("/")
                     .maxAge(0) // Clear cookie immediately
-                    .sameSite("Lax")
+                    .sameSite(cookieSameSite)
                     .build();
             response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
             return ResponseEntity.ok(Map.of(SystemConstants.KEY_MESSAGE, "Logout successfully"));
@@ -119,10 +126,10 @@ public class AuthController {
     private void setTokenCookie(HttpServletResponse response, String token) {
         ResponseCookie cookie = ResponseCookie.from("pharmaflow_token", token)
                 .httpOnly(true)
-                .secure(false) // Set to true if deploying with HTTPS
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(24 * 60 * 60) // 24 hours
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }

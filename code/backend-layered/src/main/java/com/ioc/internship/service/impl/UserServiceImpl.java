@@ -17,6 +17,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +26,10 @@ import java.util.UUID;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    @Value("${app.frontend.url}")
+    private String frontendUrl;
+
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
     private final AuthenticationManager authenticationManager;
@@ -152,7 +157,7 @@ public class UserServiceImpl implements UserService {
                 TextBundle.getText("log.reset.token") + email + TextBundle.getText("log.reset.token.is") + token);
 
         try {
-            String resetUrl = SystemConstants.CORS_ALLOWED_ORIGIN_NEXT + "/reset-password?token=" + token;
+            String resetUrl = frontendUrl + "/reset-password?token=" + token;
             SimpleMailMessage message = new SimpleMailMessage();
             message.setTo(email);
             message.setSubject(TextBundle.getText("email.subject.reset"));

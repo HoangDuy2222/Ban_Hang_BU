@@ -17,15 +17,21 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.List;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Value("${app.cors.allowed-origins}")
+    private List<String> allowedOrigins;
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
@@ -84,8 +90,11 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.addAllowedOrigin(SystemConstants.CORS_ALLOWED_ORIGIN_NEXT);
-        corsConfiguration.addAllowedOrigin(SystemConstants.CORS_ALLOWED_ORIGIN_VITE);
+        if (allowedOrigins != null) {
+            for (String origin : allowedOrigins) {
+                corsConfiguration.addAllowedOrigin(origin.trim());
+            }
+        }
         corsConfiguration.addAllowedHeader(SystemConstants.CORS_ALLOWED_WILDCARD);
         corsConfiguration.addAllowedMethod(SystemConstants.CORS_ALLOWED_WILDCARD);
         corsConfiguration.setAllowCredentials(true);
