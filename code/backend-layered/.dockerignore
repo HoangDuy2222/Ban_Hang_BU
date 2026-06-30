@@ -1,0 +1,25 @@
+# Ignore local build artifacts
+target/
+*.jar
+*.war
+
+# Ignore IDE files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Ignore logs and system files
+*.log
+.DS_Store
+Thumbs.db
+
+# Ignore Git files
+.git/
+.gitignore
+
+# Ignore Docker files inside build context
+Dockerfile
+.dockerignore
+docker-compose*.yml
