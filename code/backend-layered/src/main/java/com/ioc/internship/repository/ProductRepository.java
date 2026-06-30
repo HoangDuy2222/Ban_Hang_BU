@@ -20,6 +20,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p.category.idCategory, COUNT(p) FROM Product p GROUP BY p.category.idCategory")
     List<Object[]> countProductsByCategory();
 
+    @Query("SELECT p.unit.idUnit, COUNT(p) FROM Product p WHERE p.unit IS NOT NULL GROUP BY p.unit.idUnit")
+    List<Object[]> countProductsByUnit();
+
     @Query("SELECT DISTINCT p.origin FROM Product p WHERE p.origin IS NOT NULL AND TRIM(p.origin) != '' ORDER BY p.origin")
     List<String> findDistinctOrigins();
 
@@ -111,4 +114,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("SELECT p FROM Product p WHERE p.promotion IS NULL OR (:promotionId IS NOT NULL AND p.promotion.idPromotion = :promotionId)")
     List<Product> findProductsAvailableForPromotion(@Param("promotionId") Long promotionId);
+
+    boolean existsByUnit_IdUnit(Long unitId);
 }

@@ -8,6 +8,7 @@ import { Button } from 'antd';
 import type { Product } from '@/types/product';
 import { APP_TEXT } from '@/constants/text';
 import { discountPercent, formatVnd, productHref } from '@/utils/format';
+import { ASSETS } from '@/constants/assets';
 import { ratingSummary } from '@/utils/text-utils';
 
 interface ProductCardProps {
@@ -36,11 +37,11 @@ export function ProductCard({
   };
 
   return (
-    <article className="flex flex-col h-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden hover:shadow-md transition-all group duration-200">
+    <article className="flex flex-col h-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-2 hover:border-primary/50 transform transition-all group duration-300 z-10 hover:z-20 relative">
       <Link href={productHref(product.slug)} className="block">
         <div className="relative aspect-[4/3] w-full bg-surface-container overflow-hidden">
           <Image
-            src={product.imageUrl || '/img/logo.png'}
+            src={product.imageUrl || ASSETS.LOGO}
             alt={product.name}
             fill
             sizes={imageSizes}

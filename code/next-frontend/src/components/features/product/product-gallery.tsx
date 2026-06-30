@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ASSETS } from '@/constants/assets';
 import Image from 'next/image';
 import { ZoomIn, PlayCircle } from 'lucide-react';
 
@@ -50,14 +51,14 @@ export const ProductGallery = ({ imageUrls = [], videoUrl }: ProductGalleryProps
       mediaList.push({
         type: 'video',
         url: tiktokId ? `https://www.tiktok.com/embed/v2/${tiktokId}` : videoUrl,
-        thumbnail: '/img/logo.png', // Generic fallback thumbnail
+        thumbnail: ASSETS.LOGO, // Generic fallback thumbnail
       });
     } else {
       // Generic video (mp4, Vimeo, etc)
       mediaList.push({
         type: 'video',
         url: videoUrl,
-        thumbnail: '/img/logo.png', // Generic fallback thumbnail
+        thumbnail: ASSETS.LOGO, // Generic fallback thumbnail
       });
     }
   }

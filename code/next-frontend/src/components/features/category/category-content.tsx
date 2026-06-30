@@ -14,6 +14,7 @@ import { normalizeSlug } from '@/utils/text-utils';
 import { User } from '@/types/auth';
 import { authService } from '@/services/auth-service';
 import { ROUTES } from '@/constants/routes';
+import { ASSETS } from '@/constants/assets';
 import { cartService } from '@/services/cart-service';
 import { addedToCart } from '@/utils/text-utils';
 
@@ -199,8 +200,8 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
           {/* LEFT SIDEBAR */}
           <aside className="flex flex-col gap-6 md:col-span-1">
             {/* Categories */}
-            <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-outline-variant/40 flex items-center gap-2">
+            <div className="bg-surface-container-lowest/80 backdrop-blur-xl rounded-3xl border border-outline-variant/40 shadow-xl overflow-hidden transition-all hover:shadow-2xl">
+              <div className="bg-gradient-to-r from-surface-container-low to-surface-container-lowest p-5 border-b border-outline-variant/40 flex items-center gap-2">
                 <List className="w-5 h-5 text-primary" />
                 <h2 className="font-bold text-on-surface text-lg">{APP_TEXT.CATEGORY.TITLE}</h2>
               </div>
@@ -213,10 +214,10 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                       <li key={cat.id}>
                         <button
                           onClick={() => handleCategoryClick(cat.id)}
-                          className={`w-full flex items-center justify-between px-4 py-3 text-sm font-semibold transition-all duration-300 rounded-xl ${
+                          className={`w-full flex items-center justify-between px-4 py-3 text-sm font-semibold transition-all duration-300 rounded-2xl ${
                             isActive
-                              ? 'bg-primary/10 text-primary border border-primary/20 shadow-sm'
-                              : 'text-on-surface hover:bg-surface-container hover:text-primary border border-transparent'
+                              ? 'bg-primary/10 text-primary shadow-sm'
+                              : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary'
                           }`}
                         >
                           <span className="truncate">{cat.name}</span>
@@ -229,8 +230,8 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
             </div>
 
             {/* Filters */}
-            <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden p-4">
-              <div className="flex items-center gap-2 mb-4">
+            <div className="bg-surface-container-lowest/80 backdrop-blur-xl rounded-3xl border border-outline-variant/40 shadow-xl p-5">
+              <div className="flex items-center gap-2 mb-6">
                 <Filter className="w-5 h-5 text-primary" />
                 <h2 className="font-bold text-primary text-lg">{APP_TEXT.CATEGORY.FILTER_TITLE}</h2>
               </div>
@@ -258,8 +259,8 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                   </div>
 
                   <div className="pt-2">
-                    <span className="text-xs text-on-surface mb-1 block">{APP_TEXT.CATEGORY.CUSTOM_PRICE_TITLE}</span>
-                    <div className="flex items-center gap-2">
+                    <span className="text-xs text-on-surface-variant font-medium mb-2 block">{APP_TEXT.CATEGORY.CUSTOM_PRICE_TITLE}</span>
+                    <div className="flex flex-col gap-2">
                       <InputNumber
                         min={0}
                         placeholder={APP_TEXT.CATEGORY.PRICE_FROM}
@@ -268,9 +269,8 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                           setPendingCustomMin(val);
                           setPendingPrice(null);
                         }}
-                        className="w-full"
+                        className="w-full !rounded-xl !h-10 flex items-center"
                       />
-                      <span className="text-outline">-</span>
                       <InputNumber
                         min={0}
                         placeholder={APP_TEXT.CATEGORY.PRICE_TO}
@@ -279,7 +279,7 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
                           setPendingCustomMax(val);
                           setPendingPrice(null);
                         }}
-                        className="w-full"
+                        className="w-full !rounded-xl !h-10 flex items-center"
                       />
                     </div>
                   </div>
@@ -311,20 +311,18 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
               </div>
 
               {/* Action buttons */}
-              <div className="flex flex-col gap-2 mt-6 pt-4 border-t border-outline-variant/40">
+              <div className="flex flex-col gap-3 mt-8 pt-6 border-t border-outline-variant/40">
                 <Button
-                  type="primary"
-                  disabled={!hasChanges}
                   onClick={handleApplyFilter}
-                  className="w-full font-semibold rounded-lg"
+                  disabled={!hasChanges}
+                  className="w-full h-12 !rounded-full !text-sm !font-bold flex items-center justify-center !border-none !text-on-primary hover:!text-white !bg-gradient-to-r from-primary to-secondary hover:opacity-90 shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-300 disabled:!bg-none disabled:!bg-surface-container disabled:!text-on-surface-variant disabled:!shadow-none"
                 >
                   {APP_TEXT.CATEGORY.APPLY_FILTER}
                 </Button>
                 {(appliedPrice || appliedBrands.length > 0 || appliedCustomMin !== null || appliedCustomMax !== null) && (
                   <Button
-                    type="text"
                     onClick={handleResetFilter}
-                    className="w-full text-outline hover:text-error! font-medium"
+                    className="w-full h-10 !rounded-full !text-sm !font-bold flex items-center justify-center !border-none !bg-error/10 !text-error hover:!bg-error/20 hover:-translate-y-0.5 transition-all shadow-sm"
                   >
                     {APP_TEXT.CATEGORY.RESET_FILTER}
                   </Button>
@@ -339,7 +337,7 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
             {/* Hero Banner */}
             <div className="relative w-full rounded-2xl overflow-hidden shadow-md aspect-[21/9] sm:aspect-[4/1] bg-surface-container">
               <Image
-                src={'/img/bg2.png'}
+                src={ASSETS.BG_CATEGORY}
                 alt={APP_TEXT.CATEGORY.BANNER_ALT}
                 fill
                 className="object-cover hover:scale-105 transition-transform duration-500"
@@ -349,36 +347,35 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
 
             {/* Sub-categories row */}
             {subcategories.length > 0 && (
-              <div className="flex items-center gap-4 overflow-x-auto pb-2 snap-x hide-scrollbar">
+              <div className="flex items-center gap-4 overflow-x-auto pt-2 pb-4 snap-x hide-scrollbar">
                 {subcategories.map((sub) => {
                   const isSubActive = activeCategoryId === sub.id;
                   return (
-                    <button
+                    <Button
                       key={sub.id}
+                      type="text"
                       onClick={() => handleCategoryClick(sub.id)}
-                      className={`group flex flex-col items-center justify-center p-4 min-w-[120px] rounded-2xl transition-all duration-300 cursor-pointer snap-start ${
+                      className={`group flex flex-col items-center justify-center !p-4 !h-auto min-w-[120px] !rounded-3xl transition-all duration-300 snap-start backdrop-blur-xl ${
                         isSubActive 
-                          ? 'bg-primary/10 border border-primary/30 shadow-sm' 
-                          : 'bg-surface-container-lowest border border-outline-variant/30 hover:border-primary/40 hover:shadow-md hover:-translate-y-1'
+                          ? '!bg-primary/10 !border !border-primary/30 shadow-md' 
+                          : '!bg-surface-container-lowest/80 !border !border-outline-variant/30 hover:!border-primary/40 hover:-translate-y-1'
                       }`}
                     >
-                      <div className={`relative w-14 h-14 mb-3 rounded-2xl p-2.5 flex items-center justify-center transition-colors duration-300 ${
-                        isSubActive ? 'bg-on-primary shadow-sm' : 'bg-surface-container group-hover:bg-primary/5'
-                      }`}>
+                      <div className="relative w-20 h-20 mb-3 flex items-center justify-center transition-all duration-300 overflow-hidden bg-transparent">
                         <Image
-                          src={sub.image?.trim() || '/img/logo.png'}
+                          src={sub.image?.trim() || ASSETS.LOGO}
                           alt={sub.name}
                           fill
-                          className="object-contain p-2"
+                          className="object-contain p-1"
                           unoptimized
                         />
                       </div>
-                      <span className={`text-xs font-bold text-center line-clamp-2 transition-colors duration-300 ${
-                        isSubActive ? 'text-primary' : 'text-on-surface group-hover:text-primary'
+                      <span className={`text-sm font-bold text-center line-clamp-2 transition-colors duration-300 ${
+                        isSubActive ? 'text-primary' : 'text-on-surface-variant group-hover:text-primary'
                       }`}>
                         {sub.name}
                       </span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -392,8 +389,11 @@ export const CategoryContent = ({ slugs }: { slugs?: string[] }) => {
             ) : error ? (
               <Alert type="error" title={error} showIcon className="bg-error-container text-error border-error" />
             ) : products.length === 0 ? (
-              <div className="py-20 text-center text-on-surface-variant font-medium">
-                {APP_TEXT.CATEGORY.EMPTY_PRODUCTS}
+              <div className="bg-surface-container-lowest/80 backdrop-blur-xl rounded-3xl p-16 text-center shadow-xl border border-outline-variant/30 flex flex-col items-center justify-center min-h-[300px]">
+                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                  <Filter className="w-10 h-10 text-primary" />
+                </div>
+                <p className="text-on-surface-variant font-medium text-lg">{APP_TEXT.CATEGORY.EMPTY_PRODUCTS}</p>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">

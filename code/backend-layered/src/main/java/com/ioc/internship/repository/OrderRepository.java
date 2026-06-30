@@ -35,4 +35,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(o) FROM Order o WHERE o.discountPrice > 0 AND o.status != 5")
     long countOrdersWithDiscount();
+
+    List<Order> findByStatusNotOrderByCreateDateDesc(
+            Integer status,
+            org.springframework.data.domain.Pageable pageable);
+
+    List<Order> findByCreateDateBetweenAndStatusNot(
+            java.time.LocalDateTime start,
+            java.time.LocalDateTime end,
+            Integer status);
 }

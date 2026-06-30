@@ -38,6 +38,12 @@ spring:
     basename: text/messages
     encoding: UTF-8
 
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000
+
 server:
   port: 8081
 
@@ -45,6 +51,10 @@ app:
   jwtSecret: ${JWT_SECRET:PharmaFlowSuperSecretKeyForJwtGenerationWith512BitsSecurityLength}
   jwtExpirationMs: ${JWT_EXPIRATION_MS:86400000}
 
+gemini:
+  api-key: ${GEMINI_API_KEY:AQ.Ab8RN6Ie2c6Zx9LUyfpMXIePeQHcvrv2X5G45Q4SDuYKUAWF2g}
+  model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
+#https://ai.google.dev/gemini-api/docs/interactions-overview?hl=vi
 vnpay:
   tmnCode: F8BZWS1M
   hashSecret: 4TW07TJTIIVP77JS9N8QI5XH0SIIA6Q5

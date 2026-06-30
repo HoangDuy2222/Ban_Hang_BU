@@ -17,16 +17,29 @@ interface ProductInfoProps {
 }
 
 export const ProductInfo = ({ product }: ProductInfoProps) => {
+  const [mounted, setMounted] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [messageApi, contextHolder] = message.useMessage();
   const router = useRouter();
   const [quantity, setQuantity] = useState<number>(1);
 
   useEffect(() => {
+    setMounted(true);
     void Promise.resolve().then(() => {
       setUser(authService.getUser());
     });
   }, []);
+
+  if (!mounted) {
+    return (
+      <div className="lg:col-span-5 flex flex-col gap-lg animate-pulse">
+        <div className="h-6 bg-surface-container rounded w-1/4" />
+        <div className="h-10 bg-surface-container rounded w-3/4" />
+        <div className="h-4 bg-surface-container rounded w-1/2" />
+        <div className="h-48 bg-surface-container rounded-xl w-full" />
+      </div>
+    );
+  }
 
   // Price calculation based on tiers
   const getAppliedPrice = () => {
@@ -63,7 +76,14 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
   };
 
   const handleChatSupport = () => {
-    messageApi.info(APP_TEXT.PRODUCT.CHAT_CONNECTING);
+    const detail = {
+      id: product.id,
+      name: product.name,
+      sku: product.sku || '',
+      price: product.promotionPrice ?? product.price,
+      imageUrl: product.imageUrls && product.imageUrls.length > 0 ? product.imageUrls[0] : ''
+    };
+    window.dispatchEvent(new CustomEvent('pharmaflow_trigger_chat_product', { detail }));
   };
 
   return (

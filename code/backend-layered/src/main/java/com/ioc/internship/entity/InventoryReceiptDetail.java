@@ -29,6 +29,9 @@ public class InventoryReceiptDetail {
     @Column(name = "total_value", nullable = false)
     private BigDecimal totalValue;
 
+    @Column(name = "note")
+    private String note;
+
     public Long getIdReceiptDetail() { return idReceiptDetail; }
     public void setIdReceiptDetail(Long idReceiptDetail) { this.idReceiptDetail = idReceiptDetail; }
 
@@ -46,4 +49,7 @@ public class InventoryReceiptDetail {
 
     public BigDecimal getTotalValue() { return totalValue; }
     public void setTotalValue(BigDecimal totalValue) { this.totalValue = totalValue; }
+
+    public String getNote() { return note; }
+    public void setNote(String note) { this.note = note; }
 }

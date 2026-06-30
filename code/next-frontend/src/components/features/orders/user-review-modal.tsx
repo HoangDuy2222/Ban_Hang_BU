@@ -3,6 +3,8 @@
 import React, { useEffect } from 'react';
 import { Modal, Form, Input, App, Rate, Button } from 'antd';
 import { APP_TEXT } from '@/constants/text';
+import { userReviewSchema } from '@/schemas/review';
+import { createZodRule } from '@/utils/validation';
 import { userReviewService, CreateReviewRequestDTO } from '@/services/user/review.service';
 import { ReviewDTO } from '@/services/admin/review-service';
 
@@ -61,7 +63,7 @@ export default function UserReviewModal({
       onSuccess();
     } catch (error: unknown) {
       const err = error as Error;
-      message.error(err.message || APP_TEXT.ORDER.RATING_ERROR);
+      message.error(err.message || t.SUBMIT_ERROR);
     }
   };
 
@@ -94,7 +96,8 @@ export default function UserReviewModal({
           <Form.Item
             name="star"
             label={<span className="font-bold">{t.FORM_STAR}</span>}
-            rules={[{ required: true, message: t.VAL_STAR_REQ }]}
+            required
+            rules={[createZodRule(userReviewSchema, form, 'star')]}
             className="text-center"
           >
             <Rate className="text-2xl" />
@@ -103,7 +106,8 @@ export default function UserReviewModal({
           <Form.Item
             name="comment"
             label={<span className="font-bold">{t.FORM_COMMENT}</span>}
-            rules={[{ required: true, message: t.VAL_COMMENT_REQ }]}
+            required
+            rules={[createZodRule(userReviewSchema, form, 'comment')]}
           >
             <Input.TextArea
               rows={4}

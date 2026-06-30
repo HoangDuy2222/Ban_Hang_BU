@@ -30,7 +30,21 @@ export interface ImportStockRequest {
   productId: number;
   quantity: number;
   importPrice: number;
+  sellingPrice?: number;
   note?: string;
+}
+
+export interface BulkImportItem {
+  productId: number;
+  quantity: number;
+  importPrice: number;
+  sellingPrice?: number;
+  note?: string;
+}
+
+export interface BulkImportRequest {
+  note?: string;
+  items: BulkImportItem[];
 }
 
 export const inventoryService = {
@@ -70,6 +84,33 @@ export const inventoryService = {
   },
 
   addStock: async (data: ImportStockRequest): Promise<void> => {
-    await axiosClient.post('/api/v1/admin/inventory/import', data);
+    const { sellingPrice, ...stockData } = data;
+    await axiosClient.post('/api/v1/admin/inventory/import', stockData);
+    if (sellingPrice && sellingPrice > 0) {
+      await axiosClient.patch(`/api/v1/products/${data.productId}/selling-price`, { sellingPrice });
+    }
+  },
+
+  addStockBulk: async (data: BulkImportRequest): Promise<void> => {
+    await axiosClient.post('/api/v1/admin/inventory/import-bulk', data);
+  },
+
+  getReceiptDetails: async (id: number): Promise<any> => {
+    const response = await axiosClient.get(`/api/v1/admin/inventory/receipts/${id}`);
+    return response.data;
+  },
+
+  getReceiptsReport: async (startDate: string, endDate: string): Promise<any[]> => {
+    const response = await axiosClient.get('/api/v1/admin/inventory/export/receipts', {
+      params: { startDate, endDate }
+    });
+    return response.data;
+  },
+
+  getExportsReport: async (startDate: string, endDate: string): Promise<any[]> => {
+    const response = await axiosClient.get('/api/v1/admin/inventory/export/exports', {
+      params: { startDate, endDate }
+    });
+    return response.data;
   }
 };

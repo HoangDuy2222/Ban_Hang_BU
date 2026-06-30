@@ -9,6 +9,7 @@ import { ProductReviews } from '@/components/features/product/product-reviews';
 import { RelatedProducts } from '@/components/features/product/related-products';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES } from '@/constants/routes';
+import { ASSETS } from '@/constants/assets';
 import { productService } from '@/services/product-service';
 import { normalizeSlug } from '@/utils/text-utils';
 
@@ -53,7 +54,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {/* Gallery and Purchase Info */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-xl">
         {/* <ProductGallery imageUrls={product.imageUrls ?? []} /> */}
-        <ProductGallery imageUrls={product.imageUrls?.length ? product.imageUrls : ['/img/logo.png']} videoUrl={product.videoUrl} />
+        <ProductGallery imageUrls={product.imageUrls?.length ? product.imageUrls : [ASSETS.LOGO]} videoUrl={product.videoUrl} />
         <ProductInfo product={product} />
       </div>
 

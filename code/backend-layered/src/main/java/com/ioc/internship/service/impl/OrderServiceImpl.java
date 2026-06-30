@@ -61,7 +61,7 @@ public class OrderServiceImpl implements OrderService {
 
         List<CartItem> cartItems = cart.getCartItems();
         if (cartItems == null || cartItems.isEmpty()) {
-            throw new RuntimeException("Giỏ hàng của bạn đang trống");
+            throw new RuntimeException(TextBundle.getText("err.cart.empty"));
         }
 
         // Lọc các sản phẩm được tích chọn thanh toán nếu có truyền cartItemIds
@@ -72,7 +72,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         if (cartItems.isEmpty()) {
-            throw new RuntimeException("Vui lòng chọn sản phẩm cần thanh toán");
+            throw new RuntimeException(TextBundle.getText("err.checkout.select.required"));
         }
 
         // 1. Lưu địa chỉ giao hàng
@@ -97,7 +97,7 @@ public class OrderServiceImpl implements OrderService {
             
             if (product.getQuantity() != null) {
                 if (product.getQuantity() < item.getQuantity()) {
-                    throw new RuntimeException("Sản phẩm " + product.getName() + " không đủ số lượng trong kho");
+                    throw new RuntimeException(java.text.MessageFormat.format(TextBundle.getText("err.product.out.of.stock"), product.getName()));
                 }
                 product.setQuantity(product.getQuantity() - item.getQuantity());
                 productRepository.save(product);
@@ -190,14 +190,14 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderDto cancelOrder(String username, Long orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.order.not.found")));
 
         if (!order.getUser().getEmail().equals(username)) {
-            throw new RuntimeException("Bạn không có quyền thực hiện hành động này");
+            throw new RuntimeException(TextBundle.getText("err.order.cancel.unauthorized"));
         }
 
         if (order.getStatus() != 1) {
-            throw new RuntimeException("Chỉ có thể hủy đơn hàng ở trạng thái Chờ xác nhận");
+            throw new RuntimeException(TextBundle.getText("err.order.cancel.only.pending"));
         }
 
         order.setStatus(5); // 5: Cancelled (Đã hủy)
@@ -230,9 +230,9 @@ public class OrderServiceImpl implements OrderService {
             helper.setText(htmlContent, true);
             
             mailSender.send(message);
-            System.out.println("Đã gửi email xác nhận đơn hàng thành công đến: " + recipientEmail);
+            System.out.println(TextBundle.getText("log.order.email.success") + recipientEmail);
         } catch (Exception e) {
-            System.err.println("Lỗi gửi email xác nhận đơn hàng: " + e.getMessage());
+            System.err.println(TextBundle.getText("log.order.email.error") + e.getMessage());
         }
     }
 
@@ -390,21 +390,21 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderDto updateOrderStatus(Long orderId, Integer newStatus) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.order.not.found")));
                 
         int currentStatus = order.getStatus();
         
         // 1: Pending, 2: Processing, 3: Shipping, 4: Completed, 5: Cancelled
         if (currentStatus == 5) {
-            throw new RuntimeException("Không thể thay đổi trạng thái đơn hàng đã hủy");
+            throw new RuntimeException(TextBundle.getText("err.order.status.update.cancelled"));
         }
         if (currentStatus == 4) {
-            throw new RuntimeException("Không thể thay đổi trạng thái đơn hàng đã hoàn thành");
+            throw new RuntimeException(TextBundle.getText("err.order.status.update.completed"));
         }
         
         // Ensure sequential progression (1 -> 2 -> 3 -> 4)
         if (newStatus != currentStatus + 1) {
-            throw new RuntimeException("Việc chuyển trạng thái phải theo thứ tự tuần tự (1 -> 2 -> 3 -> 4). Trạng thái hiện tại: " + currentStatus + ", Trạng thái yêu cầu: " + newStatus);
+            throw new RuntimeException(java.text.MessageFormat.format(TextBundle.getText("err.order.status.update.sequence"), currentStatus, newStatus));
         }
 
         order.setStatus(newStatus);
@@ -418,10 +418,10 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderDto adminCancelOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.order.not.found")));
 
         if (order.getStatus() != 1) {
-            throw new RuntimeException("Chỉ có thể hủy đơn hàng ở trạng thái Chờ xác nhận (1)");
+            throw new RuntimeException(TextBundle.getText("err.order.cancel.only.pending"));
         }
 
         order.setStatus(5); // 5: Cancelled
@@ -438,6 +438,14 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
+        return mapToDto(order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderDto getOrderById(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.order.not.found")));
         return mapToDto(order);
     }
 }

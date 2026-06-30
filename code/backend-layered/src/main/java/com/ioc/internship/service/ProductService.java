@@ -21,6 +21,10 @@ public interface ProductService {
 
     List<com.ioc.internship.dto.UnitDTO> getUnits();
 
+    com.ioc.internship.dto.UnitDTO createUnit(String name);
+
+    void deleteUnit(Long id);
+
     CategoryDTO createCategory(com.ioc.internship.dto.CategoryRequestDTO requestDTO, Long userId);
 
     CategoryDTO updateCategory(Long id, com.ioc.internship.dto.CategoryRequestDTO requestDTO, Long userId);
@@ -34,4 +38,6 @@ public interface ProductService {
     ProductDTO updateProduct(Long id, com.ioc.internship.dto.ProductRequestDTO requestDTO, Long userId);
 
     void deleteProduct(Long id);
+
+    void updateSellingPrice(Long id, java.math.BigDecimal sellingPrice);
 }

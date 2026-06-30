@@ -38,7 +38,7 @@ export default function ProductTable({ products, onEdit, onDelete }: ProductTabl
       <table className="min-w-full divide-y divide-outline-variant">
         <thead className="bg-surface-container">
           <tr>
-            <th className="px-6 py-4 text-left text-xs font-bold text-on-surface-variant uppercase tracking-wider">{APP_TEXT.ADMIN_PRODUCT.TABLE_NAME_SKU}</th>
+            <th className="px-6 py-4 text-left text-xs font-bold text-on-surface-variant uppercase tracking-wider w-[250px]">{APP_TEXT.ADMIN_PRODUCT.TABLE_NAME_SKU}</th>
             <th className="px-6 py-4 text-left text-xs font-bold text-on-surface-variant uppercase tracking-wider">{APP_TEXT.ADMIN_PRODUCT.TABLE_CATEGORY}</th>
             <th className="px-6 py-4 text-left text-xs font-bold text-on-surface-variant uppercase tracking-wider">{APP_TEXT.ADMIN_PRODUCT.TABLE_PRICE}</th>
             <th className="px-6 py-4 text-left text-xs font-bold text-on-surface-variant uppercase tracking-wider">{APP_TEXT.ADMIN_PRODUCT.TABLE_STOCK}</th>
@@ -67,7 +67,7 @@ export default function ProductTable({ products, onEdit, onDelete }: ProductTabl
 
             return (
               <tr key={product.id} className="hover:bg-surface-container transition-colors">
-                <td className="px-6 py-5 whitespace-nowrap">
+                <td className="px-6 py-5 max-w-[250px] whitespace-normal">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 flex-shrink-0 border border-outline-variant rounded-md overflow-hidden bg-surface p-1">
                       {product.imageUrl ? (
@@ -76,9 +76,9 @@ export default function ProductTable({ products, onEdit, onDelete }: ProductTabl
                         <div className="w-full h-full flex items-center justify-center text-[10px] text-outline">No Img</div>
                       )}
                     </div>
-                    <div>
-                      <div className="text-sm font-bold text-on-surface">{product.name}</div>
-                      <div className="text-xs text-on-surface-variant mt-1">{product.sku}</div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-bold text-on-surface line-clamp-2" title={product.name}>{product.name}</div>
+                      <div className="text-xs text-on-surface-variant mt-1 truncate" title={product.sku}>{product.sku}</div>
                     </div>
                   </div>
                 </td>

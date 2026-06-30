@@ -22,4 +22,9 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, Long> 
     @Query("SELECT od FROM OrderDetail od WHERE od.order.status != 5 ORDER BY od.createDate DESC")
     org.springframework.data.domain.Page<OrderDetail> findRecentExports(
             org.springframework.data.domain.Pageable pageable);
+
+    @Query("SELECT od FROM OrderDetail od WHERE od.order.status != 5 AND od.createDate >= :startDate AND od.createDate <= :endDate ORDER BY od.createDate DESC")
+    List<OrderDetail> findExportsByDateRange(
+            @Param("startDate") java.time.LocalDateTime startDate,
+            @Param("endDate") java.time.LocalDateTime endDate);
 }

@@ -1,6 +1,7 @@
 package com.ioc.internship.service.impl;
 
 import com.ioc.internship.common.constants.SystemConstants;
+import com.ioc.internship.common.text.TextBundle;
 import com.ioc.internship.dto.request.CreateUserRequest;
 import com.ioc.internship.dto.request.UpdateUserRequest;
 import com.ioc.internship.dto.request.UpdateUserStatusRequest;
@@ -38,7 +39,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Override
     public UserManagementDto createUser(CreateUserRequest request) throws Exception {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new Exception("Email đã tồn tại trong hệ thống");
+            throw new Exception(TextBundle.getText("err.email.exists"));
         }
 
         User user = new User();
@@ -72,7 +73,7 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     public UserManagementDto updateUser(Long id, UpdateUserRequest request) throws Exception {
-        User user = userRepository.findById(id).orElseThrow(() -> new Exception("Không tìm thấy tài khoản"));
+        User user = userRepository.findById(id).orElseThrow(() -> new Exception(TextBundle.getText("err.user.not.found.general")));
         
         user.setFullName(request.getFullName());
         user.setGender(request.getGender());
@@ -102,14 +103,14 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     public void updateUserStatus(Long id, UpdateUserStatusRequest request) throws Exception {
-        User user = userRepository.findById(id).orElseThrow(() -> new Exception("Không tìm thấy tài khoản"));
+        User user = userRepository.findById(id).orElseThrow(() -> new Exception(TextBundle.getText("err.user.not.found.general")));
         user.setIsActive(request.getIsActive());
         userRepository.save(user);
     }
 
     @Override
     public void deleteUser(Long id) throws Exception {
-        User user = userRepository.findById(id).orElseThrow(() -> new Exception("Không tìm thấy tài khoản"));
+        User user = userRepository.findById(id).orElseThrow(() -> new Exception(TextBundle.getText("err.user.not.found.general")));
         // Check constraints logic could be added here if needed (e.g. check orders)
         userRepository.delete(user);
     }

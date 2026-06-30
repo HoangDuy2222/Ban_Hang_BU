@@ -102,6 +102,33 @@ export function AntdProvider({
             Input: {
               borderRadius: 4,
               controlHeightLG: 48,
+              colorBorder: 'var(--secondary-container)',
+              activeBorderColor: 'var(--primary)',
+              hoverBorderColor: 'var(--primary)',
+              colorError: 'var(--error)',
+              colorErrorBorder: 'var(--error)',
+
+            },
+            InputNumber: {
+              colorBorder: 'var(--secondary-container)',
+              activeBorderColor: 'var(--primary)',
+              hoverBorderColor: 'var(--primary)',
+              colorError: 'var(--error)',
+              colorErrorBorder: 'var(--error)',
+            },
+
+            DatePicker: {
+              colorBorder: 'var(--secondary-container)',
+              activeBorderColor: 'var(--primary)',
+              hoverBorderColor: 'var(--primary)',
+            },
+
+            Select: {
+              colorBorder: 'var(--secondary-container)',
+              activeBorderColor: 'var(--primary)',
+              hoverBorderColor: 'var(--primary)',
+              colorError: 'var(--error)',
+              colorErrorBorder: 'var(--error)',
             },
 
             Modal: {
@@ -119,14 +146,15 @@ export function AntdProvider({
             },
 
             Radio: {
-              colorPrimary: 'var(--primary)',
-              colorPrimaryHover: 'var(--on-primary-fixed-variant)',
+              colorPrimary: 'var(--secondary-container)',
+              colorPrimaryHover: 'var(--on-secondary-container)',
             },
 
             Checkbox: {
               colorPrimary: 'var(--primary)',
               colorPrimaryHover: 'var(--on-primary-fixed-variant)',
             },
+
 
             Table: {
               headerBg: 'var(--surface-container)',

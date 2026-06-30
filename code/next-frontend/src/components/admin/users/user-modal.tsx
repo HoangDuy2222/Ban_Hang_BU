@@ -2,8 +2,11 @@
 
 import React from 'react';
 import { Modal, Form, Input, Select, DatePicker, Button, App } from 'antd';
+import { User, Mail, Phone, Lock } from 'lucide-react';
 import { adminUserService, UserManagementDto } from '@/services/user-service';
 import { APP_TEXT } from '@/constants/text';
+import { userSchema } from '@/schemas/admin';
+import { createZodRule } from '@/utils/validation';
 import dayjs from 'dayjs';
 
 import type { Dayjs } from 'dayjs';
@@ -95,9 +98,10 @@ export default function UserModal({ open, editingUser, onCancel, onSuccess }: Us
           <Form.Item
             name="fullName"
             label={<span className="font-semibold text-on-surface">{t.FORM_FULLNAME}</span>}
-            rules={[{ required: true, message: t.VAL_FULLNAME_REQ }]}
+            rules={[createZodRule(userSchema, form, 'fullName')]}
+            required
           >
-            <Input placeholder={t.FORM_FULLNAME_PLACEHOLDER} className="rounded-lg hover:border-primary focus:border-primary" />
+            <Input prefix={<User className="w-4 h-4 text-outline mr-2" />} placeholder={t.FORM_FULLNAME_PLACEHOLDER} className="h-10 rounded-xl" />
           </Form.Item>
 
           <Form.Item
@@ -105,7 +109,7 @@ export default function UserModal({ open, editingUser, onCancel, onSuccess }: Us
             label={<span className="font-semibold text-on-surface">{t.FORM_DOB}</span>}
           >
             <DatePicker
-              className="w-full rounded-lg hover:border-primary focus:border-primary"
+              className="w-full h-10 rounded-xl"
               placeholder={t.FORM_DOB_PLACEHOLDER}
               format="DD/MM/YYYY"
             />
@@ -116,20 +120,22 @@ export default function UserModal({ open, editingUser, onCancel, onSuccess }: Us
           <Form.Item
             name="phone"
             label={<span className="font-semibold text-on-surface">{t.FORM_PHONE}</span>}
-            rules={[{ required: true, message: t.VAL_PHONE_REQ }]}
+            rules={[createZodRule(userSchema, form, 'phone')]}
+            required
           >
-            <Input placeholder={t.FORM_PHONE_PLACEHOLDER} className="rounded-lg hover:border-primary focus:border-primary" />
+            <Input prefix={<Phone className="w-4 h-4 text-outline mr-2" />} placeholder={t.FORM_PHONE_PLACEHOLDER} className="h-10 rounded-xl" />
           </Form.Item>
 
           <Form.Item
             name="gender"
             label={<span className="font-semibold text-on-surface">{t.FORM_GENDER}</span>}
-            rules={[{ required: true, message: t.VAL_GENDER_REQ }]}
+            rules={[createZodRule(userSchema, form, 'gender')]}
+            required
           >
-            <Select placeholder={t.FORM_GENDER_PLACEHOLDER}>
-              <Select.Option value="Nam">{tAuth.MALE}</Select.Option>
-              <Select.Option value="Nữ">{tAuth.FEMALE}</Select.Option>
-              <Select.Option value="Khác">{tAuth.OTHER}</Select.Option>
+            <Select placeholder={t.FORM_GENDER_PLACEHOLDER} className="h-10 *:rounded-xl">
+              <Select.Option value="male">{tAuth.MALE}</Select.Option>
+              <Select.Option value="female">{tAuth.FEMALE}</Select.Option>
+              <Select.Option value="other">{tAuth.OTHER}</Select.Option>
             </Select>
           </Form.Item>
         </div>
@@ -138,21 +144,32 @@ export default function UserModal({ open, editingUser, onCancel, onSuccess }: Us
           <Form.Item
             name="email"
             label={<span className="font-semibold text-on-surface">{t.FORM_EMAIL}</span>}
-            rules={[
-              { required: true, message: t.VAL_EMAIL_REQ },
-              { type: 'email', message: t.VAL_EMAIL_INV }
-            ]}
+            rules={[createZodRule(userSchema, form, 'email')]}
+            required
           >
-            <Input placeholder={t.FORM_EMAIL_PLACEHOLDER} className="rounded-lg hover:border-primary focus:border-primary" disabled={!!editingUser} />
+            <Input prefix={<Mail className="w-4 h-4 text-outline mr-2" />} placeholder={t.FORM_EMAIL_PLACEHOLDER} className="h-10 rounded-xl" disabled={!!editingUser} />
           </Form.Item>
 
           {!editingUser && (
             <Form.Item
               name="password"
               label={<span className="font-semibold text-on-surface">{t.FORM_PASSWORD}</span>}
-              rules={[{ required: true, message: t.VAL_PASS_REQ }, { min: 8, message: t.VAL_PASS_MIN }]}
+              rules={[
+                { required: true, message: t.VAL_PASS_REQ }, 
+                {
+                  validator: async (_, value) => {
+                    if (!value) return Promise.resolve();
+                    const result = userSchema.safeParse({ ...form.getFieldsValue(), password: value });
+                    if (!result.success) {
+                      const error = result.error.issues.find(issue => issue.path[0] === 'password');
+                      if (error) return Promise.reject(new Error(error.message));
+                    }
+                    return Promise.resolve();
+                  }
+                }
+              ]}
             >
-              <Input.Password placeholder={t.FORM_PASSWORD_PLACEHOLDER} className="rounded-lg hover:border-primary focus:border-primary" />
+              <Input.Password prefix={<Lock className="w-4 h-4 text-outline mr-2" />} placeholder={t.FORM_PASSWORD_PLACEHOLDER} className="h-10 rounded-xl" />
             </Form.Item>
           )}
         </div>
@@ -160,9 +177,22 @@ export default function UserModal({ open, editingUser, onCancel, onSuccess }: Us
         <Form.Item
           name="role"
           label={<span className="font-semibold text-on-surface">{t.FORM_ROLE}</span>}
-          rules={[{ required: true, message: t.VAL_ROLE_REQ }]}
+          rules={[
+            { required: true, message: t.VAL_ROLE_REQ },
+            {
+              validator: async (_, value) => {
+                if (!value) return Promise.resolve();
+                const result = userSchema.safeParse({ ...form.getFieldsValue(), role: value });
+                if (!result.success) {
+                  const error = result.error.issues.find(issue => issue.path[0] === 'role');
+                  if (error) return Promise.reject(new Error(error.message));
+                }
+                return Promise.resolve();
+              }
+            }
+          ]}
         >
-          <Select placeholder={t.FORM_ROLE_PLACEHOLDER}>
+          <Select placeholder={t.FORM_ROLE_PLACEHOLDER} className="h-10 *:rounded-xl">
             <Select.Option value="staff">{t.ROLE_OPTION_STAFF}</Select.Option>
             <Select.Option value="user">{t.ROLE_OPTION_USER}</Select.Option>
           </Select>

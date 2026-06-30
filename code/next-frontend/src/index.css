@@ -148,10 +148,20 @@
   ========================================= */
   --orange: #fa8c16;
   --success-green: #52c41a;
+
+  /* Background gradients */
+  --auth-hero-from: #002d6b;
+  --auth-hero-to: #3385ff;
+  
   --hero-from: #0b1e40;
   --hero-via: #1e4b8f;
   --hero-to: #2167dd;
   --light-blue: #eaeffa;
+
+  /* Floating chat button colors (Teal-to-Emerald gradient) */
+  --chat-btn-from: #10b981;
+  --chat-btn-via: #0d9488;
+  --chat-btn-to: #06b6d4;
 }
 
 /* =========================================
@@ -195,6 +205,8 @@
   /* Secondary */
   --color-secondary: var(--secondary);
   --color-on-secondary: var(--on-secondary);
+  --color-secondary-fixed: var(--secondary-fixed) ;
+  --color-secondary-fixed-dim: var(--secondary-fixed-dim); 
 
   --color-secondary-container: var(--secondary-container);
   --color-on-secondary-container: var(--on-secondary-container);
@@ -202,6 +214,8 @@
   /* Tertiary */
   --color-tertiary: var(--tertiary);
   --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-fixed: var(--tertiary-fixed) ;
+  --color-tertiary-fixed-dim: var(--tertiary-fixed-dim); 
 
   --color-tertiary-container: var(--tertiary-container);
   --color-on-tertiary-container: var(--on-tertiary-container);
@@ -243,6 +257,11 @@
   --color-hero-via: var(--hero-via);
   --color-hero-to: var(--hero-to);
   --color-light-blue: var(--light-blue);
+
+  /* Chat button color mappings */
+  --color-chat-btn-from: var(--chat-btn-from);
+  --color-chat-btn-via: var(--chat-btn-via);
+  --color-chat-btn-to: var(--chat-btn-to);
 }
 
 /* =========================================
@@ -361,4 +380,57 @@ div.ant-form-item-explain-error,
 .ant-select-item {
   color: var(--on-surface) !important;
   border-radius: var(--radius-sm) !important;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* =========================================
+   COMPACT DATEPICKER POPUP
+========================================= */
+.compact-datepicker {
+  zoom: 0.8 !important;
+}
+
+/* Custom premium slide-up animation for auth modal */
+@keyframes premiumSlideUp {
+  from {
+    transform: translateY(120px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.premium-auth-modal-content {
+  animation: premiumSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Remove default Ant Design Modal content wrapper styles for premium-auth-modal */
+.premium-auth-modal .ant-modal-content,
+.premium-auth-modal.ant-modal .ant-modal-content,
+div.premium-auth-modal .ant-modal-content,
+div.premium-auth-modal.ant-modal .ant-modal-content,
+.premium-auth-modal .ant-modal-body,
+.premium-auth-modal.ant-modal .ant-modal-body {
+  background-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+/* Style the modal mask backdrop filter and background color */
+.premium-auth-modal .ant-modal-mask,
+.premium-auth-modal.ant-modal-wrap .ant-modal-mask {
+  background-color: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(6px) !important;
 }

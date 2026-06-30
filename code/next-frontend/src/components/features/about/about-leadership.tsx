@@ -2,14 +2,15 @@
 import React from 'react';
 import { APP_TEXT } from '@/constants/text';
 import { ArrowUpRight } from 'lucide-react';
+import { ASSETS } from '@/constants/assets';
 import Link from 'next/link';
 
 export default function AboutLeadership() {
   const leaders = [
-    { name: APP_TEXT.ABOUT.LEADER_1_NAME, role: APP_TEXT.ABOUT.LEADER_1_ROLE, img: '/img/leader1.png' },
-    { name: APP_TEXT.ABOUT.LEADER_2_NAME, role: APP_TEXT.ABOUT.LEADER_2_ROLE, img: '/img/leader2.png' },
-    { name: APP_TEXT.ABOUT.LEADER_3_NAME, role: APP_TEXT.ABOUT.LEADER_3_ROLE, img: '/img/leader3.png' },
-    { name: APP_TEXT.ABOUT.LEADER_4_NAME, role: APP_TEXT.ABOUT.LEADER_4_ROLE, img: '/img/leader4.png' },
+    { name: APP_TEXT.ABOUT.LEADER_1_NAME, role: APP_TEXT.ABOUT.LEADER_1_ROLE, img: ASSETS.LEADERS.LEADER_1 },
+    { name: APP_TEXT.ABOUT.LEADER_2_NAME, role: APP_TEXT.ABOUT.LEADER_2_ROLE, img: ASSETS.LEADERS.LEADER_2 },
+    { name: APP_TEXT.ABOUT.LEADER_3_NAME, role: APP_TEXT.ABOUT.LEADER_3_ROLE, img: ASSETS.LEADERS.LEADER_3 },
+    { name: APP_TEXT.ABOUT.LEADER_4_NAME, role: APP_TEXT.ABOUT.LEADER_4_ROLE, img: ASSETS.LEADERS.LEADER_4 },
   ];
 
   return (

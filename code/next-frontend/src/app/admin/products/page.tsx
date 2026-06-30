@@ -6,11 +6,13 @@ import { productService } from '@/services/product-service';
 import { APP_TEXT } from '@/constants/text';
 import ProductTable from '@/components/admin/products/product-table';
 import ProductModal from '@/components/admin/products/product-modal';
-import CategoryManagerModal from '@/components/admin/products/category-manager-modal';
+import ProductImportModal from '@/components/admin/products/product-import-modal';
+import { useRouter } from 'next/navigation';
 import { Button, Input, Pagination, Select, Spin, Space, App } from 'antd';
-import { SearchOutlined, FilterOutlined, PlusOutlined } from '@ant-design/icons';
+import { SearchOutlined, FilterOutlined, PlusOutlined, AppstoreOutlined, DownloadOutlined } from '@ant-design/icons';
 
 export default function AdminProductsPage() {
+  const router = useRouter();
   const { message } = App.useApp();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -26,10 +28,10 @@ export default function AdminProductsPage() {
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
-  // Category Modal State
-  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  // Category Modal State (Removed)
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -110,10 +112,27 @@ export default function AdminProductsPage() {
     <div className="space-y-6 p-6">
 
       {/* Top Header Row with Title, Search, and Add Button */}
-      <div className="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col md:flex-row justify-between items-center gap-4">
-        <h1 className="text-2xl font-bold text-on-surface shrink-0">{APP_TEXT.ADMIN_PRODUCT.PAGE_TITLE}</h1>
+      <div className="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col gap-4">
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-5">
+            <h1 className="text-2xl font-bold text-on-surface shrink-0">{APP_TEXT.ADMIN_PRODUCT.PAGE_TITLE}</h1>
+            <div className="flex items-center gap-1.5 bg-primary/10 text-primary px-3.5 py-1.5 rounded-full border border-primary/20 shadow-sm transition-all hover:bg-primary/15 hover:shadow-md cursor-default">
+              <AppstoreOutlined className="text-sm mb-0.5" />
+              <span className="text-sm font-extrabold">{totalItems}</span>
+              <span className="text-xs font-semibold tracking-wide">Sản phẩm</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button size="large" icon={<DownloadOutlined />} onClick={() => setIsImportModalOpen(true)} className="font-semibold shrink-0 bg-surface text-primary border-primary/30 hover:bg-primary/5">
+              Nhập Excel
+            </Button>
+            <Button type="primary" size="large" icon={<PlusOutlined />} onClick={openAddModal} className="font-semibold shrink-0">
+              {APP_TEXT.ADMIN_PRODUCT.ADD_PRODUCT}
+            </Button>
+          </div>
+        </div>
 
-        <div className="flex-1 w-full md:max-w-2xl flex items-center gap-2">
+        <div className="flex w-full items-center gap-2">
           <Input
             prefix={<SearchOutlined className="text-on-surface-variant" />}
             placeholder={APP_TEXT.ADMIN_PRODUCT.SEARCH_PLACEHOLDER}
@@ -122,45 +141,27 @@ export default function AdminProductsPage() {
             className="flex-1"
             size="large"
           />
-        </div>
-
-        <Button type="primary" size="large" icon={<PlusOutlined />} onClick={openAddModal} className="font-semibold shrink-0">
-          {APP_TEXT.ADMIN_PRODUCT.ADD_PRODUCT}
-        </Button>
-      </div>
-
-      {/* Category filter section */}
-      <div className="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-xl text-primary">{APP_TEXT.ADMIN_PRODUCT.TABLE_CATEGORY}</h2>
-          <Button type="primary" icon={<PlusOutlined />} className="font-semibold text-sm" onClick={() => setIsCategoryModalOpen(true)}>
-            {APP_TEXT.ADMIN_CATEGORY.MODAL_TITLE}
-          </Button>
-        </div>
-        <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
-          <div
-            className={`flex items-center gap-2 px-4 py-2 rounded-full cursor-pointer transition-colors whitespace-nowrap border ${!categoryId ? 'bg-primary border-primary text-on-primary font-semibold shadow-sm' : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container'}`}
-            onClick={() => { setCategoryId(''); setPage(1); }}
-          >
-            <span>{APP_TEXT.ADMIN_PRODUCT.FILTER_ALL}</span>
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${!categoryId ? 'bg-white/20 text-white' : 'bg-surface-dim text-on-surface-variant'}`}>
-              {categories.filter(c => !c.parentId).reduce((acc, cat) => acc + (cat.productCount || 0), 0)}
-            </span>
-          </div>
-          {categories.map(cat => (
-            <div
-              key={cat.id}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full cursor-pointer transition-colors whitespace-nowrap border ${categoryId === String(cat.id) ? 'bg-primary border-primary text-on-primary font-semibold shadow-sm' : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container'}`}
-              onClick={() => { setCategoryId(String(cat.id)); setPage(1); }}
-            >
-              <span>{cat.name}</span>
-              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${categoryId === String(cat.id) ? 'bg-white/20 text-white' : 'bg-surface-dim text-on-surface-variant'}`}>
-                {cat.productCount || 0}
-              </span>
-            </div>
-          ))}
+          <Select
+            placeholder={
+              <div className="flex items-center gap-1.5 text-on-surface-variant">
+                <FilterOutlined />
+                <span>{APP_TEXT.ADMIN_PRODUCT.FILTER_CATEGORY}</span>
+              </div>
+            }
+            size="large"
+            allowClear
+            value={categoryId || undefined}
+            onChange={(value) => { setCategoryId(value || ''); setPage(1); }}
+            options={[
+              { label: APP_TEXT.ADMIN_PRODUCT.FILTER_ALL, value: '' },
+              ...categories.map(cat => ({ label: cat.name, value: String(cat.id) }))
+            ]}
+            className="w-48 shrink-0 rounded-lg *:rounded-lg"
+          />
         </div>
       </div>
+
+
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -202,11 +203,15 @@ export default function AdminProductsPage() {
         units={units}
       />
 
-      <CategoryManagerModal
-        open={isCategoryModalOpen}
-        onClose={() => setIsCategoryModalOpen(false)}
-        onCategoriesUpdated={fetchCategoriesAndUnits}
+      <ProductImportModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onSuccess={() => {
+          setPage(1);
+          fetchProducts();
+        }}
       />
+
     </div>
   );
 }

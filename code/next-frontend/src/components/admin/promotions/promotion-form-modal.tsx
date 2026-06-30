@@ -5,6 +5,9 @@ import { Promotion, PromotionRequest } from '@/types/promotion';
 import { promotionService } from '@/services/admin/promotion-service';
 import dayjs from 'dayjs';
 import ImageUploader from '../products/image-uploader';
+import { promotionSchema } from '@/schemas/admin';
+import { Tag, Calendar } from 'lucide-react';
+import { createZodRule } from '@/utils/validation';
 
 interface Props {
   isOpen: boolean;
@@ -125,19 +128,21 @@ export default function PromotionFormModal({ isOpen, onClose, promotion, onSucce
                 <Form.Item
                   name="name"
                   label={APP_TEXT.ADMIN_PROMOTION.FORM_NAME}
-                  rules={[{ required: true }]}
+                  rules={[createZodRule(promotionSchema, form, 'name')]}
+                  required
                 >
-                  <Input placeholder={APP_TEXT.ADMIN_PROMOTION.FORM_NAME_PLACEHOLDER} />
+                  <Input prefix={<Tag className="w-4 h-4 text-outline mr-2" />} placeholder={APP_TEXT.ADMIN_PROMOTION.FORM_NAME_PLACEHOLDER} className="h-10 rounded-xl" />
                 </Form.Item>
               </Col>
               <Col span={8}>
                 <Form.Item
                   name="promotionValue"
                   label={APP_TEXT.ADMIN_PROMOTION.FORM_VALUE}
-                  rules={[{ required: true }]}
+                  rules={[createZodRule(promotionSchema, form, 'promotionValue')]}
+                  required
                 >
                   <InputNumber
-                    className="w-full"
+                    className="w-full h-10 rounded-xl flex items-center"
                     min={1}
                     max={100}
                     placeholder={APP_TEXT.ADMIN_PROMOTION.FORM_VALUE_PLACEHOLDER}
@@ -150,11 +155,12 @@ export default function PromotionFormModal({ isOpen, onClose, promotion, onSucce
             <Form.Item
               name="dates"
               label={APP_TEXT.ADMIN_PROMOTION.FORM_DATES}
-              rules={[{ required: true, message: 'Vui lòng chọn thời gian áp dụng' }]}
+              rules={[createZodRule(promotionSchema, form, 'dates')]}
+              required
             >
               <DatePicker.RangePicker
                 showTime
-                className="w-full promotion-dates-picker"
+                className="w-full h-10 rounded-xl promotion-dates-picker"
                 getPopupContainer={(trigger) => trigger.parentNode as HTMLElement}
                 onOpenChange={(open) => {
                   if (open) {
@@ -179,6 +185,7 @@ export default function PromotionFormModal({ isOpen, onClose, promotion, onSucce
                 placeholder={APP_TEXT.ADMIN_PROMOTION.SELECT_PRODUCTS}
                 options={products}
                 loading={loadingProducts}
+                className="min-h-10 *:rounded-xl"
                 filterOption={(input, option) =>
                   (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                 }
@@ -190,7 +197,7 @@ export default function PromotionFormModal({ isOpen, onClose, promotion, onSucce
               name="description"
               label={APP_TEXT.ADMIN_PROMOTION.FORM_DESCRIPTION}
             >
-              <Input.TextArea rows={3} placeholder={APP_TEXT.ADMIN_PROMOTION.FORM_DESCRIPTION_PLACEHOLDER} />
+              <Input.TextArea rows={3} placeholder={APP_TEXT.ADMIN_PROMOTION.FORM_DESCRIPTION_PLACEHOLDER} className="rounded-xl pt-3" />
             </Form.Item>
           </Col>
 

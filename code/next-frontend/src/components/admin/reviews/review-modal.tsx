@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { Modal, Form, Input, App, Descriptions, Rate, Tag } from 'antd';
 import { APP_TEXT } from '@/constants/text';
+import { reviewSchema } from '@/schemas/review';
+import { createZodRule } from '@/utils/validation';
 import { ReviewDTO, adminReviewService } from '@/services/admin/review-service';
 
 interface ReviewModalProps {
@@ -39,15 +41,15 @@ export default function ReviewModal({ open, review, onCancel, onSuccess }: Revie
       onSuccess();
     } catch (error: unknown) {
       const err = error as Error;
-      message.error(err.message || APP_TEXT.ADMIN_REVIEW.UPDATE_ERROR);
+      message.error(err.message || APP_TEXT.ADMIN_REVIEW.RESPONSE_ERROR);
     }
   };
 
   const getStatusTag = (status?: number) => {
     switch (status) {
-      case 1: return <Tag color="warning">{t.STATUS_UNRESPONDED}</Tag>;
-      case 2: return <Tag color="success">{t.STATUS_RESPONDED}</Tag>;
-      case 3: return <Tag color="processing">{t.STATUS_EDITED}</Tag>;
+      case 1: return <Tag color="magenta">{t.STATUS_UNRESPONDED}</Tag>;
+      case 2: return <Tag color="green">{t.STATUS_RESPONDED}</Tag>;
+      case 3: return <Tag color="cyan">{t.STATUS_EDITED}</Tag>;
       default: return null;
     }
   };
@@ -109,7 +111,7 @@ export default function ReviewModal({ open, review, onCancel, onSuccess }: Revie
             <Form form={form} layout="vertical">
               <Form.Item
                 name="adminResponse"
-                rules={[{ required: true, message: t.VAL_RESPONSE_REQ }]}
+                rules={[createZodRule(reviewSchema, form, 'adminResponse')]}
               >
                 <Input.TextArea
                   rows={4}

@@ -1,20 +1,16 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, Form, Input, Select, Popconfirm, App } from 'antd';
+import { Button, Form, Input, Select, Popconfirm, App } from 'antd';
 import { PlusOutlined, DeleteOutlined, FolderOpenOutlined, SaveOutlined, UndoOutlined } from '@ant-design/icons';
 import type { Category } from '@/types/product';
 import { APP_TEXT } from '@/constants/text';
 import { productService } from '@/services/product-service';
-import ImageUploader from './image-uploader';
+import ImageUploader from '@/components/admin/products/image-uploader';
+import { categorySchema } from '@/schemas/admin';
+import { createZodRule } from '@/utils/validation';
 
-interface CategoryManagerModalProps {
-  open: boolean;
-  onClose: () => void;
-  onCategoriesUpdated: () => void;
-}
-
-export default function CategoryManagerModal({ open, onClose, onCategoriesUpdated }: CategoryManagerModalProps) {
+export default function AdminCategoriesPage() {
   const { message } = App.useApp();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
@@ -37,13 +33,8 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
   };
 
   useEffect(() => {
-    if (open) {
-      fetchCategories();
-      setEditingId(null);
-      setImageUrl(undefined);
-      form.resetFields();
-    }
-  }, [open, form]);
+    fetchCategories();
+  }, []);
 
   const handleAddNew = () => {
     setEditingId(null);
@@ -66,7 +57,6 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
       await productService.deleteCategory(id);
       message.success(APP_TEXT.ADMIN_CATEGORY.DELETE_SUCCESS);
       fetchCategories();
-      onCategoriesUpdated();
       if (editingId === id) {
         handleAddNew();
       }
@@ -95,7 +85,6 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
       }
       
       fetchCategories();
-      onCategoriesUpdated();
     } catch (error: unknown) {
       message.error((error as Error).message || APP_TEXT.ADMIN_CATEGORY.SAVE_ERROR);
     } finally {
@@ -110,25 +99,18 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
     .map(c => ({ label: c.name, value: c.id }));
 
   return (
-    <Modal
-      title={
-        <div className="flex items-center gap-2 text-xl font-bold text-primary pb-3 border-b border-outline-variant/30">
+    <div className="space-y-6 p-6 h-full flex flex-col">
+      {/* Top Header */}
+      <div className="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <h1 className="text-2xl font-bold text-on-surface shrink-0 flex items-center gap-2">
           <FolderOpenOutlined />
-          <span>{APP_TEXT.ADMIN_CATEGORY.MODAL_TITLE}</span>
-        </div>
-      }
-      open={open}
-      onCancel={onClose}
-      footer={null}
-      width={1000}
-      destroyOnHidden
-      centered
-      className="modern-modal"
-      styles={{ body: { padding: 0 } }}
-    >
-      <div className="flex flex-col md:flex-row h-[60vh] min-h-[500px]">
+          {APP_TEXT.ADMIN_CATEGORY.MODAL_TITLE}
+        </h1>
+      </div>
+
+      <div className="flex flex-col md:flex-row flex-1 bg-surface border border-outline-variant rounded-lg shadow-sm overflow-hidden min-h-[600px]">
         {/* Left Column: Category Tree */}
-        <div className="w-full md:w-5/12 border-r border-outline-variant/50 bg-surface flex flex-col h-full rounded-bl-lg">
+        <div className="w-full md:w-5/12 border-r border-outline-variant/50 bg-surface flex flex-col h-full">
           <div className="p-4 border-b border-outline-variant/30 flex justify-between items-center bg-surface-container-lowest">
             <h3 className="font-semibold text-on-surface">{APP_TEXT.ADMIN_CATEGORY.HIERARCHY_LIST}</h3>
             <Button type="primary" size="small" icon={<PlusOutlined />} onClick={handleAddNew} className="text-xs">
@@ -241,7 +223,7 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
         </div>
 
         {/* Right Column: Form */}
-        <div className="w-full md:w-7/12 bg-surface-container-lowest p-6 flex flex-col h-full rounded-br-lg overflow-y-auto">
+        <div className="w-full md:w-7/12 bg-surface-container-lowest p-6 flex flex-col h-full overflow-y-auto">
           <div className="flex justify-between items-center mb-6 pb-3 border-b border-outline-variant/50">
             <h3 className="text-xl font-bold text-primary">
               {editingId ? APP_TEXT.ADMIN_CATEGORY.MODAL_EDIT_TITLE : APP_TEXT.ADMIN_CATEGORY.MODAL_ADD_TITLE}
@@ -263,9 +245,10 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
               <Form.Item
                 name="name"
                 label={<span className="font-medium text-on-surface">{APP_TEXT.ADMIN_CATEGORY.TABLE_NAME}</span>}
-                rules={[{ required: true, message: APP_TEXT.ADMIN_CATEGORY.FORM_NAME_PLACEHOLDER }]}
+                rules={[createZodRule(categorySchema, form, 'name')]}
+                required
               >
-                <Input placeholder={APP_TEXT.ADMIN_CATEGORY.FORM_NAME_PLACEHOLDER} size="large" className="rounded-lg" />
+                <Input placeholder={APP_TEXT.ADMIN_CATEGORY.FORM_NAME_PLACEHOLDER} size="large" className="rounded-xl" />
               </Form.Item>
 
               <Form.Item
@@ -277,7 +260,7 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
                   size="large"
                   allowClear
                   options={parentOptions}
-                  className="rounded-lg"
+                  className="rounded-xl *:rounded-xl"
                 />
               </Form.Item>
 
@@ -285,7 +268,7 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
                 name="description"
                 label={<span className="font-medium text-on-surface">{APP_TEXT.ADMIN_CATEGORY.FORM_DESCRIPTION}</span>}
               >
-                <Input.TextArea placeholder={APP_TEXT.ADMIN_CATEGORY.FORM_DESCRIPTION} rows={3} size="large" className="rounded-lg" />
+                <Input.TextArea placeholder={APP_TEXT.ADMIN_CATEGORY.FORM_DESCRIPTION} rows={3} size="large" className="rounded-xl" />
               </Form.Item>
 
               <Form.Item
@@ -301,9 +284,6 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
             </div>
 
             <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-outline-variant/50">
-              <Button onClick={onClose} size="large" className="rounded-lg font-medium">
-                {APP_TEXT.ADMIN_CATEGORY.BTN_CLOSE}
-              </Button>
               <Button type="primary" htmlType="submit" loading={saving} size="large" icon={<SaveOutlined />} className="rounded-lg font-medium shadow-sm">
                 {editingId ? APP_TEXT.ADMIN_CATEGORY.BTN_UPDATE : APP_TEXT.ADMIN_CATEGORY.BTN_ADD_NEW}
               </Button>
@@ -311,6 +291,6 @@ export default function CategoryManagerModal({ open, onClose, onCategoriesUpdate
           </Form>
         </div>
       </div>
-    </Modal>
+    </div>
   );
 }

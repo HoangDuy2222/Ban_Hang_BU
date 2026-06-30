@@ -8,7 +8,7 @@ import { adminUserService, UserManagementDto } from '@/services/user-service';
 import UserModal from '@/components/admin/users/user-modal';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/services/auth-service';
-
+import '@/index.css';
 export default function AdminUsersPage() {
   const router = useRouter();
   const { message } = App.useApp();
@@ -51,7 +51,7 @@ export default function AdminUsersPage() {
       return;
     }
     const lowerValue = value.toLowerCase();
-    const filtered = users.filter(user => 
+    const filtered = users.filter(user =>
       (user.fullName && user.fullName.toLowerCase().includes(lowerValue)) ||
       (user.email && user.email.toLowerCase().includes(lowerValue)) ||
       (user.phone && user.phone.includes(lowerValue))
@@ -106,7 +106,7 @@ export default function AdminUsersPage() {
       dataIndex: 'role',
       key: 'role',
       render: (role: string) => {
-        let color = 'default';
+        let color = 'cyan';
         let label = t.ROLE_USER;
         if (role === 'admin') {
           color = 'magenta';
@@ -123,7 +123,7 @@ export default function AdminUsersPage() {
       dataIndex: 'isActive',
       key: 'isActive',
       render: (isActive: boolean) => (
-        <Tag color={isActive ? 'success' : 'error'} className="font-semibold rounded-full px-3">
+        <Tag color={isActive ? 'cyan' : 'magenta'} className=" font-semibold rounded-full px-3">
           {isActive ? t.STATUS_ACTIVE : t.STATUS_INACTIVE}
         </Tag>
       )
@@ -137,7 +137,7 @@ export default function AdminUsersPage() {
           <div className="flex items-center gap-2">
             {!isAdmin && (
               <Tooltip title={t.BTN_EDIT_INFO}>
-                <Button 
+                <Button
                   icon={<Edit className="w-4 h-4" />}
                   onClick={() => {
                     setEditingUser(record);
@@ -158,7 +158,7 @@ export default function AdminUsersPage() {
                 okButtonProps={{ danger: record.isActive }}
               >
                 <Tooltip title={record.isActive ? t.BTN_DISABLE : t.BTN_ENABLE}>
-                  <Button 
+                  <Button
                     type={record.isActive ? "default" : "primary"}
                     danger={record.isActive}
                     icon={record.isActive ? <PowerOff className="w-4 h-4" /> : <Power className="w-4 h-4" />}
@@ -167,7 +167,7 @@ export default function AdminUsersPage() {
                 </Tooltip>
               </Popconfirm>
             )}
-            
+
             {!isAdmin && (
               <Popconfirm
                 title={t.DELETE_CONFIRM_TITLE}
@@ -178,8 +178,8 @@ export default function AdminUsersPage() {
                 okButtonProps={{ danger: true }}
               >
                 <Tooltip title={t.BTN_DELETE}>
-                  <Button 
-                    danger 
+                  <Button
+                    danger
                     icon={<Trash2 className="w-4 h-4" />}
                     className="flex items-center justify-center rounded-lg shadow-sm border-outline-variant hover:bg-error-container hover:border-error"
                   />

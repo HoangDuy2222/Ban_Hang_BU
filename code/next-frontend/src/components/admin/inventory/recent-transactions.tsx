@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Col, Row, Typography, Pagination, App } from 'antd';
+import { Card, Col, Row, Typography, Pagination, App, Spin } from 'antd';
 import { APP_TEXT } from '@/constants/text';
 import { inventoryService } from '@/services/inventory-service';
+import ReceiptDetailModal from './receipt-detail-modal';
+import { adminOrderService } from '@/services/admin/order-service';
+import OrderDetailModal from '@/components/admin/orders/order-detail-modal';
+import { OrderDto } from '@/services/order-service';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
@@ -14,6 +18,7 @@ interface Transaction {
   quantity: number;
   importerName?: string;
   orderCode?: string;
+  transactionType?: string;
 }
 
 interface RecentTransactionsProps {
@@ -32,6 +37,13 @@ export default function RecentTransactions({ refreshTrigger = 0 }: RecentTransac
   const [importTotal, setImportTotal] = useState(0);
   const [exportPage, setExportPage] = useState(1);
   const [exportTotal, setExportTotal] = useState(0);
+
+  const [selectedReceiptId, setSelectedReceiptId] = useState<number | null>(null);
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+
+  const [selectedOrder, setSelectedOrder] = useState<OrderDto | null>(null);
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [loadingOrderDetail, setLoadingOrderDetail] = useState(false);
 
   const pageSize = 5;
 
@@ -93,15 +105,29 @@ export default function RecentTransactions({ refreshTrigger = 0 }: RecentTransac
              </div>
              <div className="flex-1 border-l border-outline-variant pl-4">
                 <Text type="secondary" className="text-xs">{APP_TEXT.ADMIN_INVENTORY.RECENT_IMPORTS.TOTAL_VALUE}</Text>
-                <div className="text-lg font-semibold text-success-green">
-                  {formatCurrency(recentImports.reduce((acc, curr) => acc + curr.totalValue, 0))}
-                </div>
+                {(() => {
+                  const totalVal = recentImports.reduce((acc, curr) => acc + curr.totalValue, 0);
+                  return (
+                    <div className={`text-lg font-semibold ${totalVal < 0 ? 'text-error' : 'text-success-green'}`}>
+                      {formatCurrency(totalVal)}
+                    </div>
+                  );
+                })()}
              </div>
           </div>
           
           <div className="flex flex-col flex-1">
             {recentImports.map((item, index) => (
-              <div key={index} className="border-b border-outline-variant last:border-b-0 py-3.5 px-4 -mx-4 hover:bg-surface-container-low transition-colors duration-200 cursor-pointer rounded-xl group">
+              <div 
+                key={index} 
+                className="border-b border-outline-variant last:border-b-0 py-3.5 px-4 -mx-4 hover:bg-surface-container-low transition-colors duration-200 cursor-pointer rounded-xl group"
+                onClick={() => {
+                  if (item.id) {
+                    setSelectedReceiptId(item.id);
+                    setDetailModalOpen(true);
+                  }
+                }}
+              >
                 <div className="flex justify-between w-full items-center">
                   <div>
                     <div className="font-bold text-on-surface group-hover:text-primary transition-colors">{item.productName}</div>
@@ -115,10 +141,17 @@ export default function RecentTransactions({ refreshTrigger = 0 }: RecentTransac
                     <div className="text-[10px] font-bold text-outline uppercase mt-1 tracking-wider">
                       {APP_TEXT.ADMIN_INVENTORY.RECENT_IMPORTS.IMPORTER_LABEL}: {item.importerName}
                     </div>
+                    {item.id && (
+                      <span className="text-[11px] text-primary font-bold group-hover:underline mt-1.5 inline-flex items-center gap-1">
+                        {APP_TEXT.ADMIN_INVENTORY.RECENT_IMPORTS.VIEW_DETAIL}
+                      </span>
+                    )}
                   </div>
-                  <div className="text-right bg-success-green/10 px-3 py-2 rounded-xl border border-success-green/20">
-                    <div className="font-black text-success-green text-xl">+{item.quantity}</div>
-                    <div className="text-[11px] font-medium text-success-green/80 uppercase tracking-widest">{APP_TEXT.ADMIN_INVENTORY.PRODUCT_COLUMNS.UNIT_BOX}</div>
+                  <div className={`text-right px-3 py-2 rounded-xl border ${item.quantity < 0 ? 'bg-error/10 text-error border-error/20' : 'bg-success-green/10 text-success-green border-success-green/20'}`}>
+                    <div className="font-black text-xl">
+                      {item.quantity > 0 ? `+${item.quantity}` : item.quantity}
+                    </div>
+                    <div className={`text-[11px] font-medium uppercase tracking-widest ${item.quantity < 0 ? 'text-error/80' : 'text-success-green/80'}`}>{APP_TEXT.ADMIN_INVENTORY.PRODUCT_COLUMNS.UNIT_BOX}</div>
                   </div>
                 </div>
               </div>
@@ -150,15 +183,40 @@ export default function RecentTransactions({ refreshTrigger = 0 }: RecentTransac
              </div>
              <div className="flex-1 border-l border-outline-variant pl-4">
                 <Text type="secondary" className="text-xs">{APP_TEXT.ADMIN_INVENTORY.RECENT_EXPORTS.TOTAL_VALUE}</Text>
-                <div className="text-lg font-semibold text-success-green">
-                  {formatCurrency(recentExports.reduce((acc, curr) => acc + curr.totalValue, 0))}
-                </div>
+                {(() => {
+                  const totalVal = recentExports.reduce((acc, curr) => acc + curr.totalValue, 0);
+                  return (
+                    <div className="text-lg font-semibold text-orange">
+                      {formatCurrency(Math.abs(totalVal))}
+                    </div>
+                  );
+                })()}
              </div>
           </div>
 
           <div className="flex flex-col flex-1">
             {recentExports.map((item, index) => (
-              <div key={index} className="border-b border-outline-variant last:border-b-0 py-3.5 px-4 -mx-4 hover:bg-surface-container-low transition-colors duration-200 cursor-pointer rounded-xl group">
+              <div 
+                key={index} 
+                className="border-b border-outline-variant last:border-b-0 py-3.5 px-4 -mx-4 hover:bg-surface-container-low transition-colors duration-200 cursor-pointer rounded-xl group"
+                onClick={async () => {
+                  if (item.transactionType === 'ORDER') {
+                    setLoadingOrderDetail(true);
+                    try {
+                      const orderData = await adminOrderService.getOrderById(item.id);
+                      setSelectedOrder(orderData);
+                      setOrderModalOpen(true);
+                    } catch (err) {
+                      message.error(APP_TEXT.ADMIN_INVENTORY.RECENT_EXPORTS.ERR_LOAD_ORDER);
+                    } finally {
+                      setLoadingOrderDetail(false);
+                    }
+                  } else {
+                    setSelectedReceiptId(item.id);
+                    setDetailModalOpen(true);
+                  }
+                }}
+              >
                 <div className="flex justify-between w-full items-center">
                   <div>
                     <div className="font-bold text-on-surface group-hover:text-primary transition-colors">{item.productName}</div>
@@ -167,14 +225,22 @@ export default function RecentTransactions({ refreshTrigger = 0 }: RecentTransac
                       {formatDate(item.transactionDate)}
                     </div>
                     <div className="text-[10px] font-bold text-outline uppercase mt-1 tracking-wider">
-                      {APP_TEXT.ADMIN_INVENTORY.RECENT_EXPORTS.ORDER_CODE_LABEL}: <span className="text-primary">{item.orderCode}</span>
+                      {item.transactionType === 'ORDER' ? APP_TEXT.ADMIN_INVENTORY.RECENT_EXPORTS.ORDER_CODE_LABEL : APP_TEXT.ADMIN_INVENTORY.RECENT_EXPORTS.LABEL_RECEIPT_CODE}: <span className="text-primary">{item.orderCode}</span>
                     </div>
+                    {item.importerName && (
+                      <div className="text-[10px] font-bold text-outline uppercase mt-1 tracking-wider">
+                        {item.transactionType === 'ORDER' ? APP_TEXT.ADMIN_INVENTORY.RECENT_EXPORTS.LABEL_CUSTOMER : APP_TEXT.ADMIN_INVENTORY.RECENT_IMPORTS.IMPORTER_LABEL}: {item.importerName}
+                      </div>
+                    )}
                     <div className="text-xs text-on-surface-variant mt-1">
-                      {APP_TEXT.ADMIN_INVENTORY.RECENT_EXPORTS.TOTAL_PRICE_LABEL}: <span className="font-semibold text-on-surface">{formatCurrency(item.totalValue)}</span>
+                      {item.transactionType === 'ORDER' ? APP_TEXT.ADMIN_INVENTORY.RECENT_EXPORTS.TOTAL_PRICE_LABEL : APP_TEXT.ADMIN_INVENTORY.RECENT_IMPORTS.IMPORT_VALUE_LABEL}: <span className="font-semibold text-on-surface">{formatCurrency(item.totalValue)}</span>
                     </div>
+                    <span className="text-[11px] text-primary font-bold group-hover:underline mt-1.5 inline-flex items-center gap-1">
+                      {APP_TEXT.ADMIN_INVENTORY.RECENT_EXPORTS.VIEW_DETAIL}
+                    </span>
                   </div>
                   <div className="text-right bg-orange/10 px-3 py-2 rounded-xl border border-orange/20">
-                    <div className="font-black text-orange text-xl">-{item.quantity}</div>
+                    <div className="font-black text-orange text-xl">{item.quantity}</div>
                     <div className="text-[11px] font-medium text-orange/80 uppercase tracking-widest">{APP_TEXT.ADMIN_INVENTORY.PRODUCT_COLUMNS.UNIT_BOX}</div>
                   </div>
                 </div>
@@ -194,6 +260,19 @@ export default function RecentTransactions({ refreshTrigger = 0 }: RecentTransac
           </div>
         </Card>
       </Col>
+
+      <ReceiptDetailModal
+        isOpen={detailModalOpen}
+        onClose={() => setDetailModalOpen(false)}
+        receiptId={selectedReceiptId}
+      />
+
+      <OrderDetailModal
+        open={orderModalOpen}
+        onClose={() => setOrderModalOpen(false)}
+        order={selectedOrder}
+        onUpdate={() => fetchExports()}
+      />
     </Row>
   );
 }

@@ -5,11 +5,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
-import { LayoutDashboard, Package, KeyRound, LogOut, Warehouse, ShoppingCart, Tag, Users, Star } from 'lucide-react';
+import { LayoutDashboard, Package, KeyRound, LogOut, Warehouse, ShoppingCart, Tag, Users, Star, FolderTree, MessageSquare } from 'lucide-react';
 import { Button, Menu } from 'antd';
 import type { MenuProps } from 'antd';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/services/auth-service';
+import { ASSETS } from '@/constants/assets';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -52,6 +53,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       label: APP_TEXT.ADMIN_LAYOUT.MENU_PRODUCTS,
     },
     {
+      key: '/admin/categories',
+      icon: <FolderTree className="w-5 h-5" />,
+      label: APP_TEXT.ADMIN_LAYOUT.MENU_CATEGORIES,
+    },
+    {
       key: '/admin/inventory',
       icon: <Warehouse className="w-5 h-5" />,
       label: APP_TEXT.ADMIN_LAYOUT.MENU_INVENTORY,
@@ -70,6 +76,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       key: '/admin/reviews',
       icon: <Star className="w-5 h-5" />,
       label: APP_TEXT.ADMIN_LAYOUT.MENU_REVIEWS,
+    },
+    {
+      key: '/admin/chats',
+      icon: <MessageSquare className="w-5 h-5" />,
+      label: 'Quản lý hội thoại',
     }
   ];
 
@@ -88,6 +99,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   let selectedKey = pathname;
   if (pathname.startsWith('/admin/products')) {
     selectedKey = '/admin/products';
+  } else if (pathname.startsWith('/admin/categories')) {
+    selectedKey = '/admin/categories';
   } else if (pathname.startsWith('/admin/inventory')) {
     selectedKey = '/admin/inventory';
   } else if (pathname.startsWith('/admin/orders')) {
@@ -98,6 +111,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     selectedKey = '/admin/users';
   } else if (pathname.startsWith('/admin/reviews')) {
     selectedKey = '/admin/reviews';
+  } else if (pathname.startsWith('/admin/chats')) {
+    selectedKey = '/admin/chats';
   }
 
   return (
@@ -107,7 +122,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="p-6 pb-8">
           <div className="flex items-center gap-3 group cursor-default">
             <div className="w-12 h-12 overflow-hidden rounded-xl flex items-center justify-center bg-white shadow-sm border border-outline-variant transition-transform duration-300 group-hover:scale-105 group-hover:shadow-md">
-              <Image src="/img/logo.png" alt="Logo" width={40} height={40} className="object-contain w-full h-full p-1" />
+              <Image src={ASSETS.LOGO} alt="Logo" width={40} height={40} className="object-contain w-full h-full p-1" />
             </div>
             <div className="flex flex-col">
               <h1 className="font-extrabold text-xl tracking-tight leading-tight bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary transition-all duration-300">{APP_TEXT.ADMIN_LAYOUT.APP_NAME}</h1>

@@ -23,6 +23,11 @@ export const authService = {
    
   },
 
+  async validateResetToken(token: string): Promise<{valid: boolean}> {
+    const response = await axiosClient.get<{valid: boolean}>(`/users/validate-reset-token?token=${token}`);
+    return response.data;
+  },
+
   async resetPassword(data: ResetPasswordFormData): Promise<void> {
     await axiosClient.post('/users/reset-password', {
       token: data.token,

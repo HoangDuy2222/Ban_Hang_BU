@@ -119,19 +119,17 @@ export function OrdersContent() {
   const getStatusBadgeClass = (status: number) => {
     switch (status) {
       case 1: // Pending
-        return 'bg-primary/10 text-primary border border-primary/20';
+        return 'bg-surface-container-high text-on-surface-variant border border-outline-variant/50';
       case 2: // Confirmed/Processing
-        return 'bg-blue-600/10 text-blue-600 border border-blue-600/20';
+        return 'bg-primary/10 text-primary border border-primary/20';
       case 3: // Shipping
-        return 'bg-orange/10 text-orange border border-orange/20';
+        return 'bg-secondary/10 text-secondary border border-secondary/20';
       case 4: // Completed
-        return 'bg-success-green/10 text-success-green border border-success-green/20';
+        return 'bg-tertiary/10 text-tertiary border border-tertiary/20';
       case 5: // Cancelled
-        return 'bg-outline-variant text-on-surface-variant border border-outline-variant';
-      // case 6: // Refunded
-      //   return 'bg-error/10 text-error border border-error/20';
+        return 'bg-error/10 text-error border border-error/20';
       default:
-        return 'bg-outline text-on-surface';
+        return 'bg-outline/10 text-on-surface border border-outline/20';
     }
   };
 
@@ -173,20 +171,19 @@ export function OrdersContent() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-black text-on-surface mb-2">{APP_TEXT.ORDERS.PAGE_TITLE}</h1>
+        <h1 className="text-3xl font-black text-primary mb-2">{APP_TEXT.ORDERS.PAGE_TITLE}</h1>
         <p className="text-on-surface-variant">{APP_TEXT.ORDERS.PAGE_SUBTITLE}</p>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-outline-variant mb-8 bg-surface-container-lowest rounded-xl p-1 flex flex-wrap gap-1 shadow-sm">
+      <div className="border-b border-outline-variant/40 mb-8 bg-transparent flex flex-wrap gap-2 overflow-x-auto hide-scrollbar pb-2">
         {tabs.map((tab) => (
           <Button
             key={tab.id}
-            type={activeTab === tab.id ? 'primary' : 'text'}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-5 h-10 rounded-lg text-sm font-bold transition whitespace-nowrap ${activeTab === tab.id
-              ? 'shadow-sm'
-              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low'
+            className={`px-5 h-10 !rounded-xl text-sm font-bold transition-all whitespace-nowrap !border-none ${activeTab === tab.id
+              ? '!bg-gradient-to-r from-primary to-secondary !text-on-primary shadow-md shadow-primary/20 hover:opacity-90'
+              : 'text-on-surface-variant hover:!text-on-surface hover:!bg-surface-container-low bg-transparent shadow-none'
               }`}
           >
             {tab.label}
@@ -196,13 +193,14 @@ export function OrdersContent() {
 
       {/* Orders List */}
       {filteredOrders.length === 0 ? (
-        <div className="bg-surface-container-lowest rounded-2xl p-12 text-center shadow-sm border border-outline-variant">
-          <ClipboardList className="w-16 h-16 text-on-surface-variant/40 mx-auto mb-4" />
-          <p className="text-on-surface-variant mb-6 text-lg">{APP_TEXT.ORDERS.EMPTY_ORDERS}</p>
+        <div className="bg-surface-container-lowest/80 backdrop-blur-xl rounded-3xl p-12 text-center shadow-xl border border-outline-variant/30 flex flex-col items-center justify-center min-h-[400px]">
+          <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+            <ClipboardList className="w-12 h-12 text-primary" />
+          </div>
+          <p className="text-on-surface-variant font-medium mb-6 text-xl">{APP_TEXT.ORDERS.EMPTY_ORDERS}</p>
           <Button
-            type="primary"
             onClick={() => router.push(ROUTES.HOME)}
-            className=" px-8 rounded-xl font-bold shadow-sm"
+            className="h-12 px-8 !rounded-full !text-base !font-bold flex items-center justify-center !border-none !text-on-primary hover:!text-white !bg-gradient-to-r from-primary to-secondary hover:opacity-90 shadow-lg shadow-primary/30 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
           >
             {APP_TEXT.ORDERS.GO_SHOPPING}
           </Button>
@@ -212,10 +210,10 @@ export function OrdersContent() {
           {filteredOrders.map((order) => (
             <div
               key={order.idOrder}
-              className="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm overflow-hidden"
+              className="bg-surface-container-lowest/80 backdrop-blur-xl rounded-3xl border border-outline-variant/50 shadow-xl overflow-hidden transition-all hover:shadow-2xl"
             >
               {/* Order Card Header */}
-              <div className="bg-surface-container-low px-6 py-4 border-b border-outline-variant flex flex-wrap justify-between items-center gap-4">
+              <div className="bg-gradient-to-r from-surface-container-low to-surface-container-lowest px-6 py-4 border-b border-outline-variant/40 flex flex-wrap justify-between items-center gap-4">
                 <div className="flex items-center gap-3">
                   <span className={`px-3 py-1 rounded-full text-xs font-black uppercase ${getStatusBadgeClass(order.status)}`}>
                     {getStatusText(order.status)}
@@ -345,16 +343,13 @@ export function OrdersContent() {
                                   if (canReview) {
                                     return (
                                       <Button
-                                        size="small"
-                                        type="primary"
-                                        ghost
                                         onClick={() => {
                                           setSelectedOrderDetailId(item.idOrderDetail);
                                           setSelectedReview(null);
                                           setSelectedProductName(item.productName);
                                           setIsReviewModalOpen(true);
                                         }}
-                                        className="rounded-lg text-xs"
+                                        className="h-8 px-4 !rounded-lg !text-xs !font-bold flex items-center justify-center !border-none !bg-primary/10 !text-primary hover:!bg-primary/20 hover:-translate-y-0.5 transition-all shadow-sm"
                                       >
                                         {APP_TEXT.USER_REVIEW.BTN_REVIEW}
                                       </Button>
@@ -365,22 +360,20 @@ export function OrdersContent() {
                                   if (canReview) {
                                     return (
                                       <Button
-                                        size="small"
-                                        type="default"
                                         onClick={() => {
                                           setSelectedOrderDetailId(item.idOrderDetail);
                                           setSelectedReview(existingReview);
                                           setSelectedProductName(item.productName);
                                           setIsReviewModalOpen(true);
                                         }}
-                                        className="rounded-lg text-xs font-medium"
+                                        className="h-8 px-4 !rounded-lg !text-xs !font-medium flex items-center justify-center !border-none !bg-surface-container-high !text-on-surface-variant hover:!bg-surface-container-highest hover:-translate-y-0.5 transition-all shadow-sm"
                                       >
                                         {APP_TEXT.USER_REVIEW.BTN_EDIT_REVIEW}
                                       </Button>
                                     );
                                   } else {
                                     return (
-                                      <span className="text-xs text-success-green flex items-center gap-1 font-medium bg-success-green/10 px-2 py-1 rounded">
+                                      <span className="text-xs text-tertiary flex items-center gap-1 font-medium bg-tertiary/10 px-2 py-1 rounded">
                                         <CheckCircle2 className="w-3.5 h-3.5" /> {APP_TEXT.USER_REVIEW.REVIEW_COMPLETED}
                                       </span>
                                     );
@@ -420,11 +413,11 @@ export function OrdersContent() {
                       <p className="font-semibold text-on-surface">
                         {order.orderType === 'COD' ? APP_TEXT.ORDERS.PAYMENT_METHOD_COD : order.orderType}
                       </p>
-                      <span className={`inline-block px-2 py-0.5 text-xs font-bold rounded ${order.status === 4
-                        ? 'bg-success-green/15 text-success-green'
-                        : 'bg-orange/15 text-orange'
+                      <span className={`inline-block px-2 py-0.5 text-xs font-bold rounded ${(order.status === 4 || order.orderType === 'VNPAY')
+                        ? 'bg-tertiary/15 text-tertiary'
+                        : 'bg-secondary/15 text-secondary'
                         }`}>
-                        {order.status === 4 ? APP_TEXT.ORDERS.PAYMENT_STATUS_PAID : APP_TEXT.ORDERS.PAYMENT_STATUS_UNPAID}
+                        {(order.status === 4 || order.orderType === 'VNPAY') ? APP_TEXT.ORDERS.PAYMENT_STATUS_PAID : APP_TEXT.ORDERS.PAYMENT_STATUS_UNPAID}
                       </span>
                     </div>
                   </div>
@@ -453,13 +446,14 @@ export function OrdersContent() {
 
                   <div className="flex gap-3 pt-2">
                     <Button
-                      type="primary"
                       onClick={() => handleRebuy(order)}
                       loading={rebuyLoadingMap[order.idOrder]}
-                      className="flex-1 font-bold shadow-sm text-sm"
-                      icon={!rebuyLoadingMap[order.idOrder] && <RotateCcw className="w-4 h-4" />}
+                      className="w-full h-12 !rounded-xl !text-sm !font-bold flex items-center justify-center !border-none !text-on-primary hover:!text-white !bg-gradient-to-r from-primary to-secondary hover:opacity-90 shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-300"
                     >
-                      {APP_TEXT.ORDERS.REBUY_BTN}
+                      <span className="flex items-center justify-center gap-2">
+                        {!rebuyLoadingMap[order.idOrder] && <RotateCcw className="w-4 h-4" />}
+                        {APP_TEXT.ORDERS.REBUY_BTN}
+                      </span>
                     </Button>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 package com.ioc.internship.service.impl;
 
+import com.ioc.internship.common.text.TextBundle;
 import com.ioc.internship.dto.*;
 import com.ioc.internship.entity.*;
 import com.ioc.internship.repository.*;
@@ -167,9 +168,50 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<UnitDTO> getUnits() {
+        List<Object[]> counts = productRepository.countProductsByUnit();
+        Map<Long, Long> countMap = new HashMap<>();
+        for (Object[] row : counts) {
+            if (row[0] != null && row[1] != null) {
+                countMap.put((Long) row[0], (Long) row[1]);
+            }
+        }
+
         return unitRepository.findAll().stream()
-                .map(u -> new UnitDTO(u.getIdUnit(), u.getName()))
+                .map(u -> new UnitDTO(u.getIdUnit(), u.getName(), countMap.getOrDefault(u.getIdUnit(), 0L) > 0))
                 .collect(Collectors.toList());
+    }
+
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+
+    @Override
+    @Transactional
+    public UnitDTO createUnit(String name) {
+        List<Unit> existing = unitRepository.findAll().stream()
+                .filter(u -> u.getName().equalsIgnoreCase(name))
+                .collect(Collectors.toList());
+        if (!existing.isEmpty()) {
+            Long existingId = existing.get(0).getIdUnit();
+            return new UnitDTO(existingId, existing.get(0).getName(), productRepository.existsByUnit_IdUnit(existingId));
+        }
+
+
+
+        Unit unit = new Unit();
+        unit.setName(name);
+        unit = unitRepository.save(unit);
+        return new UnitDTO(unit.getIdUnit(), unit.getName());
+    }
+
+    @Override
+    @Transactional
+    public void deleteUnit(Long id) {
+        if (productRepository.existsByUnit_IdUnit(id)) {
+            throw new RuntimeException(TextBundle.getText("err.unit.in.use"));
+        }
+        if (unitRepository.existsById(id)) {
+            unitRepository.deleteById(id);
+        }
     }
 
     @Override
@@ -219,7 +261,7 @@ public class ProductServiceImpl implements ProductService {
             importReq.setProductId(savedProduct.getIdProduct());
             importReq.setQuantity(requestDTO.getQuantity());
             importReq.setImportPrice(requestDTO.getImportPrice());
-            importReq.setNote("Nhập kho khởi tạo sản phẩm");
+            importReq.setNote(TextBundle.getText("note.product.init"));
             inventoryService.addStock(importReq, userId);
         }
 
@@ -281,7 +323,7 @@ public class ProductServiceImpl implements ProductService {
             if (category != null) {
                 boolean hasChildren = categoryRepository.existsByParentId(category.getIdCategory());
                 if (hasChildren) {
-                    throw new RuntimeException("Không thể thêm sản phẩm trực tiếp vào danh mục cha.");
+                    throw new RuntimeException(TextBundle.getText("err.parent.category.direct"));
                 }
             }
             product.setCategory(category);
@@ -324,7 +366,7 @@ public class ProductServiceImpl implements ProductService {
     private ProductDTO mapToDTO(Product product, boolean deep) {
         ProductDTO dto = new ProductDTO();
         dto.setId(product.getIdProduct());
-        dto.setSlug(product.getName().toLowerCase().replaceAll("[^a-z0-9]+", "-") + "-" + product.getIdProduct());
+        dto.setSlug(getProductSlug(product));
         dto.setName(product.getName());
         dto.setSku(product.getSku());
 
@@ -478,12 +520,12 @@ public class ProductServiceImpl implements ProductService {
     private ReviewDTO mapToReviewDTO(Review review) {
         ReviewDTO dto = new ReviewDTO();
         dto.setIdReview(review.getIdReview());
-        dto.setAuthorName(review.getUser() != null ? review.getUser().getFullName() : "Khách hàng");
+        dto.setAuthorName(review.getUser() != null ? review.getUser().getFullName() : TextBundle.getText("label.default.customer"));
         dto.setStar(review.getStar());
         dto.setComment(review.getComment());
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd 'Tháng' MM, yyyy");
-        dto.setCreatedDate(review.getCreatedDate() != null ? review.getCreatedDate().format(formatter) : "Gần đây");
+        dto.setCreatedDate(review.getCreatedDate() != null ? review.getCreatedDate().format(formatter) : TextBundle.getText("label.time.recent"));
         dto.setIsVerified(true);
 
         dto.setAdminResponse(review.getAdminResponse());
@@ -535,5 +577,32 @@ public class ProductServiceImpl implements ProductService {
         dto.setMinQuantity(priceList.getMinQuantity());
         dto.setMaxQuantity(priceList.getMaxQuantity());
         return dto;
+    }
+
+    @Override
+    @Transactional
+    public void updateSellingPrice(Long id, BigDecimal sellingPrice) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+        product.setPrice(sellingPrice);
+        productRepository.save(product);
+    }
+
+    private String getProductSlug(Product product) {
+        if (product.getName() == null) return "";
+        String name = product.getName().toLowerCase();
+        
+        String slug = name.replaceAll("[áàảãạăắằẳẵặâấầẩẫậ]", "a")
+                          .replaceAll("[éèẻẽẹêếềểễệ]", "e")
+                          .replaceAll("[íìỉĩị]", "i")
+                          .replaceAll("[óòỏõọôốồổỗộơớờởỡợ]", "o")
+                          .replaceAll("[úùủũụưứừửữự]", "u")
+                          .replaceAll("[ýỳỷỹỵ]", "y")
+                          .replaceAll("đ", "d")
+                          .replaceAll("[^a-z0-9\\s]", "")
+                          .replaceAll("\\s+", "-")
+                          .replaceAll("-+", "-")
+                          .replaceAll("^-+|-+$", "");
+        return slug + "-" + product.getIdProduct();
     }
 }

@@ -4,6 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Typography } from 'antd';
+import { ASSETS } from '@/constants/assets';
+import { HelpCircle } from 'lucide-react';
 import { APP_TEXT } from '@/constants/text';
 import { AuthFooter } from '@/components/shared/auth-footer';
 
@@ -25,44 +27,53 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   currentAction,
 }) => {
   return (
-    <div className="min-h-screen flex flex-col bg-surface-bright">
+    <div className="min-h-screen flex flex-col" style={{ background: 'linear-gradient(135deg, var(--inverse-primary), var(--primary-container), var(--primary-container))' }}>
       {/* Header */}
-      <header className="h-20 border-b border-outline-variant/30 flex items-center bg-surface-dim px-6 lg:px-10 sticky top-0 z-50">
+      <header className="h-20 border-b border-outline-variant/20 flex items-center bg-primary/70 backdrop-blur-md px-6 lg:px-10 sticky top-0 z-50 shadow-sm transition-all duration-300">
         <div className="flex w-full items-center justify-between max-w-[1440px] mx-auto">
-          <Link href="/" className="text-title-lg font-bold text-primary flex items-center gap-4">
-            {APP_TEXT.BRAND_NAME}
-            <span className="h-6 w-[1.5px] bg-primary ml-3 mr-3 block"></span>
-            <span className="text-on-surface font-medium">{currentAction}</span>
+          <Link href="/" className="flex items-center gap-4 group">
+            <Image
+              src={ASSETS.LOGO_LIGHT}
+              alt={APP_TEXT.BRAND_NAME}
+              width={50}
+              height={50}
+              style={{ width: 'auto', height: 'auto' }}
+              priority
+            />
+            <span className="text-2xl! font-extrabold text-secondary-container transition-transform group-hover:scale-105">
+              {APP_TEXT.BRAND_NAME}
+            </span>
+            <span className="h-6 w-[2px] bg-on-primary ml-2 mr-2 rounded-full"></span>
+            <span className="text-on-primary font-medium text-lg tracking-wide">{currentAction}</span>
           </Link>
-          <Link href="" className="text-primary hover:underline text-sm font-medium">
-            {APP_TEXT.AUTH.HELP}
+          <Link href="/login" className="flex items-center gap-2 text-on-primary! hover:text-primary-container px-4 py-2 rounded-full hover:bg-on-primary transition-all duration-300 font-medium text-sm">
+            <HelpCircle className="w-5 h-5" />
+            <span>{APP_TEXT.AUTH.HELP}</span>
           </Link>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 bg-primary flex flex-col items-center">
+      <main className="flex-1 flex flex-col items-center">
         <div className="max-w-[1440px] w-full flex-1 flex flex-col lg:flex-row items-center justify-between px-6 lg:px-20 py-10 lg:py-20 gap-10">
-          
+
           {/* Left Banner */}
           <div className="hidden lg:flex flex-col items-center text-center text-on-primary w-full max-w-3xl">
-             <div className="relative w-full aspect-[4/3] max-w-[400px] mb-12 shadow-high rounded-xl overflow-hidden">
-               <Image 
-                 src={bannerImage}
-                 alt={APP_TEXT.AUTH.BANNER_IMAGE_ALT}
-                 fill 
-                 sizes="(max-width: 1024px) 100vw, 400px"
-                 className="object-cover" 
-                 priority
-               />
-               <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 to-transparent" />
-             </div>
-             <Title className="!text-on-primary !text-5xl !font-bold !mb-6 !leading-tight">
-               {bannerTitle}
-             </Title>
-             <Text className="!text-on-primary/90 !text-xl !mb-6 !leading-tight">
-               {bannerDescription}
-             </Text>
+            <div className="relative w-full aspect-[5/3] max-w-[500px] mb-12  rounded-xl overflow-hidden">
+              <Image
+                src={bannerImage}
+                alt={APP_TEXT.AUTH.BANNER_IMAGE_ALT}
+                fill
+                className="object-cover"
+                priority
+              />
+            </div>
+            <Title className="!text-on-primary !text-5xl !font-bold !mb-6 !leading-tight">
+              {bannerTitle}
+            </Title>
+            <Text className="!text-on-primary !text-xl !mb-6 !leading-tight">
+              {bannerDescription}
+            </Text>
           </div>
 
           {/* Right Form Slot */}

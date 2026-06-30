@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export const axiosClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
-  timeout: 10000,
+  timeout: 30000,
   withCredentials: true, // Quan trọng: Cho phép gửi và nhận Cookie
   headers: {
     'Content-Type': 'application/json',
@@ -28,6 +28,11 @@ axiosClient.interceptors.response.use(
     // Nếu nhận lỗi 401 (Unauthorized) - thường là do Token hết hạn
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
+      
+      // Bỏ qua chuyển hướng nếu request yêu cầu skipAuthRedirect
+      if (originalRequest && (originalRequest as any).skipAuthRedirect) {
+        return Promise.reject(error);
+      }
       
       if (typeof window !== 'undefined') {
         // Tránh vòng lặp chuyển hướng nếu đang ở trang login

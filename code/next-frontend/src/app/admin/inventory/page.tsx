@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Breadcrumb, Typography, App } from 'antd';
-import { HomeOutlined } from '@ant-design/icons';
+import { Breadcrumb, Typography, App, Button } from 'antd';
+import { HomeOutlined, DownloadOutlined } from '@ant-design/icons';
 import { APP_TEXT } from '@/constants/text';
 import InventoryOverview from '@/components/admin/inventory/inventory-overview';
 import ProductInventoryTable from '@/components/admin/inventory/product-inventory-table';
 import RecentTransactions from '@/components/admin/inventory/recent-transactions';
 import ImportStockModal from '@/components/admin/inventory/import-stock-modal';
+import InventoryImportModal from '@/components/admin/inventory/inventory-import-modal';
+import ExportReceiptsModal from '@/components/admin/inventory/export-receipts-modal';
 import { inventoryService, InventoryProduct, ImportStockRequest } from '@/services/inventory-service';
 
 const { Title } = Typography;
@@ -22,14 +24,16 @@ export default function InventoryPage() {
   });
   const [products, setProducts] = useState<InventoryProduct[]>([]);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
-  
+
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
   const [keyword, setKeyword] = useState('');
   const [sortBy, setSortBy] = useState('default');
 
   const [importModalOpen, setImportModalOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<{id: number, name: string} | null>(null);
+  const [excelImportModalOpen, setExcelImportModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<{ id: number, name: string } | null>(null);
 
   // NOTE: This uses dummy data for now as the backend API URL/fetch mechanism needs to be wired up.
   // We can easily replace this with actual fetch calls.
@@ -82,6 +86,7 @@ export default function InventoryPage() {
         productId: data.productId,
         quantity: data.quantity,
         importPrice: data.importPrice,
+        sellingPrice: data.sellingPrice,
         note: data.note
       });
       message.success(APP_TEXT.ADMIN_INVENTORY.IMPORT_MODAL.SUCCESS_MSG);
@@ -99,12 +104,30 @@ export default function InventoryPage() {
       <div className="flex justify-between items-center mb-6">
         <div>
           <Title level={3} className="!mb-1 text-on-surface">{APP_TEXT.ADMIN_INVENTORY.PAGE_TITLE}</Title>
-          <Breadcrumb
+          {/* <Breadcrumb
             items={[
               { href: '/admin', title: <HomeOutlined /> },
               { title: APP_TEXT.ADMIN_INVENTORY.PAGE_TITLE },
             ]}
-          />
+          /> */}
+        </div>
+        <div className="flex gap-3">
+          <Button
+            size="large"
+            icon={<DownloadOutlined />}
+            onClick={() => setExcelImportModalOpen(true)}
+            className="font-semibold bg-surface! text-primary! border-primary/30 hover:bg-primary/5 rounded-xl flex items-center"
+          >
+            {APP_TEXT.ADMIN_INVENTORY.BTN_IMPORT_EXCEL}
+          </Button>
+          <Button
+            size="large"
+            icon={<DownloadOutlined />}
+            onClick={() => setExportModalOpen(true)}
+            className="font-semibold bg-surface text-tertiary! border-primary/30 hover:bg-primary/5 rounded-xl flex items-center"
+          >
+            {APP_TEXT.ADMIN_INVENTORY.BTN_EXPORT_EXCEL}
+          </Button>
         </div>
       </div>
 
@@ -134,6 +157,19 @@ export default function InventoryPage() {
         onClose={() => setImportModalOpen(false)}
         onSave={handleImportSave}
         product={selectedProduct}
+      />
+
+      <InventoryImportModal
+        isOpen={excelImportModalOpen}
+        onClose={() => setExcelImportModalOpen(false)}
+        onSuccess={() => {
+          setRefreshTrigger(prev => prev + 1);
+        }}
+      />
+
+      <ExportReceiptsModal
+        isOpen={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
       />
     </div>
   );

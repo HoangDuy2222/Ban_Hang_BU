@@ -36,12 +36,12 @@ export default function AdminReviewsPage() {
       if (status !== '0') {
         params.status = parseInt(status);
       }
-      
+
       const [data, statsData] = await Promise.all([
         adminReviewService.getReviews(params),
         adminReviewService.getReviewStats()
       ]);
-      
+
       setReviews(data.content);
       setStats(statsData);
       setPagination(prev => ({
@@ -62,18 +62,18 @@ export default function AdminReviewsPage() {
       router.replace('/admin');
       return;
     }
-    fetchReviews(pagination.current, pagination.pageSize, activeTab);
+    fetchReviews(pagination.current || 1, pagination.pageSize || 10, activeTab);
   }, [router, activeTab, fetchReviews]); // Removed pagination dependency to avoid infinite loops, we handle pagination in handleTableChange
 
   const handleTableChange = (newPagination: TablePaginationConfig) => {
-    fetchReviews(newPagination.current, newPagination.pageSize, activeTab);
+    fetchReviews(newPagination.current || 1, newPagination.pageSize || 10, activeTab);
   };
 
   const handleDelete = async (id: number) => {
     try {
       await adminReviewService.deleteReview(id);
       message.success(t.DELETE_SUCCESS);
-      fetchReviews(pagination.current, pagination.pageSize);
+      fetchReviews(pagination.current || 1, pagination.pageSize || 10);
     } catch (error: unknown) {
       const err = error as Error;
       message.error(err.message || t.DELETE_ERROR);
@@ -129,11 +129,11 @@ export default function AdminReviewsPage() {
       render: (status: number) => {
         switch (status) {
           case 1:
-            return <Tag color="warning" className="rounded-full px-3">{t.STATUS_UNRESPONDED}</Tag>;
+            return <Tag color="magenta" className="rounded-full px-3">{t.STATUS_UNRESPONDED}</Tag>;
           case 2:
-            return <Tag color="success" className="rounded-full px-3">{t.STATUS_RESPONDED}</Tag>;
+            return <Tag color="green" className="rounded-full px-3">{t.STATUS_RESPONDED}</Tag>;
           case 3:
-            return <Tag color="processing" className="rounded-full px-3">{t.STATUS_EDITED}</Tag>;
+            return <Tag color="cyan" className="rounded-full px-3">{t.STATUS_EDITED}</Tag>;
           default:
             return null;
         }
@@ -259,41 +259,41 @@ export default function AdminReviewsPage() {
           className="px-6 pt-2 custom-admin-tabs"
           tabBarStyle={{ marginBottom: 0, borderBottom: '1px solid #e5e7eb' }}
           items={[
-            { 
-              key: '0', 
+            {
+              key: '0',
               label: (
                 <div className="flex items-center gap-2 px-2 py-1 transition-all">
                   <span className="font-semibold text-[15px]">{t.TAB_ALL}</span>
                   {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '0' ? 'bg-primary text-white' : 'bg-surface-variant text-on-surface-variant'}`}>{stats.totalReviews ?? 0}</span> : null}
                 </div>
-              ) 
+              )
             },
-            { 
-              key: '1', 
+            {
+              key: '1',
               label: (
                 <div className="flex items-center gap-2 px-2 py-1 transition-all">
                   <span className="font-semibold text-[15px]">{t.STATUS_UNRESPONDED}</span>
                   {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '1' ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-600'}`}>{stats.unresponded ?? 0}</span> : null}
                 </div>
-              ) 
+              )
             },
-            { 
-              key: '2', 
+            {
+              key: '2',
               label: (
                 <div className="flex items-center gap-2 px-2 py-1 transition-all">
                   <span className="font-semibold text-[15px]">{t.STATUS_RESPONDED}</span>
                   {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '2' ? 'bg-green-500 text-white' : 'bg-green-100 text-green-600'}`}>{stats.responded ?? 0}</span> : null}
                 </div>
-              ) 
+              )
             },
-            { 
-              key: '3', 
+            {
+              key: '3',
               label: (
                 <div className="flex items-center gap-2 px-2 py-1 transition-all">
                   <span className="font-semibold text-[15px]">{t.STATUS_EDITED}</span>
                   {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '3' ? 'bg-blue-500 text-white' : 'bg-blue-100 text-blue-600'}`}>{stats.modified ?? 0}</span> : null}
                 </div>
-              ) 
+              )
             },
           ]}
         />

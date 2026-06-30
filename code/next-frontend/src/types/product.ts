@@ -32,6 +32,7 @@ export interface Review {
 export interface Unit {
   id: number;
   name: string;
+  isUsed?: boolean;
 }
 
 export interface Product {

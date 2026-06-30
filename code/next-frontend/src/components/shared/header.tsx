@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Search, ShoppingCart, User as  FileText, LogOut, ChevronDown, ShieldAlert } from 'lucide-react';
+import { Search, ShoppingCart, User as FileText, LogOut, ChevronDown, ShieldAlert } from 'lucide-react';
 import { Button, message, Dropdown, MenuProps, Avatar, Input } from 'antd';
+import { ASSETS } from '@/constants/assets';
 import { useRouter, usePathname } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES, AUTH_EVENTS } from '@/constants/routes';
@@ -92,14 +93,14 @@ export const Header = () => {
           <div className="flex items-center shrink-0">
             <Link href={ROUTES.HOME} className="flex items-center gap-3">
               <Image
-                src="/img/logo1.png"
+                src={ASSETS.LOGO_LIGHT}
                 alt={APP_TEXT.BRAND_NAME}
-                width={100}
+                width={90}
                 height={24}
                 style={{ width: 'auto', height: 'auto' }}
                 priority
               />
-              <span className="ml-1 text-on-primary font-bold text-2xl">{APP_TEXT.BRAND_NAME}</span>
+              <span className="ml-1 text-secondary-container! font-bold text-2xl">{APP_TEXT.BRAND_NAME}</span>
             </Link>
           </div>
 

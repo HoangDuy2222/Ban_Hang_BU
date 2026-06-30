@@ -3,6 +3,7 @@ import { Modal, Typography, Divider, Table, Tag, Row, Col, Space, Button, Select
 import { APP_TEXT } from '@/constants/text';
 import { OrderDto } from '@/services/order-service';
 import { formatVnd as formatCurrency } from '@/utils/format';
+import { ASSETS } from '@/constants/assets';
 import { adminOrderService } from '@/services/admin/order-service';
 import { ShieldAlert } from 'lucide-react';
 
@@ -52,7 +53,7 @@ export default function OrderDetailModal({ open, onClose, order, onUpdate }: Pro
       render: (text: string, record: { productImage?: string; productSku?: string }) => (
         <Space>
           <img
-            src={record.productImage || '/img/logo.png'}
+            src={record.productImage || ASSETS.LOGO}
             alt={text}
             className="w-10 h-10 object-cover rounded border border-outline-variant"
           />

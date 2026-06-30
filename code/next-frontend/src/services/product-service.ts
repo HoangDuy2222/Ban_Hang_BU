@@ -65,6 +65,27 @@ export const productService = {
     return parseJson<import('@/types/product').Unit[]>(res);
   },
 
+  async createUnit(name: string): Promise<import('@/types/product').Unit> {
+    const res = await fetch(`${getBaseUrl()}/api/v1/products/units`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ name }),
+    });
+    return parseJson<import('@/types/product').Unit>(res);
+  },
+
+  async deleteUnit(id: number): Promise<void> {
+    const res = await fetch(`${getBaseUrl()}/api/v1/products/units/${id}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || 'Lỗi khi xóa đơn vị tính');
+    }
+  },
+
   async getProducts(params?: {
     page?: number;
     pageSize?: number;

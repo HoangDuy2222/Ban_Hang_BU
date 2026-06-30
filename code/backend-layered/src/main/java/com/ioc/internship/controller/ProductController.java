@@ -48,6 +48,27 @@ public class ProductController {
         return ResponseEntity.ok(productService.getUnits());
     }
 
+    @PostMapping("/units")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<com.ioc.internship.dto.UnitDTO> createUnit(@RequestBody Map<String, String> body) {
+        String name = body.get("name");
+        if (name == null || name.trim().isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(productService.createUnit(name.trim()));
+    }
+
+    @DeleteMapping("/units/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteUnit(@PathVariable Long id) {
+        try {
+            productService.deleteUnit(id);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
     @GetMapping("/origins")
     public ResponseEntity<List<String>> getOrigins() {
         return ResponseEntity.ok(productService.getOrigins());
@@ -76,6 +97,18 @@ public class ProductController {
             @RequestBody com.ioc.internship.dto.ProductRequestDTO requestDTO) {
         Long userId = getCurrentUserId();
         return ResponseEntity.ok(productService.updateProduct(id, requestDTO, userId));
+    }
+
+    @PatchMapping("/{id}/selling-price")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> updateSellingPrice(@PathVariable Long id,
+            @RequestBody Map<String, java.math.BigDecimal> body) {
+        java.math.BigDecimal sellingPrice = body.get("sellingPrice");
+        if (sellingPrice == null || sellingPrice.compareTo(java.math.BigDecimal.ZERO) <= 0) {
+            return ResponseEntity.badRequest().build();
+        }
+        productService.updateSellingPrice(id, sellingPrice);
+        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}")

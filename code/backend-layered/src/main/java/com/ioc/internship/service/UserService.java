@@ -13,5 +13,7 @@ public interface UserService {
 
     void forgotPassword(String email) throws Exception;
 
+    void validateResetToken(String token) throws Exception;
+
     void resetPassword(String token, String newPassword) throws Exception;
 }

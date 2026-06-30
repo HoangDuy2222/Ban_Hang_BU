@@ -127,10 +127,10 @@ export default function ProductInventoryTable({
           <Button
             type={isUrgent ? 'primary' : 'default'}
             className={`rounded-xl h-10 px-5 font-semibold shadow-sm transition-all hover:-translate-y-0.5 ${isUrgent && record.stockQuantity === 0
-              ? "!bg-error hover:!bg-error-container !border-error hover:!border-error !text-white hover:!text-error"
+              ? "!bg-error hover:!bg-error-container !border-error hover:!border-error !text-on-primary hover:!text-error"
               : isUrgent && record.stockQuantity > 0
-                ? "!bg-orange hover:!bg-orange/90 !border-orange !text-white"
-                : "!border-outline-variant hover:!border-primary hover:!text-primary text-on-surface bg-surface-container-lowest"
+                ? "!bg-orange hover:!bg-orange/90 !border-orange !text-on-primary"
+                : "!border-tertiary hover:!border-primary text-on-primary! bg-tertiary! hover:bg-primary/10"
               }`}
             icon={isUrgent ? <ExclamationCircleOutlined /> : <PlusOutlined />}
             onClick={() => onAddStock(record)}

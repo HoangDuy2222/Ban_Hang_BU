@@ -89,6 +89,16 @@ public class AuthController {
         }
     }
 
+    @GetMapping("/validate-reset-token")
+    public ResponseEntity<?> validateResetToken(@RequestParam String token) {
+        try {
+            userService.validateResetToken(token);
+            return ResponseEntity.ok(Map.of("valid", true));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("valid", false, SystemConstants.KEY_MESSAGE, e.getMessage()));
+        }
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletResponse response) {
         try {

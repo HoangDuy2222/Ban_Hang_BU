@@ -1,5 +1,6 @@
 package com.ioc.internship.service.impl;
 
+import com.ioc.internship.common.text.TextBundle;
 import com.ioc.internship.dto.CreateReviewRequestDTO;
 import com.ioc.internship.dto.ReviewAdminResponseDTO;
 import com.ioc.internship.dto.ReviewDTO;
@@ -35,23 +36,23 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public ReviewDTO createReview(Long userId, CreateReviewRequestDTO requestDTO) {
         OrderDetail orderDetail = orderDetailRepository.findById(requestDTO.getIdOrderDetail())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy chi tiết đơn hàng"));
+                .orElseThrow(() -> new IllegalArgumentException(TextBundle.getText("err.order.detail.not.found")));
 
         Order order = orderDetail.getOrder();
         if (order.getStatus() != 4) { // Assuming 4 is Completed
-            throw new IllegalArgumentException("Đơn hàng chưa hoàn thành, không thể đánh giá");
+            throw new IllegalArgumentException(TextBundle.getText("err.order.not.completed"));
         }
 
         if (order.getStatusDate() != null && order.getStatusDate().plusDays(7).isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Đã quá 1 tuần kể từ khi hoàn thành đơn hàng, không thể đánh giá");
+            throw new IllegalArgumentException(TextBundle.getText("err.review.timeout"));
         }
 
         if (reviewRepository.existsByOrderDetail_IdOrderDetail(orderDetail.getIdOrderDetail())) {
-            throw new IllegalArgumentException("Chi tiết đơn hàng này đã được đánh giá");
+            throw new IllegalArgumentException(TextBundle.getText("err.review.exists"));
         }
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
+                .orElseThrow(() -> new IllegalArgumentException(TextBundle.getText("err.user.not.found.general")));
 
         Review review = new Review();
         review.setOrderDetail(orderDetail);
@@ -67,15 +68,15 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public ReviewDTO updateReview(Long userId, Long reviewId, CreateReviewRequestDTO requestDTO) {
         Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đánh giá"));
+                .orElseThrow(() -> new IllegalArgumentException(TextBundle.getText("err.review.not.found")));
 
         if (!review.getUser().getId().equals(userId)) {
-            throw new IllegalArgumentException("Bạn không có quyền sửa đánh giá này");
+            throw new IllegalArgumentException(TextBundle.getText("err.review.unauthorized"));
         }
 
         Order order = review.getOrderDetail().getOrder();
         if (order.getStatusDate() != null && order.getStatusDate().plusDays(7).isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Đã quá 1 tuần kể từ khi hoàn thành đơn hàng, không thể sửa đánh giá");
+            throw new IllegalArgumentException(TextBundle.getText("err.review.update.timeout"));
         }
 
         review.setStar(requestDTO.getStar());
@@ -128,14 +129,14 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public ReviewDTO getReviewDetail(Long reviewId) {
         Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đánh giá"));
+                .orElseThrow(() -> new IllegalArgumentException(TextBundle.getText("err.review.not.found")));
         return mapToDTO(review);
     }
 
     @Override
     public ReviewDTO respondToReview(Long reviewId, ReviewAdminResponseDTO responseDTO) {
         Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đánh giá"));
+                .orElseThrow(() -> new IllegalArgumentException(TextBundle.getText("err.review.not.found")));
 
         review.setAdminResponse(responseDTO.getAdminResponse());
         review.setResponseDate(LocalDateTime.now());
@@ -148,7 +149,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public void deleteReview(Long reviewId) {
         if (!reviewRepository.existsById(reviewId)) {
-            throw new IllegalArgumentException("Không tìm thấy đánh giá");
+            throw new IllegalArgumentException(TextBundle.getText("err.review.not.found"));
         }
         reviewRepository.deleteById(reviewId);
     }

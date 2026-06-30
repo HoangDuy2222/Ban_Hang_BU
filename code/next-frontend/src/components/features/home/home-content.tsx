@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Zap, Flame, ArrowRight } from 'lucide-react';
-import { Button, InputNumber, message, Progress, Tag, Alert, Spin } from 'antd';
+import { Zap, Flame, ArrowRight, Trophy, ShoppingBag } from 'lucide-react';
+import { Button, InputNumber, message, Progress, Tag, Alert, Spin, Carousel } from 'antd';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authService } from '@/services/auth-service';
 import { productService } from '@/services/product-service';
@@ -13,6 +13,7 @@ import { User } from '@/types/auth';
 import type { Category, FeaturedHomeResponse, PriceTier, Product } from '@/types/product';
 import { APP_TEXT } from '@/constants/text';
 import { ROUTES, AUTH_EVENTS } from '@/constants/routes';
+import { HOME_BANNERS, ASSETS } from '@/constants/assets';
 import { useCountdown } from '@/hooks/use-countdown';
 import { HomeSkeleton } from '@/components/features/home/home-skeleton';
 import { FlashSaleCard } from '@/components/features/home/flash-sale-card';
@@ -62,15 +63,15 @@ function WholesalePriceList({ tiers, retailPrice }: { tiers?: PriceTier[]; retai
   const sortedTiers = tiers?.length ? [...tiers].sort((a, b) => a.minQuantity - b.minQuantity) : [];
 
   return (
-    <div className="space-y-2 pt-3 sm:pt-4 border-t border-on-primary/10 text-sm">
+    <div className="space-y-2 pt-3 sm:pt-4 border-t border-outline-variant/30 text-sm">
       {sortedTiers.length > 0 && (
-        <p className="text-inverse-primary/80 text-xs font-semibold uppercase tracking-wide">
+        <p className="text-on-surface-variant text-xs font-semibold uppercase tracking-wide">
           {APP_TEXT.PRODUCT.WHOLESALE_PRICING}
         </p>
       )}
       {sortedTiers.map((tier, idx) => (
         <div key={`${tier.priceType}_${tier.minQuantity}_${idx}`} className="flex justify-between items-center gap-2">
-          <span className="text-inverse-primary/90">
+          <span className="text-on-surface font-medium">
             {wholesaleTierRange(tier.minQuantity, tier.maxQuantity ?? undefined)} {APP_TEXT.PRODUCT.BOX}
           </span>
           <span className="font-bold text-success-green text-sm sm:text-base">
@@ -78,7 +79,7 @@ function WholesalePriceList({ tiers, retailPrice }: { tiers?: PriceTier[]; retai
           </span>
         </div>
       ))}
-      <div className="flex justify-between items-center gap-2 text-xs text-inverse-primary/80 pt-1 border-t border-on-primary/5">
+      <div className="flex justify-between items-center gap-2 text-xs text-on-surface-variant pt-2 mt-2 border-t border-outline-variant/20">
         <span>{APP_TEXT.HOME.RETAIL_RECOMMENDED}</span>
         <span className="italic text-right">{formatVnd(retailPrice)}</span>
       </div>
@@ -94,7 +95,7 @@ function WholesaleAddRow({ onAdd }: { onAdd: (quantity: number) => void }) {
         min={1}
         value={quantity}
         onChange={(value) => setQuantity(typeof value === 'number' ? value : 1)}
-        className="h-11 w-full sm:w-20 font-bold flex items-center justify-center bg-on-primary/20 border-on-primary/30 text-on-primary [&_.ant-input-number-input]:text-on-primary [&_.ant-input-number-input]:text-center"
+        className="h-11 w-full sm:w-20 font-bold flex items-center justify-center bg-surface-container-lowest border-outline-variant/60 hover:border-primary focus-within:border-primary text-on-surface [&_.ant-input-number-input]:text-on-surface [&_.ant-input-number-input]:text-center"
       />
       <Button
         type="primary"
@@ -237,6 +238,15 @@ export const HomeContent = () => {
     }
   };
 
+  const handleCollapse = () => {
+    setCatalogProducts((prev) => prev.slice(0, 8));
+    setCatalogPage(1);
+    const section = document.getElementById('catalog-section');
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const handleAddToCart = useCallback(
     async (productId: number, productName: string, quantity: number = 1) => {
       if (!user) {
@@ -288,94 +298,82 @@ export const HomeContent = () => {
   return (
     <>
       {contextHolder}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12 space-y-10 sm:space-y-12">
+      <div className=" w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12 space-y-10 sm:space-y-12">
 
-        {/* Hero */}
-        <section className="relative w-full rounded-2xl overflow-hidden bg-gradient-to-r from-hero-from via-hero-via to-hero-to text-on-primary p-6 sm:p-10 lg:p-16 shadow-lg min-h-[280px] sm:min-h-[320px] lg:min-h-[360px] flex flex-col justify-center">
-          <div className="absolute inset-0 opacity-20 bg-[radial-gradient(var(--orange)_1px,transparent_1px)] [background-size:16px_16px]" aria-hidden />
-          <div className="relative z-10 max-w-2xl space-y-4 sm:space-y-6">
-            <span className="bg-orange text-on-primary px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider inline-block shadow-sm">
-              {home.banner.tag}
-            </span>
-            <h1 className="text-2xl sm:text-headline-lg lg:text-display-lg font-bold leading-tight tracking-tight">
-              {home.banner.title}
-            </h1>
-            <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pt-1 sm:pt-2">
-              <Button
-                type="primary"
-                size="large"
-                onClick={handleProtectedOrder}
-                className="bg-hero-to text-on-primary font-bold h-11 sm:h-12 px-6 sm:px-8 rounded-lg shadow-md hover:opacity-90 border-none w-full sm:w-auto"
-              >
-                {APP_TEXT.HOME.ORDER_NOW}
-              </Button>
-              <Link href={ROUTES.REGISTER} className="w-full sm:w-auto">
-                <Button
-                  size="large"
-                  block
-                  className="bg-transparent text-on-primary border-on-primary/80 hover:border-on-primary font-bold h-11 sm:h-12 px-6 sm:px-8 rounded-lg hover:bg-on-primary/10"
-                >
-                  {APP_TEXT.HOME.REGISTER_PARTNER}
-                </Button>
-              </Link>
+        {/* Hero Carousel */}
+        {/* autoplaySpeed: Thời gian dừng ở mỗi ảnh (tính bằng milliseconds, ví dụ 3000 = 3 giây) */}
+        <Carousel autoplay autoplaySpeed={3000} draggable arrows className="w-full rounded-2xl overflow-hidden shadow-lg [&_.ant-carousel-arrow]:text-on-primary [&_.ant-carousel-arrow]:w-10 [&_.ant-carousel-arrow]:h-10 [&_.ant-carousel-arrow]:bg-on-surface/20 hover:[&_.ant-carousel-arrow]:bg-on-surface/50 [&_.ant-carousel-arrow]:rounded-full">
+          {HOME_BANNERS.map(item => (
+            <div key={item.id}>
+              <div
+                className="w-full h-[280px] sm:h-[320px] lg:h-[360px] bg-cover bg-center bg-no-repeat"
+                style={{ backgroundImage: `url('${item.bg}')` }}
+              />
             </div>
-          </div>
-        </section>
+          ))}
+        </Carousel>
 
         {/* Categories */}
-        <section className="space-y-4 sm:space-y-6">
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-            <h2 className="text-xl sm:text-headline-md font-bold text-on-surface tracking-tight">
+        <section className="space-y-4 sm:space-y-6 mt-12">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-2">
+            <h2 className="flex items-center gap-2 sm:gap-3 text-3xl sm:text-headline-md font-extrabold text-primary tracking-tight">
+              <Trophy className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
               {APP_TEXT.HOME.FEATURED_CATEGORIES}
             </h2>
             <Link
               href={ROUTES.DEFAULT_CATEGORIES_SLUG}
-              className="text-primary hover:underline font-semibold flex items-center gap-1 text-sm w-fit"
+              className="text-primary! hover:text-primary/80 font-semibold flex items-center gap-1 text-sm transition-colors"
             >
               {APP_TEXT.HOME.VIEW_ALL} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
             {categories.slice(0, 5).map((cat, idx) => (
-              <Button
-                style={{ borderRadius: '10px' }}
+              <div
                 key={`cat-${cat.id}-${idx}`}
                 onClick={() => handleCategoryClick(cat.id)}
-                className="h-38! flex flex-col items-center justify-center p-4 sm:p-6 h-auto bg-surface-container-lowest border border-outline-variant/60 hover:border-primary hover:shadow-md transition-all group text-center gap-2 sm:gap-3"
+                className="group cursor-pointer flex flex-col items-center justify-center p-5 sm:p-6 bg-secondary-fixed backdrop-blur-md rounded-2xl border border-white/60 hover:border-primary/30 hover:bg-white/90 shadow-sm hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 transform hover:-translate-y-1"
               >
-                <div className="relative overflow-hidden p-2.5 sm:p-3 group-hover:scale-110 transition-transform">
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 mb-4">
                   <Image
                     unoptimized
-                    src={cat.image?.trim() || '/img/logo.png'}
+                    src={cat.image?.trim() || ASSETS.LOGO}
                     alt={cat.name}
-                    width={80}
-                    height={80}
-                    className="object-cover w-20 h-20 rounded-lg"
+                    fill
+                    sizes="(max-width: 768px) 80px, 96px"
+                    className="object-contain drop-shadow-sm group-hover:scale-110 group-hover:drop-shadow-md transition-all duration-500"
                   />
                 </div>
-                <span className="font-semibold text-on-surface group-hover:text-primary transition-colors text-xs sm:text-sm line-clamp-2">
+                <span className="font-bold text-on-surface group-hover:text-primary transition-colors text-sm sm:text-base text-center line-clamp-2 leading-snug">
                   {cat.name}
                 </span>
-              </Button>
+              </div>
             ))}
           </div>
         </section>
 
         {/* Flash sale + Hot deals */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8">
-          <div className="xl:col-span-8 bg-surface-container-lowest border border-orange/30 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-6 min-w-0">
-            <div className="flex flex-wrap justify-between items-center gap-3 border-b border-outline-variant/40 pb-4">
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <div className="p-2 bg-orange/10 text-orange rounded-lg">
-                  <Zap className="w-5 h-5 sm:w-6 sm:h-6 fill-current" />
+          <div className="xl:col-span-8 bg-gradient-to-br from-white/80 to-orange/5 backdrop-blur-xl border border-white/60 rounded-3xl p-5 sm:p-8 shadow-xl shadow-orange/5 space-y-6 sm:space-y-8 min-w-0 relative overflow-hidden">
+            {/* Background Decor */}
+            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-orange/20 to-transparent rounded-bl-full -z-10 blur-3xl pointer-events-none" />
+
+            <div className="flex flex-wrap justify-between items-center gap-4 border-b border-orange/10 pb-5 relative z-10">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="p-2.5 sm:p-3 bg-gradient-to-br from-orange to-error text-on-primary rounded-2xl shadow-lg shadow-orange/30 transform -rotate-6 hover:rotate-0 transition-transform">
+                  <Zap className="w-6 h-6 sm:w-8 sm:h-8 fill-current" />
                 </div>
-                <h2 className="text-lg sm:text-headline-md font-bold text-orange">{APP_TEXT.HOME.FLASH_SALE}</h2>
-                <div className="flex items-center gap-1.5 bg-orange text-on-primary px-2.5 sm:px-3 py-1 rounded font-mono font-bold text-xs sm:text-sm shadow-inner">
-                  <span>{pad2(countdown.h)}</span>:<span>{pad2(countdown.m)}</span>:<span>{pad2(countdown.s)}</span>
-                </div>
+                <h2 className="text-2xl sm:text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-orange to-error tracking-tight drop-shadow-sm">
+                  {APP_TEXT.HOME.FLASH_SALE}
+                </h2>
               </div>
-              <Link href={ROUTES.DEFAULT_CATEGORIES_SLUG} className="text-orange hover:underline font-semibold text-sm">
+              <Link
+                href={ROUTES.DEFAULT_CATEGORIES_SLUG}
+                className="group flex items-center gap-1.5 bg-surface-container-lowest text-orange border border-orange/20 hover:bg-gradient-to-r hover:from-orange hover:to-error hover:text-on-primary hover:border-transparent px-5 py-2 sm:py-2.5 rounded-full font-bold text-sm transition-all duration-300 shadow-sm hover:shadow-md"
+              >
                 {APP_TEXT.HOME.VIEW_MORE}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
 
@@ -392,8 +390,8 @@ export const HomeContent = () => {
 
           <div className="xl:col-span-4 bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col gap-6 min-w-0">
             <div className="flex items-center gap-2 border-b border-outline-variant/40 pb-4">
-              <Flame className="w-6 h-6 text-orange shrink-0" />
-              <h2 className="text-lg sm:text-headline-md font-bold text-on-surface">{APP_TEXT.HOME.HOT_DEALS}</h2>
+              <Flame className="w-6 h-6 text-tertiary! shrink-0" />
+              <h2 className="text-lg sm:text-headline-md font-bold text-tertiary!">{APP_TEXT.HOME.HOT_DEALS}</h2>
             </div>
             <div className="space-y-3 sm:space-y-4 flex-1">
               {home.hotDeals.slice(0, 6).map((deal, idx) => (
@@ -403,7 +401,7 @@ export const HomeContent = () => {
                 >
                   <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden border border-outline-variant/40">
                     <Image
-                      src={deal.imageUrl?.trim() || '/img/logo.png'}
+                      src={deal.imageUrl?.trim() || ASSETS.LOGO}
                       alt={deal.name}
                       fill
                       className="object-cover" sizes="80px" />
@@ -445,14 +443,14 @@ export const HomeContent = () => {
         </section>
 
         {/* Wholesale */}
-        <section className="bg-hero-from rounded-2xl p-6 sm:p-8 lg:p-12 text-on-primary shadow-xl space-y-6 sm:space-y-8 relative overflow-hidden">
+        <section className="bg-tertiary-fixed-dim! rounded-2xl p-6 sm:p-8 lg:p-12 text-on-primary shadow-xl space-y-6 sm:space-y-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 sm:w-96 h-64 sm:h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 relative z-10 border-b border-on-primary/10 pb-4 sm:pb-6">
-            <h2 className="text-xl sm:text-headline-lg font-bold tracking-tight">{APP_TEXT.HOME.WHOLESALE_SPECIALS}</h2>
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 relative z-10 border-b border-hero-via pb-4 sm:pb-6">
+            <h2 className="text-hero-via text-4xl sm:text-headline-lg font-bold tracking-tight">{APP_TEXT.HOME.WHOLESALE_SPECIALS}</h2>
             <Button
               size="large"
               onClick={handleViewMoreWholesale}
-              className="bg-surface-container-lowest text-hero-from hover:bg-surface-container-low font-bold h-11 sm:h-12 px-6 rounded-lg shadow-md border-none w-full sm:w-auto"
+              className="bg-orange! text-on-tertiary!  hover:bg-surface-container-low font-bold h-11 sm:h-12 px-6 rounded-lg shadow-md border-none w-full sm:w-auto"
             >
               {APP_TEXT.HOME.VIEW_MORE}
             </Button>
@@ -463,19 +461,19 @@ export const HomeContent = () => {
               return (
                 <div
                   key={`ws-${ws.id}-${idx}`}
-                  className="bg-on-primary/5 backdrop-blur-md border border-on-primary/15 rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-5 hover:border-on-primary/40 transition-all shadow-lg"
+                  className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-5 hover:border-primary/40 hover:shadow-xl transition-all shadow-md"
                 >
                   <div className="space-y-3 sm:space-y-4">
                     <div className="flex justify-between items-center gap-2 flex-wrap">
-                      <span className="text-xs font-mono font-bold text-inverse-primary">
+                      <span className="text-xs font-mono font-bold text-outline">
                         {APP_TEXT.PRODUCT.SKU} {ws.sku}
                       </span>
-                      <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold text-on-primary shadow-sm ${status.className}`}>
+                      <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold text-on-primary! shadow-sm ${status.className}`}>
                         {status.label}
                       </span>
                     </div>
                     <Link href={productHref(ws.slug)}>
-                      <h3 className="font-bold text-base sm:text-title-lg text-on-primary hover:text-inverse-primary transition-colors line-clamp-2">
+                      <h3 className="font-bold text-base sm:text-title-lg text-on-surface hover:text-primary transition-colors line-clamp-2">
                         {ws.name}
                       </h3>
                     </Link>
@@ -491,32 +489,38 @@ export const HomeContent = () => {
         </section>
 
         {/* All products */}
-        <section className="space-y-6 sm:space-y-8">
-          <div className="flex flex-col gap-4 border-b border-outline-variant/60 pb-4">
-            <h2 className="text-xl sm:text-headline-md font-bold text-on-surface tracking-tight">
-              {APP_TEXT.HOME.ALL_PRODUCTS}
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              <Tag
-                className={`px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold cursor-pointer border-none transition-all ${selectedCategoryId === null
-                  ? 'bg-primary! text-on-primary! shadow-sm'
-                  : 'bg-surface-container! hover:bg-surface-variant text-on-surface-variant'
+        <section id="catalog-section" className="space-y-6 sm:space-y-8">
+          <div className="flex flex-col gap-5 border-b border-outline-variant/40 pb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 sm:p-3 bg-gradient-to-br from-primary to-secondary text-on-primary rounded-2xl shadow-lg shadow-primary/20">
+                <ShoppingBag className="w-6 h-6 sm:w-8 sm:h-8 opacity-90" />
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary tracking-tight">
+                {APP_TEXT.HOME.ALL_PRODUCTS}
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                className={`px-5 py-2.5 rounded-full text-sm font-bold cursor-pointer transition-all duration-300 shadow-sm ${selectedCategoryId === null
+                  ? 'bg-gradient-to-r from-primary to-secondary text-on-primary shadow-primary/30 transform -translate-y-0.5 border-none'
+                  : 'bg-surface-container-lowest/60 backdrop-blur-md text-on-surface hover:text-primary hover:bg-surface-container-lowest hover:shadow-md border border-outline-variant/60 hover:border-primary/30'
                   }`}
                 onClick={() => handleCategoryFilter(null)}
               >
                 {APP_TEXT.HOME.VIEW_ALL}
-              </Tag>
+              </button>
               {categories.map((cat) => (
-                <Tag
+                <button
                   key={cat.id}
-                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold cursor-pointer border-none transition-all ${selectedCategoryId === cat.id
-                    ? 'bg-primary! text-on-primary! shadow-sm'
-                    : 'bg-surface-container! hover:bg-surface-variant text-on-surface-variant'
+                  className={`px-5 py-2.5 rounded-full text-sm font-bold cursor-pointer transition-all duration-300 shadow-sm ${selectedCategoryId === cat.id
+                    ? 'bg-gradient-to-r from-primary to-secondary text-on-primary shadow-primary/30 transform -translate-y-0.5 border-none'
+                    : 'bg-surface-container-lowest/60 backdrop-blur-md text-on-surface hover:text-primary hover:bg-surface-container-lowest hover:shadow-md border border-outline-variant/60 hover:border-primary/30'
                     }`}
                   onClick={() => handleCategoryFilter(cat.id)}
                 >
                   {cat.name}
-                </Tag>
+                </button>
               ))}
             </div>
           </div>
@@ -537,16 +541,49 @@ export const HomeContent = () => {
             </div>
           )}
 
-          {catalogPage < catalogTotalPages && (
-            <div className="flex justify-center pt-4 sm:pt-6">
-              <Button
-                size="large"
-                loading={loadingMore}
-                onClick={handleLoadMore}
-                className="bg-light-blue text-hero-to border-none font-bold h-11 sm:h-12 px-8 sm:px-12 rounded-full hover:bg-surface-container-high transition-colors shadow-sm w-full sm:w-auto max-w-md"
-              >
-                {viewMoreProducts(totalProducts)}
-              </Button>
+          {(catalogPage < catalogTotalPages || catalogPage > 1) && (
+            <div className="flex flex-col sm:flex-row justify-center items-center gap-4 pt-4 sm:pt-6">
+              {catalogPage < catalogTotalPages && (
+                <Button
+                  size="large"
+                  loading={loadingMore}
+                  onClick={handleLoadMore}
+                  style={{
+                    background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
+                    color: 'var(--on-primary)',
+                    border: 'none',
+                    fontWeight: 700,
+                    height: '48px',
+                    padding: '0 3rem',
+                    borderRadius: '9999px',
+                    boxShadow: 'var(--shadow-lg)',
+                    width: '100%',
+                    maxWidth: '28rem',
+                  }}
+                >
+                  {viewMoreProducts(totalProducts)}
+                </Button>
+              )}
+              {catalogPage > 1 && (
+                <Button
+                  size="large"
+                  onClick={handleCollapse}
+                  style={{
+                    background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
+                    color: 'var(--on-primary)',
+                    border: 'none',
+                    fontWeight: 700,
+                    height: '48px',
+                    padding: '0 3rem',
+                    borderRadius: '9999px',
+                    boxShadow: 'var(--shadow-sm)',
+                    width: '100%',
+                    maxWidth: '28rem',
+                  }}
+                >
+                  {APP_TEXT.PRODUCT.COLLAPSE || 'Thu gọn'}
+                </Button>
+              )}
             </div>
           )}
         </section>

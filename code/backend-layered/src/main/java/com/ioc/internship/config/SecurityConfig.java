@@ -2,6 +2,7 @@ package com.ioc.internship.config;
 
 import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.security.CustomUserDetailsService;
+import com.ioc.internship.security.RateLimitFilter;
 import com.ioc.internship.security.jwt.JwtAuthEntryPoint;
 import com.ioc.internship.security.jwt.JwtAuthFilter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,9 @@ public class SecurityConfig {
 
     @Autowired
     private JwtAuthEntryPoint unauthorizedHandler;
+
+    @Autowired
+    private RateLimitFilter rateLimitFilter;
 
     @Bean
     public JwtAuthFilter authenticationJwtTokenFilter() {
@@ -67,9 +71,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(SystemConstants.API_USERS_PATTERN).permitAll()
                         .requestMatchers("/api/v1/products/**", "/api/v1/categories/**", "/api/v1/payment/**").permitAll()
+                        .requestMatchers("/api/v1/chat/guest/**").permitAll()
                         .anyRequest().authenticated());
 
         http.authenticationProvider(authenticationProvider());
+        http.addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

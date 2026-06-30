@@ -5,9 +5,10 @@ import { Form, Input, Button, Card, Typography, message } from 'antd';
 import { Lock, ArrowRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
+import { createZodRule } from '@/utils/validation';
 
 import { authService } from '@/services/auth-service';
-import { ResetPasswordFormData } from '@/schemas/auth';
+import { ResetPasswordFormData, resetPasswordSchema } from '@/schemas/auth';
 
 const { Text, Title } = Typography;
 
@@ -23,12 +24,26 @@ export const ResetPasswordForm: React.FC = () => {
     if (!token) {
       messageApi.error(APP_TEXT.AUTH.INVALID_TOKEN);
       router.push('/login');
+      return;
     }
+
+    // Validate token
+    const validateToken = async () => {
+      try {
+        await authService.validateResetToken(token);
+      } catch (error: any) {
+        const errorMsg = error.response?.data?.message || APP_TEXT.AUTH.INVALID_TOKEN;
+        messageApi.error(errorMsg);
+        router.push('/login');
+      }
+    };
+
+    validateToken();
   }, [token, router, messageApi]);
 
   const onFinish = async (values: Omit<ResetPasswordFormData, 'token'>) => {
     if (!token) return;
-    
+
     setLoading(true);
     try {
       const resetData: ResetPasswordFormData = {
@@ -36,16 +51,17 @@ export const ResetPasswordForm: React.FC = () => {
         password: values.password,
         confirmPassword: values.confirmPassword,
       };
-      
+
       await authService.resetPassword(resetData);
       messageApi.success(APP_TEXT.AUTH.RESET_PASSWORD_SUCCESS);
-      
+
       setTimeout(() => {
         router.push('/login');
       }, 2000);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Reset password error:', error);
-      messageApi.error(APP_TEXT.AUTH.RESET_PASSWORD_ERROR);
+      const errorMsg = error.response?.data?.message || APP_TEXT.AUTH.RESET_PASSWORD_ERROR;
+      messageApi.error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -54,13 +70,13 @@ export const ResetPasswordForm: React.FC = () => {
   return (
     <div className="flex flex-col items-center gap-8 w-full max-w-[560px]">
       {contextHolder}
-      <Card 
+      <Card
         variant="borderless"
         className="w-full shadow-high rounded-lg border border-outline-variant/30 text-center"
         styles={{ body: { padding: '48px' } }}
       >
         <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-6">
-           <Lock size={32} />
+          <Lock size={32} />
         </div>
 
         <Title level={3} className="!mb-4 !font-bold">
@@ -69,55 +85,41 @@ export const ResetPasswordForm: React.FC = () => {
         <Text type="secondary" className="block mb-10 mx-auto text-center text-sm">
           {APP_TEXT.AUTH.RESET_PASSWORD_DESC}
         </Text>
-        
-        <Form 
+
+        <Form
           form={form}
-          layout="vertical" 
+          layout="vertical"
           size="large"
           onFinish={onFinish}
           autoComplete="off"
           requiredMark={false}
         >
-          <Form.Item 
+          <Form.Item
             label={<Text strong className="text-xs uppercase tracking-wider">{APP_TEXT.AUTH.PASSWORD}</Text>}
             name="password"
-            rules={[
-              { required: true, message: APP_TEXT.AUTH.PASSWORD_REQUIRED },
-              { 
-                pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=.])[A-Za-z\d@$!%*?&#^()_\-+=.]{8,}$/, 
-                message: APP_TEXT.AUTH.PASSWORD_STRENGTH_MSG 
-              }
-            ]}
+            rules={[createZodRule(resetPasswordSchema, form, 'password')]}
+            required
             className="mb-4 text-left"
           >
-            <Input.Password placeholder={APP_TEXT.AUTH.PASSWORD_STRENGTH_MSG} className="h-10" />
+            <Input.Password prefix={<Lock className="w-4 h-4 text-secondary-container mr-2" />} placeholder={APP_TEXT.AUTH.PASSWORD_STRENGTH_MSG} className="h-12 rounded-xl" />
           </Form.Item>
 
-          <Form.Item 
+          <Form.Item
             label={<Text strong className="text-xs uppercase tracking-wider">{APP_TEXT.AUTH.CONFIRM_PASSWORD}</Text>}
             name="confirmPassword"
             dependencies={['password']}
-            rules={[
-              { required: true, message: APP_TEXT.AUTH.CONFIRM_PASSWORD_REQUIRED },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  if (!value || getFieldValue('password') === value) {
-                    return Promise.resolve();
-                  }
-                  return Promise.reject(new Error(APP_TEXT.AUTH.PASSWORD_MISMATCH));
-                },
-              }),
-            ]}
+            rules={[createZodRule(resetPasswordSchema, form, 'confirmPassword')]}
+            required
             className="mb-8 text-left"
           >
-            <Input.Password placeholder={APP_TEXT.AUTH.CONFIRM_PASSWORD_PLACEHOLDER} className="h-10" />
+            <Input.Password prefix={<Lock className="w-4 h-4 text-secondary-container mr-2" />} placeholder={APP_TEXT.AUTH.CONFIRM_PASSWORD_PLACEHOLDER} className="h-12 rounded-xl" />
           </Form.Item>
 
           <Form.Item className="mb-0">
-            <Button 
-              type="primary" 
-              htmlType="submit" 
-              className="w-full h-12 font-bold flex items-center justify-center gap-2" 
+            <Button
+              type="primary"
+              htmlType="submit"
+              className="w-full h-12 rounded-xl font-bold flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all"
               loading={loading}
               block
             >

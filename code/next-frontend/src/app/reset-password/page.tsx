@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense } from 'react';
+import { ASSETS } from '@/constants/assets';
 import { AuthLayout } from '@/components/layout/auth-layout';
 import { ResetPasswordForm } from '@/components/features/auth/reset-password-form';
 import { APP_TEXT } from '@/constants/text';
@@ -11,7 +12,7 @@ function ResetPasswordContent() {
       currentAction={APP_TEXT.AUTH.RESET_PASSWORD}
       bannerTitle={APP_TEXT.AUTH.RESET_BANNER_TITLE}
       bannerDescription={APP_TEXT.AUTH.RESET_BANNER_DESC}
-      bannerImage="/img/bg.jpg"
+      bannerImage={ASSETS.BG_AUTH}
     >
       <ResetPasswordForm />
     </AuthLayout>

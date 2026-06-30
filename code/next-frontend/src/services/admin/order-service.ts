@@ -52,5 +52,10 @@ export const adminOrderService = {
   async cancelOrder(id: number): Promise<OrderDto> {
     const response = await axiosClient.put<OrderDto>(ADMIN_ORDERS_API.CANCEL(id));
     return response.data;
+  },
+
+  async getOrderById(id: number): Promise<OrderDto> {
+    const response = await axiosClient.get<OrderDto>(ADMIN_ORDERS_API.GET_DETAIL(id));
+    return response.data;
   }
 };

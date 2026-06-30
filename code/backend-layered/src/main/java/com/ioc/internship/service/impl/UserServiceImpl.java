@@ -110,7 +110,7 @@ public class UserServiceImpl implements UserService {
                     .orElseThrow(() -> new Exception(TextBundle.getText("err.user.not.found")));
 
             if (user.getIsActive() != null && !user.getIsActive()) {
-                throw new Exception("Tài khoản của bạn đã bị vô hiệu hóa.");
+                throw new Exception(TextBundle.getText("err.user.inactive"));
             }
 
             String roleStr = "customer";
@@ -169,6 +169,17 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void validateResetToken(String token) throws Exception {
+        User user = userRepository.findByResetToken(token)
+                .orElseThrow(() -> new Exception(TextBundle.getText("err.token.invalid")));
+
+        if (user.getResetTokenExpiry() == null || user.getResetTokenExpiry().isBefore(LocalDateTime.now())) {
+            throw new Exception(TextBundle.getText("err.token.expired"));
+        }
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
     public void resetPassword(String token, String newPassword) throws Exception {
         User user = userRepository.findByResetToken(token)
                 .orElseThrow(() -> new Exception(TextBundle.getText("err.token.invalid")));
@@ -179,7 +190,7 @@ public class UserServiceImpl implements UserService {
 
         user.setPassword(bCryptPasswordEncoder.encode(newPassword));
         user.setResetToken(null);
-        user.setResetTokenExpiry(null);
+        user.setResetTokenExpiry(LocalDateTime.now().minusDays(1));
         userRepository.save(user);
     }
 }

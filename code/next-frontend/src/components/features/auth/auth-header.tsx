@@ -11,7 +11,7 @@ interface AuthHeaderProps {
 
 export const AuthHeader: React.FC<AuthHeaderProps> = ({ title }) => {
   return (
-    <Title level={3} className="mb-8! !mt-0 !font-bold text-on-surface">
+    <Title level={3} className="mb-8! !mt-0 !font-bold text-primary!">
       {title}
     </Title>
   );
