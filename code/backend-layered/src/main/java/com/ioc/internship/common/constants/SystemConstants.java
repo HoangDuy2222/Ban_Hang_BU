@@ -9,8 +9,8 @@ public final class SystemConstants {
 
     // Security & CORS
     public static final String API_USERS_PATTERN = "/users/**";
-    public static final String CORS_ALLOWED_ORIGIN_NEXT = "http://localhost:3000";
-    public static final String CORS_ALLOWED_ORIGIN_VITE = "http://localhost:5173";
+    public static final String CORS_ALLOWED_ORIGIN_NEXT = "https://dshop-psi.vercel.app";
+    public static final String CORS_ALLOWED_ORIGIN_VITE = "https://dshop-psi.vercel.app";
     public static final String CORS_ALLOWED_WILDCARD = "*";
     public static final String CORS_PATTERN = "/**";
 
