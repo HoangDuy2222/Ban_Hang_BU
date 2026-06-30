@@ -44,7 +44,7 @@ spring:
       timeout: 2000
 
 server:
-  port: 8081
+  port: ${PORT:8081}
 
 app:
   jwtSecret: ${JWT_SECRET:PharmaFlowSuperSecretKeyForJwtGenerationWith512BitsSecurityLength}
