@@ -1,7 +1,8 @@
 package com.ioc.internship.common.constants;
 
 public final class SystemConstants {
-    private SystemConstants() {}
+    private SystemConstants() {
+    }
 
     public static final String DEFAULT_ROLE = "ROLE_USER";
     public static final String ADMIN_ROLE = "ROLE_ADMIN";
@@ -9,8 +10,8 @@ public final class SystemConstants {
 
     // Security & CORS
     public static final String API_USERS_PATTERN = "/users/**";
-    public static final String CORS_ALLOWED_ORIGIN_NEXT = "https://dshop-psi.vercel.app/";
-    public static final String CORS_ALLOWED_ORIGIN_VITE = "https://dshop-psi.vercel.app/";
+    public static final String CORS_ALLOWED_ORIGIN_NEXT = "https://dshop-psi.vercel.app";
+    public static final String CORS_ALLOWED_ORIGIN_VITE = "https://dshop-psi.vercel.app";
     public static final String CORS_ALLOWED_WILDCARD = "*";
     public static final String CORS_PATTERN = "/**";
 
