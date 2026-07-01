@@ -110,7 +110,7 @@ export default function AdminOrdersPage() {
   ];
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-on-surface">{APP_TEXT.ADMIN_ORDER.PAGE_TITLE}</h1>
@@ -123,8 +123,8 @@ export default function AdminOrdersPage() {
       {/* Filters and List */}
       <div className="bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant mt-6 overflow-hidden">
         {/* Filters Row */}
-        <div className="p-6 flex flex-wrap gap-4 bg-surface-container-lowest border-b border-outline-variant">
-          <div className="flex-1 min-w-[280px] max-w-md">
+        <div className="p-4 sm:p-6 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 bg-surface-container-lowest border-b border-outline-variant">
+          <div className="w-full sm:flex-1 sm:min-w-[200px] sm:max-w-md">
             <Input
               prefix={<SearchOutlined className="text-outline" />}
               placeholder={APP_TEXT.ADMIN_ORDER.SEARCH_PLACEHOLDER}
@@ -134,11 +134,11 @@ export default function AdminOrdersPage() {
               allowClear
             />
           </div>
-          <div className="flex-none">
+          <div className="w-full sm:flex-none">
             <RangePicker
               format="DD/MM/YYYY"
               onChange={handleDateChange}
-              className="rounded-xl h-11 border-outline-variant hover:border-primary focus:border-primary"
+              className="w-full sm:w-auto rounded-xl h-11 border-outline-variant hover:border-primary focus:border-primary"
             />
           </div>
         </div>
@@ -186,7 +186,7 @@ export default function AdminOrdersPage() {
 
         {/* Pagination */}
         {!loadingOrders && orders.length > 0 && (
-          <div className="bg-surface-container px-6 py-4 flex items-center justify-between">
+          <div className="bg-surface-container px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="text-sm text-on-surface-variant">
               {APP_TEXT.ADMIN_ORDER.SHOWING_PAGINATION
                 .replace('{start}', String((page - 1) * 10 + 1))

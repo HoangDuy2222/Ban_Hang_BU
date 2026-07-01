@@ -272,7 +272,7 @@ export default function InventoryImportModal({ isOpen, onClose, onSuccess }: Inv
       title={<div className="text-xl font-bold">{TEXT.TITLE}</div>}
       open={isOpen}
       onCancel={onClose}
-      width={850}
+      width="min(850px, 95vw)"
       footer={[
         <Button key="cancel" onClick={onClose} disabled={loading}>
           {TEXT.BTN_CANCEL}

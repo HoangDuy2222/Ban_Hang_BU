@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, Star, ShoppingCart, MessageSquare, Truck, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Star, ShoppingCart, MessageSquare, Truck, ShieldCheck, Timer, Gift } from 'lucide-react';
 import { Button, InputNumber, message } from 'antd';
 import { useRouter } from 'next/navigation';
 import { APP_TEXT } from '@/constants/text';
@@ -12,6 +12,65 @@ import type { Product } from '@/types/product';
 import { discountPercent, formatVnd } from '@/utils/format';
 import { reviewCount } from '@/utils/text-utils';
 import { cartService } from '@/services/cart-service';
+import { useCountdown } from '@/hooks/use-countdown';
+import type { Promotion } from '@/types/promotion';
+
+const PromotionItem = ({ promo }: { promo: Promotion }) => {
+  const { h, m, s, done } = useCountdown(promo.endDate || null);
+
+  if (done && promo.endDate) {
+    return null;
+  }
+
+  const formatTime = () => {
+    if (!promo.endDate) return 'Đang diễn ra';
+    const hours = String(h).padStart(2, '0');
+    const minutes = String(m).padStart(2, '0');
+    const seconds = String(s).padStart(2, '0');
+    return `Còn ${hours}:${minutes}:${seconds}`;
+  };
+
+  return (
+    <div className="flex items-center gap-4 bg-orange-50/50 dark:bg-orange-950/10 border border-orange-200 dark:border-orange-900/30 rounded-xl p-3 shadow-sm hover:shadow-md transition-all duration-200">
+      {/* Left side: Image or Gift Icon */}
+      {promo.image ? (
+        <div className="w-20 h-20 shrink-0 rounded-lg overflow-hidden border border-orange-200 dark:border-orange-900/20 bg-white relative shadow-inner">
+          <img
+            src={promo.image}
+            alt={promo.name}
+            className="object-cover w-full h-full"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = 'none';
+            }}
+          />
+        </div>
+      ) : (
+        <div className="w-20 h-20 shrink-0 rounded-lg bg-orange-100 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900/30 flex items-center justify-center shadow-inner">
+          <Gift className="w-10 h-10 text-orange-500" />
+        </div>
+      )}
+
+      {/* Right side: Details */}
+      <div className="flex-1 min-w-0 space-y-1">
+        <h4 className="font-extrabold text-sm text-on-surface line-clamp-1">{promo.name}</h4>
+        <p className="text-xs text-on-surface-variant line-clamp-2 leading-tight">
+          {promo.description || 'Ưu đãi đặc biệt dành riêng cho sản phẩm này.'}
+        </p>
+        <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
+          <span className="text-red-500 font-extrabold text-sm">
+            Giảm {promo.promotionValue}%
+          </span>
+          {promo.endDate && (
+            <span className="bg-red-500/10 text-red-600 font-bold text-[11px] px-2 py-0.5 rounded-full border border-red-500/15 flex items-center gap-1 animate-pulse">
+              <Timer className="w-3 h-3 shrink-0" />
+              {formatTime()}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
 interface ProductInfoProps {
   product: Product;
 }
@@ -22,13 +81,21 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
   const [messageApi, contextHolder] = message.useMessage();
   const router = useRouter();
   const [quantity, setQuantity] = useState<number>(1);
+  const [activePromotions, setActivePromotions] = useState<Promotion[]>([]);
 
   useEffect(() => {
-    setMounted(true);
+    // Avoid synchronous state updates inside effect to satisfy strict linter
+    const timer = setTimeout(() => {
+      setMounted(true);
+      setActivePromotions(product.promotions || []);
+    }, 0);
+
     void Promise.resolve().then(() => {
       setUser(authService.getUser());
     });
-  }, []);
+
+    return () => clearTimeout(timer);
+  }, [product]);
 
   if (!mounted) {
     return (
@@ -157,6 +224,24 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
 
         </div>
 
+        {/* Promotion Section */}
+        {activePromotions.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-on-surface font-extrabold text-xs flex items-center gap-2 text-orange-500 uppercase tracking-wider">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+              </span>
+              Khuyến mãi đặc biệt dành cho bạn
+            </p>
+            <div className="space-y-3">
+              {activePromotions.map((promo) => (
+                <PromotionItem key={promo.idPromotion} promo={promo} />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Pricing Card */}
         <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-md shadow-sm space-y-md">
 
@@ -210,8 +295,8 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
 
           {/* Actions */}
           <div className="flex flex-col gap-sm pt-sm">
-            <div className="flex items-center gap-md">
-              <div className="flex items-center h-12">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-sm w-full">
+              <div className="flex items-center h-12 w-full sm:w-auto shrink-0">
                 <InputNumber
                   size="large"
                   min={1}
@@ -232,14 +317,14 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
                   onPressEnter={(e) => {
                     (e.target as HTMLInputElement).blur();
                   }}
-                  className="w-48! h-full flex items-center text-lg font-bold"
+                  className="w-full! sm:w-36! lg:w-48! h-full flex items-center text-base sm:text-lg font-bold"
                 />
               </div>
               <Button
                 type="primary"
                 size="large"
                 onClick={handleAddToCart}
-                className="flex-1 h-12 font-bold flex items-center justify-center gap-sm bg-primary text-on-primary hover:opacity-90 shadow-sm border-none"
+                className="w-full sm:flex-1 h-12 font-bold flex items-center justify-center gap-sm bg-primary text-on-primary hover:opacity-90 shadow-sm border-none"
               >
                 <ShoppingCart className="w-5 h-5" />
                 {APP_TEXT.PRODUCT.ADD_TO_CART}

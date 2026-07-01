@@ -56,6 +56,7 @@ export default function ContactInfo() {
           height="100%"
           style={{ border: 0 }}
           allowFullScreen
+          allow="unload"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           title={APP_TEXT.CONTACT.MAP_ALT}

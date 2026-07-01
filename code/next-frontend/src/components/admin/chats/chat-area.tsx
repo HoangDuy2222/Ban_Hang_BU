@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect } from 'react';
 import { Button, Input, Avatar, Spin, Empty } from 'antd';
-import { Send, CheckCircle2, Sparkles, Headphones } from 'lucide-react';
+import { Send, CheckCircle2, Sparkles, Headphones, ArrowLeft } from 'lucide-react';
 import { ConversationInfo, ChatMessage } from '@/services/chat-service';
 import { APP_TEXT } from '@/constants/text';
 
@@ -17,6 +17,7 @@ export interface ChatAreaProps {
   onAssign: (conv: ConversationInfo) => void;
   onCloseConversation: (conv: ConversationInfo) => void;
   formatTime: (timeStr?: string) => string;
+  onBack?: () => void;
 }
 
 export const ChatArea: React.FC<ChatAreaProps> = ({
@@ -30,12 +31,47 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   onAssign,
   onCloseConversation,
   formatTime,
+  onBack,
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const prevConvIdRef = useRef<number | null>(null);
+  const prevMessagesLengthRef = useRef<number>(0);
+  const shouldScrollToBottomRef = useRef<boolean>(false);
+
+  // Set flag when conversation changes
+  if (selectedConv && prevConvIdRef.current !== selectedConv.id) {
+    shouldScrollToBottomRef.current = true;
+    prevConvIdRef.current = selectedConv.id;
+  }
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    if (!selectedConv) return;
+
+    const container = scrollContainerRef.current;
+    
+    // When messages load for the first time in a new conversation, scroll to bottom
+    if (shouldScrollToBottomRef.current && !loadingChat && messages.length > 0) {
+      if (container) {
+        setTimeout(() => {
+          container.scrollTop = container.scrollHeight;
+          shouldScrollToBottomRef.current = false;
+        }, 50);
+      }
+    } else if (messages.length > prevMessagesLengthRef.current) {
+      const lastMessage = messages[messages.length - 1];
+      const isMyMessage = lastMessage?.senderType === 'STAFF';
+      const isScrollNearBottom = container 
+        ? (container.scrollHeight - container.scrollTop - container.clientHeight <= 200)
+        : false;
+
+      if (isMyMessage || isScrollNearBottom) {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    prevMessagesLengthRef.current = messages.length;
+  }, [messages, selectedConv, loadingChat]);
 
   if (!selectedConv) {
     return (
@@ -78,47 +114,54 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       {/* Header Info with glassmorphism */}
       <div className="p-4 border-b border-outline-variant/60 bg-white/95 backdrop-blur-md flex items-center justify-between shadow-sm relative z-30">
         <div className="flex items-center gap-3">
+          {onBack && (
+            <Button
+              type="text"
+              icon={<ArrowLeft className="w-5 h-5 text-on-surface" />}
+              onClick={onBack}
+              className="lg:hidden flex items-center justify-center p-0 w-8 h-8 rounded-lg hover:bg-surface-container mr-1"
+            />
+          )}
           <Avatar 
             className="bg-gradient-to-tr from-primary to-primary-container text-white font-black border border-white/20 shadow-md flex items-center justify-center" 
             size="large"
           >
             {selectedConv.customerName.charAt(0).toUpperCase()}
           </Avatar>
-          <div className="flex flex-col">
-            <span className="font-extrabold text-base leading-none text-on-surface flex items-center gap-2">
+          <div className="flex flex-col min-w-0">
+            <span className="font-extrabold text-xs sm:text-sm xl:text-base leading-none text-on-surface flex items-center gap-1.5 truncate max-w-[110px] sm:max-w-[150px] xl:max-w-none">
               {selectedConv.customerName}
               {selectedConv.type === 'STAFF' && (
-                <span className="inline-flex w-2.5 h-2.5 rounded-full bg-green-500 border-2 border-white animate-pulse" />
+                <span className="inline-flex w-2.5 h-2.5 rounded-full bg-green-500 border-2 border-white animate-pulse shrink-0" />
               )}
             </span>
-            <span className="text-xs text-on-surface-variant/90 mt-1.5 font-medium">{selectedConv.customerEmail}</span>
+            <span className="text-[10px] sm:text-xs text-on-surface-variant/90 mt-1 font-medium truncate max-w-[100px] sm:max-w-[140px] xl:max-w-none">{selectedConv.customerEmail}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {!selectedConv.assignedStaffName ? (
             <Button
               type="primary"
               onClick={() => onAssign(selectedConv)}
-              className="bg-primary hover:bg-primary/95 font-extrabold rounded-xl shadow-md h-9 px-4 border-0 flex items-center gap-1.5 active:scale-95 transition-all duration-200"
+              className="bg-primary hover:bg-primary/95 font-extrabold rounded-xl shadow-md h-9 px-3 sm:px-4 border-0 flex items-center gap-1.5 active:scale-95 transition-all duration-200"
               loading={loadingChat}
             >
               <Headphones className="w-4 h-4" />
-              <span>{APP_TEXT.ADMIN_CHATS.BTN_ASSIGN}</span>
+              <span className="hidden xl:inline">{APP_TEXT.ADMIN_CHATS.BTN_ASSIGN}</span>
             </Button>
           ) : selectedConv.isAssignedToMe ? (
             <Button
               type="primary"
-              danger
               onClick={() => onCloseConversation(selectedConv)}
-              className="font-extrabold rounded-xl shadow-md h-9 px-4 flex items-center gap-1.5 active:scale-95 transition-all duration-200"
+              className="!bg-error hover:!bg-error/90 !border-error !text-white font-extrabold rounded-xl shadow-md h-9 px-3 sm:px-4 flex items-center gap-1.5 active:scale-95 transition-all duration-200"
               loading={loadingChat}
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>{APP_TEXT.ADMIN_CHATS.BTN_CLOSE}</span>
+              <span className="hidden xl:inline">{APP_TEXT.ADMIN_CHATS.BTN_CLOSE}</span>
             </Button>
           ) : (
-            <span className="text-xs text-on-secondary-container font-extrabold border border-secondary-fixed/20 px-3 py-1.5 rounded-xl bg-secondary-container/20">
+            <span className="text-[10px] sm:text-xs text-on-secondary-container font-extrabold border border-secondary-fixed/20 px-2.5 py-1.5 rounded-xl bg-secondary-container/20 max-w-[100px] sm:max-w-[140px] xl:max-w-none truncate">
               {APP_TEXT.ADMIN_CHATS.STATUS_ASSIGNED_BY} {selectedConv.assignedStaffName}
             </span>
           )}
@@ -126,10 +169,10 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       </div>
 
       {/* Chat list area */}
-      <div className="flex-1 p-6 overflow-y-auto bg-gradient-to-b from-surface-container-low/10 to-surface-container-lowest">
+      <div ref={scrollContainerRef} className="flex-1 p-6 overflow-y-auto bg-gradient-to-b from-surface-container-low/10 to-surface-container-lowest">
         {loadingChat ? (
           <div className="h-full flex items-center justify-center">
-            <Spin size="large" tip={APP_TEXT.ADMIN_CHATS.LOADING_CHAT} />
+            <Spin size="large" description={APP_TEXT.ADMIN_CHATS.LOADING_CHAT} />
           </div>
         ) : (
           <div className="max-w-4xl mx-auto space-y-4">

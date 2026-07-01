@@ -286,7 +286,7 @@ export default function ProductImportModal({ isOpen, onClose, onSuccess }: Produ
       title={<div className="text-xl font-bold">{TEXT.TITLE}</div>}
       open={isOpen}
       onCancel={onClose}
-      width={800}
+      width="min(800px, 95vw)"
       footer={[
         <Button key="cancel" onClick={onClose} disabled={loading}>
           {TEXT.BTN_CANCEL}

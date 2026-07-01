@@ -86,7 +86,7 @@ export default function UserModal({ open, editingUser, onCancel, onSuccess }: Us
       }}
       footer={null}
       destroyOnHidden
-      width={600}
+      width="min(600px, 95vw)"
     >
       <Form
         form={form}

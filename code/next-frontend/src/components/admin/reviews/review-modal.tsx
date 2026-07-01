@@ -66,7 +66,7 @@ export default function ReviewModal({ open, review, onCancel, onSuccess }: Revie
       onOk={handleSubmit}
       okText={t.BTN_SUBMIT_RESPONSE}
       cancelText={APP_TEXT.ADMIN_PRODUCT.BTN_CANCEL}
-      width={700}
+      width="min(700px, 95vw)"
       okButtonProps={{
         className: 'bg-primary text-on-primary font-semibold rounded-lg',
       }}

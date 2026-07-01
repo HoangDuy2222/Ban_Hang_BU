@@ -145,7 +145,7 @@ export default function ProductInventoryTable({
   return (
     <div className="bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant mt-6 overflow-hidden">
       {/* Tabs */}
-      <div className="px-6 pt-3 border-b border-outline-variant bg-surface-container-low">
+      <div className="px-6 pt-3 border-b border-outline-variant bg-surface-container-low overflow-x-auto scrollbar-hide">
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -161,8 +161,8 @@ export default function ProductInventoryTable({
       </div>
 
       {/* Filters */}
-      <div className="p-6 flex flex-wrap gap-4 bg-surface-container-lowest border-b border-outline-variant">
-        <div className="flex-1 min-w-[280px] max-w-md">
+      <div className="p-4 sm:p-6 flex flex-wrap gap-4 bg-surface-container-lowest border-b border-outline-variant">
+        <div className="flex-1 min-w-[200px]">
           <Input
             placeholder={APP_TEXT.ADMIN_INVENTORY.SEARCH_PLACEHOLDER}
             prefix={<SearchOutlined className="text-outline" />}
@@ -174,47 +174,50 @@ export default function ProductInventoryTable({
       </div>
 
       {/* Table */}
-      <div className="
-        [&_.ant-table-wrapper]:!bg-surface-container-lowest
-        [&_.ant-table]:!bg-transparent
-        [&_.ant-table-thead>tr>th]:!bg-surface-container-low 
-        [&_.ant-table-thead>tr>th]:!text-on-surface-variant 
-        [&_.ant-table-thead>tr>th]:!font-bold 
-        [&_.ant-table-thead>tr>th]:!uppercase 
-        [&_.ant-table-thead>tr>th]:!text-[11px]
-        [&_.ant-table-thead>tr>th]:!tracking-widest
-        [&_.ant-table-thead>tr>th]:!py-4
-        [&_.ant-table-thead>tr>th]:!px-6
-        [&_.ant-table-thead>tr>th]:!border-b 
-        [&_.ant-table-thead>tr>th]:!border-outline-variant
-        [&_.ant-table-thead>tr>th::before]:!hidden
-        [&_.ant-table-tbody>tr>td]:!bg-transparent 
-        [&_.ant-table-tbody>tr:hover>td]:!bg-surface-container-low/50 
-        [&_.ant-table-tbody>tr>td]:!border-b 
-        [&_.ant-table-tbody>tr>td]:!border-outline-variant/50
-        [&_.ant-table-tbody>tr>td]:!py-5
-        [&_.ant-table-tbody>tr>td]:!px-6
-        [&_.ant-table-tbody>tr:last-child>td]:!border-b-0
-        [&_.ant-pagination]:!px-6 
-        [&_.ant-pagination]:!py-4 
-        [&_.ant-pagination]:!m-0
-        [&_.ant-pagination]:!border-t
-        [&_.ant-pagination]:!border-outline-variant
-        [&_.ant-pagination]:!bg-surface-container-lowest
-      ">
-        <Table
-          columns={columns}
-          dataSource={filteredProducts}
-          rowKey="productId"
-          loading={loading}
-          pagination={{
-            ...pagination,
-            showSizeChanger: true,
-            showTotal: (total) => APP_TEXT.ADMIN_INVENTORY.TOTAL_PRODUCTS_LABEL.replace('{total}', String(total)),
-            className: "px-6 py-4 border-t border-outline-variant m-0"
-          }}
-          onChange={(pagination) => onPageChange(pagination.current || 1, pagination.pageSize || 10)}
-        />
+      <div className="overflow-x-auto">
+        <div className="
+          [&_.ant-table-wrapper]:!bg-surface-container-lowest
+          [&_.ant-table]:!bg-transparent
+          [&_.ant-table-thead>tr>th]:!bg-surface-container-low 
+          [&_.ant-table-thead>tr>th]:!text-on-surface-variant 
+          [&_.ant-table-thead>tr>th]:!font-bold 
+          [&_.ant-table-thead>tr>th]:!uppercase 
+          [&_.ant-table-thead>tr>th]:!text-[11px]
+          [&_.ant-table-thead>tr>th]:!tracking-widest
+          [&_.ant-table-thead>tr>th]:!py-4
+          [&_.ant-table-thead>tr>th]:!px-6
+          [&_.ant-table-thead>tr>th]:!border-b 
+          [&_.ant-table-thead>tr>th]:!border-outline-variant
+          [&_.ant-table-thead>tr>th::before]:!hidden
+          [&_.ant-table-tbody>tr>td]:!bg-transparent 
+          [&_.ant-table-tbody>tr:hover>td]:!bg-surface-container-low/50 
+          [&_.ant-table-tbody>tr>td]:!border-b 
+          [&_.ant-table-tbody>tr>td]:!border-outline-variant/50
+          [&_.ant-table-tbody>tr>td]:!py-5
+          [&_.ant-table-tbody>tr>td]:!px-6
+          [&_.ant-table-tbody>tr:last-child>td]:!border-b-0
+          [&_.ant-pagination]:!px-6 
+          [&_.ant-pagination]:!py-4 
+          [&_.ant-pagination]:!m-0
+          [&_.ant-pagination]:!border-t
+          [&_.ant-pagination]:!border-outline-variant
+          [&_.ant-pagination]:!bg-surface-container-lowest
+        ">
+          <Table
+            columns={columns}
+            dataSource={filteredProducts}
+            rowKey="productId"
+            loading={loading}
+            pagination={{
+              ...pagination,
+              showSizeChanger: true,
+              showTotal: (total) => APP_TEXT.ADMIN_INVENTORY.TOTAL_PRODUCTS_LABEL.replace('{total}', String(total)),
+              className: "px-6 py-4 border-t border-outline-variant m-0"
+            }}
+            onChange={(pagination) => onPageChange(pagination.current || 1, pagination.pageSize || 10)}
+            scroll={{ x: 600 }}
+          />
+        </div>
       </div>
     </div>
   );

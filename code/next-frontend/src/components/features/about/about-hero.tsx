@@ -6,7 +6,7 @@ export default function AboutHero() {
   return (
     <section className="relative w-full h-[600px] flex items-center justify-start overflow-hidden bg-surface">
       {/* Dynamic Background */}
-      <div className="relative h-[400px] md:h-[500px] overflow-hidden rounded-2xl md:rounded-[2rem] mx-4 md:mx-12 mt-4 md:mt-8">
+      <div className="absolute inset-0 overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center" 
           style={{ backgroundImage: `url('${ASSETS.BG_ABOUT_HERO}')` }} 

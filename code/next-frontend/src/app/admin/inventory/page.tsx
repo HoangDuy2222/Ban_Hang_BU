@@ -100,8 +100,8 @@ export default function InventoryPage() {
   };
 
   return (
-    <div className="p-6 pb-20 bg-background min-h-screen">
-      <div className="flex justify-between items-center mb-6">
+    <div className="p-4 sm:p-6 pb-20 bg-background">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
           <Title level={3} className="!mb-1 text-on-surface">{APP_TEXT.ADMIN_INVENTORY.PAGE_TITLE}</Title>
           {/* <Breadcrumb
@@ -111,12 +111,12 @@ export default function InventoryPage() {
             ]}
           /> */}
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-col min-[400px]:flex-row gap-2 w-full sm:w-auto">
           <Button
             size="large"
             icon={<DownloadOutlined />}
             onClick={() => setExcelImportModalOpen(true)}
-            className="font-semibold bg-surface! text-primary! border-primary/30 hover:bg-primary/5 rounded-xl flex items-center"
+            className="w-full min-[400px]:w-auto font-semibold bg-surface! text-primary! border-primary/30 hover:bg-primary/5 rounded-xl flex items-center justify-center"
           >
             {APP_TEXT.ADMIN_INVENTORY.BTN_IMPORT_EXCEL}
           </Button>
@@ -124,7 +124,7 @@ export default function InventoryPage() {
             size="large"
             icon={<DownloadOutlined />}
             onClick={() => setExportModalOpen(true)}
-            className="font-semibold bg-surface text-tertiary! border-primary/30 hover:bg-primary/5 rounded-xl flex items-center"
+            className="w-full min-[400px]:w-auto font-semibold bg-surface text-tertiary! border-primary/30 hover:bg-primary/5 rounded-xl flex items-center justify-center"
           >
             {APP_TEXT.ADMIN_INVENTORY.BTN_EXPORT_EXCEL}
           </Button>

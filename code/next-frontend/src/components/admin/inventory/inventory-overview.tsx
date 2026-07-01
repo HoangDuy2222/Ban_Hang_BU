@@ -58,7 +58,7 @@ export default function InventoryOverview({ stats, loading = false }: InventoryO
   return (
     <Row gutter={[16, 16]}>
       {cards.map((card, idx) => (
-        <Col xs={24} sm={12} lg={6} key={idx}>
+        <Col xs={24} sm={12} lg={6} key={idx} className="flex flex-col">
           <Card 
             loading={loading} 
             variant="borderless"

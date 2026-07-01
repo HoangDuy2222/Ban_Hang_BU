@@ -109,12 +109,12 @@ export default function AdminProductsPage() {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-4 sm:p-6">
 
       {/* Top Header Row with Title, Search, and Add Button */}
       <div className="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col gap-4">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-5">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
             <h1 className="text-2xl font-bold text-on-surface shrink-0">{APP_TEXT.ADMIN_PRODUCT.PAGE_TITLE}</h1>
             <div className="flex items-center gap-1.5 bg-primary/10 text-primary px-3.5 py-1.5 rounded-full border border-primary/20 shadow-sm transition-all hover:bg-primary/15 hover:shadow-md cursor-default">
               <AppstoreOutlined className="text-sm mb-0.5" />
@@ -122,17 +122,17 @@ export default function AdminProductsPage() {
               <span className="text-xs font-semibold tracking-wide">Sản phẩm</span>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Button size="large" icon={<DownloadOutlined />} onClick={() => setIsImportModalOpen(true)} className="font-semibold shrink-0 bg-surface text-primary border-primary/30 hover:bg-primary/5">
+          <div className="flex flex-col min-[400px]:flex-row items-stretch min-[400px]:items-center gap-3 w-full sm:w-auto">
+            <Button size="large" icon={<DownloadOutlined />} onClick={() => setIsImportModalOpen(true)} className="w-full min-[400px]:w-auto font-semibold bg-surface text-primary border-primary/30 hover:bg-primary/5">
               Nhập Excel
             </Button>
-            <Button type="primary" size="large" icon={<PlusOutlined />} onClick={openAddModal} className="font-semibold shrink-0">
+            <Button type="primary" size="large" icon={<PlusOutlined />} onClick={openAddModal} className="w-full min-[400px]:w-auto font-semibold">
               {APP_TEXT.ADMIN_PRODUCT.ADD_PRODUCT}
             </Button>
           </div>
         </div>
 
-        <div className="flex w-full items-center gap-2">
+        <div className="flex flex-col sm:flex-row w-full items-stretch sm:items-center gap-3">
           <Input
             prefix={<SearchOutlined className="text-on-surface-variant" />}
             placeholder={APP_TEXT.ADMIN_PRODUCT.SEARCH_PLACEHOLDER}
@@ -156,7 +156,7 @@ export default function AdminProductsPage() {
               { label: APP_TEXT.ADMIN_PRODUCT.FILTER_ALL, value: '' },
               ...categories.map(cat => ({ label: cat.name, value: String(cat.id) }))
             ]}
-            className="w-48 shrink-0 rounded-lg *:rounded-lg"
+            className="w-full sm:w-48 shrink-0 rounded-lg *:rounded-lg"
           />
         </div>
       </div>
@@ -169,13 +169,15 @@ export default function AdminProductsPage() {
         </div>
       ) : (
         <div className="bg-surface rounded-lg shadow-sm border border-outline-variant overflow-hidden">
-          <ProductTable
-            products={products}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
+          <div className="overflow-x-auto">
+            <ProductTable
+              products={products}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          </div>
 
-          <div className="bg-surface-container border-t border-outline-variant px-6 py-4 flex items-center justify-between">
+          <div className="bg-surface-container border-t border-outline-variant px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="text-sm text-on-surface-variant">
               {APP_TEXT.ADMIN_PRODUCT.SHOWING_PAGINATION
                 .replace('{start}', String((page - 1) * 10 + 1))

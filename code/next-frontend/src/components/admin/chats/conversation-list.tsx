@@ -26,7 +26,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   formatTime,
 }) => {
   return (
-    <div className="w-[320px] sm:w-[380px] border-r border-outline-variant/60 bg-surface flex flex-col h-full flex-shrink-0 shadow-lg relative z-20">
+    <div className="w-full lg:w-[380px] border-r border-outline-variant/60 bg-surface flex flex-col h-full flex-shrink-0 shadow-lg relative z-20">
       {/* Header with soft gradient and blur */}
       <div className="p-5 border-b border-outline-variant/50 flex items-center justify-between bg-gradient-to-r from-surface-container-low/80 to-surface">
         <div className="flex items-center gap-3">

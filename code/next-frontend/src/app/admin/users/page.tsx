@@ -193,9 +193,9 @@ export default function AdminUsersPage() {
   ];
 
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-[1600px] mx-auto w-full">
+    <div className="p-4 sm:p-8 space-y-6 max-w-[1600px] mx-auto w-full">
       {/* Header section */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-outline-variant">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-outline-variant">
         <div>
           <h1 className="text-2xl font-extrabold text-on-surface tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary-container">
             {t.PAGE_TITLE}
@@ -246,8 +246,8 @@ export default function AdminUsersPage() {
       {/* Main Content */}
       <div className="bg-white rounded-2xl shadow-sm border border-outline-variant overflow-hidden flex flex-col">
         {/* Toolbar */}
-        <div className="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
-          <div className="w-full md:w-96">
+        <div className="p-4 border-b border-outline-variant flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-surface-container-lowest">
+          <div className="w-full sm:w-80">
             <Input
               placeholder={t.SEARCH_PLACEHOLDER}
               prefix={<Search className="w-4 h-4 text-on-surface-variant mr-2" />}
@@ -274,6 +274,7 @@ export default function AdminUsersPage() {
             }}
             className="custom-table"
             locale={{ emptyText: t.NO_ACCOUNTS }}
+            scroll={{ x: 800 }}
           />
         </div>
       </div>

@@ -316,7 +316,7 @@ export default function ProductModal({ isOpen, onClose, onSave, product, categor
       }
       open={isOpen}
       onCancel={onClose}
-      width={800}
+      width="min(800px, 95vw)"
       footer={[
         <Button key="cancel" onClick={onClose} disabled={loading}>
           {APP_TEXT.ADMIN_PRODUCT.BTN_CANCEL}

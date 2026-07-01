@@ -189,7 +189,7 @@ export default function AdminReviewsPage() {
   ];
 
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-[1600px] mx-auto w-full">
+    <div className="p-4 sm:p-8 space-y-6 max-w-[1600px] mx-auto w-full">
       {/* Header section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-outline-variant">
         <div>
@@ -205,8 +205,8 @@ export default function AdminReviewsPage() {
       {/* Statistics Section */}
       {stats && (
         <Row gutter={[16, 16]}>
-          <Col xs={12} sm={12} md={6}>
-            <Card variant="borderless" className="shadow-sm border border-outline-variant">
+          <Col xs={12} sm={12} md={6} className="flex flex-col">
+            <Card variant="borderless" className="h-full shadow-sm border border-outline-variant">
               <Statistic
                 title={t.TOTAL_REVIEWS}
                 value={stats.totalReviews}
@@ -215,8 +215,8 @@ export default function AdminReviewsPage() {
               />
             </Card>
           </Col>
-          <Col xs={12} sm={12} md={6}>
-            <Card variant="borderless" className="shadow-sm border border-outline-variant">
+          <Col xs={12} sm={12} md={6} className="flex flex-col">
+            <Card variant="borderless" className="h-full shadow-sm border border-outline-variant">
               <Statistic
                 title={t.STATUS_UNRESPONDED}
                 value={stats.unresponded}
@@ -225,8 +225,8 @@ export default function AdminReviewsPage() {
               />
             </Card>
           </Col>
-          <Col xs={12} sm={12} md={6}>
-            <Card variant="borderless" className="shadow-sm border border-outline-variant">
+          <Col xs={12} sm={12} md={6} className="flex flex-col">
+            <Card variant="borderless" className="h-full shadow-sm border border-outline-variant">
               <Statistic
                 title={t.STATUS_RESPONDED}
                 value={stats.responded}
@@ -235,8 +235,8 @@ export default function AdminReviewsPage() {
               />
             </Card>
           </Col>
-          <Col xs={12} sm={12} md={6}>
-            <Card variant="borderless" className="shadow-sm border border-outline-variant">
+          <Col xs={12} sm={12} md={6} className="flex flex-col">
+            <Card variant="borderless" className="h-full shadow-sm border border-outline-variant">
               <Statistic
                 title={t.STATUS_EDITED}
                 value={stats.modified}
@@ -250,53 +250,55 @@ export default function AdminReviewsPage() {
 
       {/* Main Content */}
       <div className="bg-white rounded-2xl shadow-sm border border-outline-variant overflow-hidden flex flex-col">
-        <Tabs
-          activeKey={activeTab}
-          onChange={(key) => {
-            setActiveTab(key);
-            setPagination(prev => ({ ...prev, current: 1 }));
-          }}
-          className="px-6 pt-2 custom-admin-tabs"
-          tabBarStyle={{ marginBottom: 0, borderBottom: '1px solid #e5e7eb' }}
-          items={[
-            {
-              key: '0',
-              label: (
-                <div className="flex items-center gap-2 px-2 py-1 transition-all">
-                  <span className="font-semibold text-[15px]">{t.TAB_ALL}</span>
-                  {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '0' ? 'bg-primary text-white' : 'bg-surface-variant text-on-surface-variant'}`}>{stats.totalReviews ?? 0}</span> : null}
-                </div>
-              )
-            },
-            {
-              key: '1',
-              label: (
-                <div className="flex items-center gap-2 px-2 py-1 transition-all">
-                  <span className="font-semibold text-[15px]">{t.STATUS_UNRESPONDED}</span>
-                  {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '1' ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-600'}`}>{stats.unresponded ?? 0}</span> : null}
-                </div>
-              )
-            },
-            {
-              key: '2',
-              label: (
-                <div className="flex items-center gap-2 px-2 py-1 transition-all">
-                  <span className="font-semibold text-[15px]">{t.STATUS_RESPONDED}</span>
-                  {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '2' ? 'bg-green-500 text-white' : 'bg-green-100 text-green-600'}`}>{stats.responded ?? 0}</span> : null}
-                </div>
-              )
-            },
-            {
-              key: '3',
-              label: (
-                <div className="flex items-center gap-2 px-2 py-1 transition-all">
-                  <span className="font-semibold text-[15px]">{t.STATUS_EDITED}</span>
-                  {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '3' ? 'bg-blue-500 text-white' : 'bg-blue-100 text-blue-600'}`}>{stats.modified ?? 0}</span> : null}
-                </div>
-              )
-            },
-          ]}
-        />
+        <div className="overflow-x-auto scrollbar-hide">
+          <Tabs
+            activeKey={activeTab}
+            onChange={(key) => {
+              setActiveTab(key);
+              setPagination(prev => ({ ...prev, current: 1 }));
+            }}
+            className="px-6 pt-2 custom-admin-tabs"
+            tabBarStyle={{ marginBottom: 0, borderBottom: '1px solid #e5e7eb', minWidth: 'max-content' }}
+            items={[
+              {
+                key: '0',
+                label: (
+                  <div className="flex items-center gap-2 px-2 py-1 transition-all">
+                    <span className="font-semibold text-[15px]">{t.TAB_ALL}</span>
+                    {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '0' ? 'bg-primary text-white' : 'bg-surface-variant text-on-surface-variant'}`}>{stats.totalReviews ?? 0}</span> : null}
+                  </div>
+                )
+              },
+              {
+                key: '1',
+                label: (
+                  <div className="flex items-center gap-2 px-2 py-1 transition-all">
+                    <span className="font-semibold text-[15px]">{t.STATUS_UNRESPONDED}</span>
+                    {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '1' ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-600'}`}>{stats.unresponded ?? 0}</span> : null}
+                  </div>
+                )
+              },
+              {
+                key: '2',
+                label: (
+                  <div className="flex items-center gap-2 px-2 py-1 transition-all">
+                    <span className="font-semibold text-[15px]">{t.STATUS_RESPONDED}</span>
+                    {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '2' ? 'bg-green-500 text-white' : 'bg-green-100 text-green-600'}`}>{stats.responded ?? 0}</span> : null}
+                  </div>
+                )
+              },
+              {
+                key: '3',
+                label: (
+                  <div className="flex items-center gap-2 px-2 py-1 transition-all">
+                    <span className="font-semibold text-[15px]">{t.STATUS_EDITED}</span>
+                    {stats ? <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === '3' ? 'bg-blue-500 text-white' : 'bg-blue-100 text-blue-600'}`}>{stats.modified ?? 0}</span> : null}
+                  </div>
+                )
+              },
+            ]}
+          />
+        </div>
         <div className="flex-1 overflow-auto bg-surface-container-lowest p-2">
           <Table
             columns={columns}
@@ -312,6 +314,7 @@ export default function AdminReviewsPage() {
             onChange={handleTableChange}
             className="custom-table"
             locale={{ emptyText: t.NO_REVIEWS }}
+            scroll={{ x: 900 }}
           />
         </div>
       </div>

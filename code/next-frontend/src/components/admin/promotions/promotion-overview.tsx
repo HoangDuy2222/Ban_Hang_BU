@@ -232,14 +232,14 @@ export default function PromotionOverview() {
       {/* Main Content */}
       <div className="bg-surface border border-outline-variant rounded-2xl overflow-hidden shadow-sm">
         {/* Filters */}
-        <div className="p-4 border-b border-outline-variant flex flex-wrap gap-4 items-center justify-between">
-          <div className="flex gap-4">
-            <Button type={timeStatus === undefined ? 'primary' : 'default'} onClick={() => setTimeStatus(undefined)} shape="round">{APP_TEXT.ADMIN_PROMOTION.TAB_ALL}</Button>
-            <Button type={timeStatus === 'running' ? 'primary' : 'default'} onClick={() => setTimeStatus('running')} shape="round">{APP_TEXT.ADMIN_PROMOTION.TAB_RUNNING}</Button>
-            <Button type={timeStatus === 'scheduled' ? 'primary' : 'default'} onClick={() => setTimeStatus('scheduled')} shape="round">{APP_TEXT.ADMIN_PROMOTION.TAB_SCHEDULED}</Button>
-            <Button type={timeStatus === 'expired' ? 'primary' : 'default'} onClick={() => setTimeStatus('expired')} shape="round">{APP_TEXT.ADMIN_PROMOTION.TAB_EXPIRED}</Button>
+        <div className="p-4 border-b border-outline-variant flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between bg-surface-container-lowest">
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide whitespace-nowrap pb-1">
+            <Button type={timeStatus === undefined ? 'primary' : 'default'} onClick={() => setTimeStatus(undefined)} shape="round" className="shrink-0">{APP_TEXT.ADMIN_PROMOTION.TAB_ALL}</Button>
+            <Button type={timeStatus === 'running' ? 'primary' : 'default'} onClick={() => setTimeStatus('running')} shape="round" className="shrink-0">{APP_TEXT.ADMIN_PROMOTION.TAB_RUNNING}</Button>
+            <Button type={timeStatus === 'scheduled' ? 'primary' : 'default'} onClick={() => setTimeStatus('scheduled')} shape="round" className="shrink-0">{APP_TEXT.ADMIN_PROMOTION.TAB_SCHEDULED}</Button>
+            <Button type={timeStatus === 'expired' ? 'primary' : 'default'} onClick={() => setTimeStatus('expired')} shape="round" className="shrink-0">{APP_TEXT.ADMIN_PROMOTION.TAB_EXPIRED}</Button>
           </div>
-          <Button type="primary" onClick={() => { setSelectedPromotion(undefined); setIsFormModalOpen(true); }}>
+          <Button type="primary" onClick={() => { setSelectedPromotion(undefined); setIsFormModalOpen(true); }} className="shrink-0 w-full sm:w-auto">
             {APP_TEXT.ADMIN_PROMOTION.CREATE_BTN}
           </Button>
         </div>
@@ -257,20 +257,23 @@ export default function PromotionOverview() {
         </div>
 
         {/* Table */}
-        <Table
-          columns={columns}
-          dataSource={promotions}
-          rowKey="idPromotion"
-          loading={loading}
-          pagination={{
-            current: page + 1,
-            pageSize: size,
-            total: total,
-            onChange: (p, s) => { setPage(p - 1); setSize(s); },
-            showSizeChanger: true,
-            showTotal: (total, range) => APP_TEXT.ADMIN_PROMOTION.SHOWING_PAGINATION.replace('{start}', range[0].toString()).replace('{end}', range[1].toString()).replace('{total}', total.toString())
-          }}
-        />
+        <div className="overflow-x-auto">
+          <Table
+            columns={columns}
+            dataSource={promotions}
+            rowKey="idPromotion"
+            loading={loading}
+            pagination={{
+              current: page + 1,
+              pageSize: size,
+              total: total,
+              onChange: (p, s) => { setPage(p - 1); setSize(s); },
+              showSizeChanger: true,
+              showTotal: (total, range) => APP_TEXT.ADMIN_PROMOTION.SHOWING_PAGINATION.replace('{start}', range[0].toString()).replace('{end}', range[1].toString()).replace('{total}', total.toString())
+            }}
+            scroll={{ x: 800 }}
+          />
+        </div>
       </div>
 
       <PromotionFormModal

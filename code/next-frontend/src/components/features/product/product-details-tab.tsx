@@ -37,7 +37,7 @@ export const ProductDetailsTab = ({ product }: ProductDetailsTabProps) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-xl">
         {/* Left Side: Product Detailed Description */}
-        <div className="lg:col-span-8 space-y-md">
+        <div className="lg:col-span-8 space-y-md min-w-0">
           <h2 className="text-headline-sm font-bold text-on-surface">
             {APP_TEXT.PRODUCT.PRODUCT_DETAIL_TITLE} {product.name.split('(')[0].trim()}
           </h2>
@@ -51,7 +51,7 @@ export const ProductDetailsTab = ({ product }: ProductDetailsTabProps) => {
 
                 <div
                   ref={textRef}
-                  className="text-body-lg text-on-surface-variant leading-relaxed prose prose-sm max-w-none"
+                  className="text-body-lg text-on-surface-variant leading-relaxed prose prose-sm max-w-none break-words whitespace-normal [&_*]:whitespace-normal [&_*]:break-words"
                   dangerouslySetInnerHTML={{ __html: product.detail }}
                 />
 

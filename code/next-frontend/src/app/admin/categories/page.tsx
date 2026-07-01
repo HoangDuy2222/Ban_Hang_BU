@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button, Form, Input, Select, Popconfirm, App } from 'antd';
 import { PlusOutlined, DeleteOutlined, FolderOpenOutlined, SaveOutlined, UndoOutlined } from '@ant-design/icons';
 import type { Category } from '@/types/product';
@@ -19,6 +19,7 @@ export default function AdminCategoriesPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const fetchCategories = async () => {
     setLoading(true);
@@ -36,10 +37,19 @@ export default function AdminCategoriesPage() {
     fetchCategories();
   }, []);
 
+  const scrollToForm = () => {
+    setTimeout(() => {
+      if (window.innerWidth < 768) {
+        formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+  };
+
   const handleAddNew = () => {
     setEditingId(null);
     setImageUrl(undefined);
     form.resetFields();
+    scrollToForm();
   };
 
   const handleEdit = (record: Category) => {
@@ -50,6 +60,7 @@ export default function AdminCategoriesPage() {
       parentId: record.parentId || undefined,
       description: record.description,
     });
+    scrollToForm();
   };
 
   const handleDelete = async (id: number) => {
@@ -99,7 +110,7 @@ export default function AdminCategoriesPage() {
     .map(c => ({ label: c.name, value: c.id }));
 
   return (
-    <div className="space-y-6 p-6 h-full flex flex-col">
+    <div className="space-y-4 p-4 sm:p-6 md:h-full flex flex-col">
       {/* Top Header */}
       <div className="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col md:flex-row justify-between items-center gap-4">
         <h1 className="text-2xl font-bold text-on-surface shrink-0 flex items-center gap-2">
@@ -108,12 +119,12 @@ export default function AdminCategoriesPage() {
         </h1>
       </div>
 
-      <div className="flex flex-col md:flex-row flex-1 bg-surface border border-outline-variant rounded-lg shadow-sm overflow-hidden min-h-[600px]">
+      <div className="flex flex-col md:flex-row flex-1 bg-surface border border-outline-variant rounded-lg shadow-sm md:overflow-hidden min-h-0 md:min-h-[600px]">
         {/* Left Column: Category Tree */}
-        <div className="w-full md:w-5/12 border-r border-outline-variant/50 bg-surface flex flex-col h-full">
-          <div className="p-4 border-b border-outline-variant/30 flex justify-between items-center bg-surface-container-lowest">
+        <div className="w-full md:w-5/12 border-b md:border-b-0 md:border-r border-outline-variant/50 bg-surface flex flex-col h-[450px] md:h-full">
+          <div className="p-4 border-b border-outline-variant/30 flex flex-wrap justify-between items-center gap-2 bg-surface-container-lowest">
             <h3 className="font-semibold text-on-surface">{APP_TEXT.ADMIN_CATEGORY.HIERARCHY_LIST}</h3>
-            <Button type="primary" size="small" icon={<PlusOutlined />} onClick={handleAddNew} className="text-xs">
+            <Button type="primary" size="small" icon={<PlusOutlined />} onClick={handleAddNew} className="text-xs shrink-0">
               {APP_TEXT.ADMIN_CATEGORY.BTN_ADD_NEW}
             </Button>
           </div>
@@ -223,7 +234,7 @@ export default function AdminCategoriesPage() {
         </div>
 
         {/* Right Column: Form */}
-        <div className="w-full md:w-7/12 bg-surface-container-lowest p-6 flex flex-col h-full overflow-y-auto">
+        <div ref={formSectionRef} className="w-full md:w-7/12 bg-surface-container-lowest p-6 flex flex-col h-auto md:h-full overflow-y-auto">
           <div className="flex justify-between items-center mb-6 pb-3 border-b border-outline-variant/50">
             <h3 className="text-xl font-bold text-primary">
               {editingId ? APP_TEXT.ADMIN_CATEGORY.MODAL_EDIT_TITLE : APP_TEXT.ADMIN_CATEGORY.MODAL_ADD_TITLE}

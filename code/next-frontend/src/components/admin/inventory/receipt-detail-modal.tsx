@@ -121,7 +121,7 @@ export default function ReceiptDetailModal({ isOpen, onClose, receiptId }: Recei
       title={<div className="text-xl font-black">{TEXT.LABEL_DETAIL} {details && details.totalValue < 0 ? TEXT.TITLE_EXPORT : TEXT.TITLE_IMPORT} {details && receiptId ? formatReceiptCode(receiptId, details.totalValue < 0) : `#${receiptId}`}</div>}
       open={isOpen}
       onCancel={onClose}
-      width={1000}
+      width="min(1000px, 95vw)"
       footer={null}
     >
       {loading ? (

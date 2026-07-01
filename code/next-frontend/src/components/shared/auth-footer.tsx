@@ -72,7 +72,7 @@ export const AuthFooter: React.FC = () => {
                 scrolling="no"
                 frameBorder="0"
                 allowFullScreen={true}
-                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; unload"
                 title="Facebook Page"
               />
             </div>

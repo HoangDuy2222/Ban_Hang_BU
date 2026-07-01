@@ -19,6 +19,9 @@ export default function AdminChatsPage() {
   
   const [messageApi, contextHolder] = message.useMessage();
 
+  const selectedConvRef = React.useRef<ConversationInfo | null>(null);
+  selectedConvRef.current = selectedConv;
+
   const filteredConversations = conversations.filter(c => 
     activeTab === 'need-consult' ? c.type === 'STAFF' : c.type === 'AI'
   );
@@ -29,8 +32,9 @@ export default function AdminChatsPage() {
       setConversations(list);
       
       // Update selected conversation status in real-time
-      if (selectedConv) {
-        const updated = list.find(c => c.id === selectedConv.id);
+      const currentSelected = selectedConvRef.current;
+      if (currentSelected) {
+        const updated = list.find(c => c.id === currentSelected.id);
         if (updated) {
           setSelectedConv(updated);
         }
@@ -38,7 +42,7 @@ export default function AdminChatsPage() {
     } catch (error) {
       console.error('Failed to load conversations:', error);
     }
-  }, [selectedConv]);
+  }, []);
 
   useEffect(() => {
     loadConversations();
@@ -147,37 +151,42 @@ export default function AdminChatsPage() {
   };
 
   return (
-    <div className="flex-1 flex h-[calc(100vh-64px)] bg-surface-container-low text-on-surface font-sans overflow-hidden">
+    <div className="flex-1 flex h-[calc(100vh-64px)] lg:h-screen bg-surface-container-low text-on-surface font-sans overflow-hidden">
       {contextHolder}
       
       {/* LEFT COLUMN: Conversation List */}
-      <ConversationList
-        conversations={conversations}
-        filteredConversations={filteredConversations}
-        selectedConv={selectedConv}
-        activeTab={activeTab}
-        onSelectConversation={handleSelectConversation}
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          setSelectedConv(null);
-          setMessages([]);
-        }}
-        formatTime={formatTime}
-      />
-
+      <div className={`${selectedConv ? 'hidden lg:flex' : 'flex'} w-full lg:w-auto shrink-0 h-full`}>
+        <ConversationList
+          conversations={conversations}
+          filteredConversations={filteredConversations}
+          selectedConv={selectedConv}
+          activeTab={activeTab}
+          onSelectConversation={handleSelectConversation}
+          onTabChange={(tab) => {
+            setActiveTab(tab);
+            setSelectedConv(null);
+            setMessages([]);
+          }}
+          formatTime={formatTime}
+        />
+      </div>
+ 
       {/* RIGHT COLUMN: Chat Area */}
-      <ChatArea
-        selectedConv={selectedConv}
-        messages={messages}
-        inputValue={inputValue}
-        onInputChange={setInputValue}
-        loadingChat={loadingChat}
-        sending={sending}
-        onSendMessage={handleSendMessage}
-        onAssign={handleAssign}
-        onCloseConversation={handleCloseConversation}
-        formatTime={formatTime}
-      />
+      <div className={`${!selectedConv ? 'hidden lg:flex' : 'flex'} flex-1 flex-col h-full min-w-0`}>
+        <ChatArea
+          selectedConv={selectedConv}
+          messages={messages}
+          inputValue={inputValue}
+          onInputChange={setInputValue}
+          loadingChat={loadingChat}
+          sending={sending}
+          onSendMessage={handleSendMessage}
+          onAssign={handleAssign}
+          onCloseConversation={handleCloseConversation}
+          formatTime={formatTime}
+          onBack={() => setSelectedConv(null)}
+        />
+      </div>
     </div>
   );
 }

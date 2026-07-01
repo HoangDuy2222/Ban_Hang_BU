@@ -58,6 +58,8 @@ export const APP_TEXT = {
     LOGOUT_SUCCESS: 'Đăng xuất thành công!',
     LOGIN_REQUIRED: 'Vui lòng đăng nhập để truy cập {featureName}!',
     AVATAR_FALLBACK: 'U',
+    CATEGORIES_TITLE: 'Danh mục',
+    FUNCTIONS_TITLE: 'Chức năng',
   },
   FOOTER: {
     DESCRIPTION: 'Hệ thống phân phối hàng hóa hàng đầu Việt Nam, phục vụ cả khách hàng lẻ và đối tác bán sỉ chuyên nghiệp.',

@@ -142,7 +142,7 @@ export default function OrderDetailModal({ open, onClose, order, onUpdate }: Pro
       title={<span className="text-xl">{APP_TEXT.ADMIN_ORDER.DETAIL_TITLE} - {order.orderCode}</span>}
       open={open}
       onCancel={onClose}
-      width={800}
+      width="min(800px, 95vw)"
       footer={[
         <Button key="close" onClick={onClose}>
           {APP_TEXT.ADMIN_ORDER.BTN_CLOSE}
@@ -162,7 +162,7 @@ export default function OrderDetailModal({ open, onClose, order, onUpdate }: Pro
       <div className="flex flex-col gap-6 py-4">
         {/* Customer & Status Info */}
         <Row gutter={[24, 24]}>
-          <Col span={12}>
+          <Col xs={24} sm={12}>
             <Title level={5} className="!mb-4">{APP_TEXT.ADMIN_ORDER.DETAIL_CUSTOMER_INFO}</Title>
             <div className="space-y-2 text-sm">
               <p><Text type="secondary">{APP_TEXT.ADMIN_ORDER.DETAIL_RECEIVER}</Text> <strong className="ml-2">{order.receiverName}</strong></p>
@@ -172,7 +172,7 @@ export default function OrderDetailModal({ open, onClose, order, onUpdate }: Pro
               {order.note && <p><Text type="secondary">{APP_TEXT.ADMIN_ORDER.DETAIL_NOTE}</Text> <span className="ml-2 text-warning">{order.note}</span></p>}
             </div>
           </Col>
-          <Col span={12}>
+          <Col xs={24} sm={12}>
             <Title level={5} className="!mb-4">{APP_TEXT.ADMIN_ORDER.UPDATE_STATUS_TITLE}</Title>
             {order.status === 5 ? (
               <span className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-medium border ${getStatusConfig(5).className}`}>{APP_TEXT.ADMIN_ORDER.STATUS_CANCELLED}</span>
@@ -199,42 +199,45 @@ export default function OrderDetailModal({ open, onClose, order, onUpdate }: Pro
         {/* Products */}
         <div>
           <Title level={5} className="!mb-4">{APP_TEXT.ADMIN_ORDER.DETAIL_PRODUCTS}</Title>
-          <div className="
-            [&_.ant-table-wrapper]:!bg-surface-container-lowest
-            [&_.ant-table]:!bg-transparent
-            [&_.ant-table-thead>tr>th]:!bg-surface-container-low 
-            [&_.ant-table-thead>tr>th]:!text-on-surface-variant 
-            [&_.ant-table-thead>tr>th]:!font-bold 
-            [&_.ant-table-thead>tr>th]:!uppercase 
-            [&_.ant-table-thead>tr>th]:!text-[11px]
-            [&_.ant-table-thead>tr>th]:!tracking-widest
-            [&_.ant-table-thead>tr>th]:!py-3
-            [&_.ant-table-thead>tr>th]:!px-4
-            [&_.ant-table-thead>tr>th]:!border-b 
-            [&_.ant-table-thead>tr>th]:!border-outline-variant
-            [&_.ant-table-thead>tr>th::before]:!hidden
-            [&_.ant-table-tbody>tr>td]:!bg-transparent 
-            [&_.ant-table-tbody>tr:hover>td]:!bg-surface-container-low/50 
-            [&_.ant-table-tbody>tr>td]:!border-b 
-            [&_.ant-table-tbody>tr>td]:!border-outline-variant/50
-            [&_.ant-table-tbody>tr>td]:!py-3
-            [&_.ant-table-tbody>tr>td]:!px-4
-            [&_.ant-table-tbody>tr:last-child>td]:!border-b-0
-            border border-outline-variant rounded-lg overflow-hidden
-          ">
-            <Table
-              dataSource={order.details}
-              columns={columns}
-              rowKey="idOrderDetail"
-              pagination={false}
-              size="small"
-            />
+          <div className="overflow-x-auto">
+            <div className="
+              [&_.ant-table-wrapper]:!bg-surface-container-lowest
+              [&_.ant-table]:!bg-transparent
+              [&_.ant-table-thead>tr>th]:!bg-surface-container-low 
+              [&_.ant-table-thead>tr>th]:!text-on-surface-variant 
+              [&_.ant-table-thead>tr>th]:!font-bold 
+              [&_.ant-table-thead>tr>th]:!uppercase 
+              [&_.ant-table-thead>tr>th]:!text-[11px]
+              [&_.ant-table-thead>tr>th]:!tracking-widest
+              [&_.ant-table-thead>tr>th]:!py-3
+              [&_.ant-table-thead>tr>th]:!px-4
+              [&_.ant-table-thead>tr>th]:!border-b 
+              [&_.ant-table-thead>tr>th]:!border-outline-variant
+              [&_.ant-table-thead>tr>th::before]:!hidden
+              [&_.ant-table-tbody>tr>td]:!bg-transparent 
+              [&_.ant-table-tbody>tr:hover>td]:!bg-surface-container-low/50 
+              [&_.ant-table-tbody>tr>td]:!border-b 
+              [&_.ant-table-tbody>tr>td]:!border-outline-variant/50
+              [&_.ant-table-tbody>tr>td]:!py-3
+              [&_.ant-table-tbody>tr>td]:!px-4
+              [&_.ant-table-tbody>tr:last-child>td]:!border-b-0
+              border border-outline-variant rounded-lg overflow-hidden
+            ">
+              <Table
+                dataSource={order.details}
+                columns={columns}
+                rowKey="idOrderDetail"
+                pagination={false}
+                size="small"
+                scroll={{ x: 500 }}
+              />
+            </div>
           </div>
         </div>
 
         {/* Summary */}
         <div className="flex justify-end mt-2">
-          <div className="w-64 space-y-2 text-sm">
+          <div className="w-full sm:w-64 space-y-2 text-sm">
             <div className="flex justify-between">
               <Text type="secondary">{APP_TEXT.ADMIN_ORDER.DETAIL_SUBTOTAL_LBL}</Text>
               <Text>{formatCurrency(order.subtotal)}</Text>

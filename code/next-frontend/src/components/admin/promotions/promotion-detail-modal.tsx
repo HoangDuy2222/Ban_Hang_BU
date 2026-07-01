@@ -71,7 +71,7 @@ export default function PromotionDetailModal({ isOpen, onClose, promotion }: Pro
       open={isOpen}
       onCancel={onClose}
       footer={null}
-      width={700}
+      width="min(700px, 95vw)"
     >
       <Descriptions bordered column={2} className="mb-6 mt-4">
         {promotion.image && (

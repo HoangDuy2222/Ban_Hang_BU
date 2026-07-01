@@ -113,7 +113,7 @@ export default function PromotionFormModal({ isOpen, onClose, promotion, onSucce
       confirmLoading={loading}
       okText={APP_TEXT.ADMIN_PROMOTION.BTN_SAVE}
       cancelText={APP_TEXT.ADMIN_PROMOTION.BTN_CANCEL}
-      width={850}
+      width="min(850px, 95vw)"
       mask={{ closable: false }}
       keyboard={false}
       style={{ top: 20 }}

@@ -86,35 +86,38 @@ export default function OrderTable({ orders, loading, onViewDetail }: Props) {
   ];
 
   return (
-    <div className="
-      [&_.ant-table-wrapper]:!bg-surface-container-lowest
-      [&_.ant-table]:!bg-transparent
-      [&_.ant-table-thead>tr>th]:!bg-surface-container-low 
-      [&_.ant-table-thead>tr>th]:!text-on-surface-variant 
-      [&_.ant-table-thead>tr>th]:!font-bold 
-      [&_.ant-table-thead>tr>th]:!uppercase 
-      [&_.ant-table-thead>tr>th]:!text-[11px]
-      [&_.ant-table-thead>tr>th]:!tracking-widest
-      [&_.ant-table-thead>tr>th]:!py-4
-      [&_.ant-table-thead>tr>th]:!px-6
-      [&_.ant-table-thead>tr>th]:!border-b 
-      [&_.ant-table-thead>tr>th]:!border-outline-variant
-      [&_.ant-table-thead>tr>th::before]:!hidden
-      [&_.ant-table-tbody>tr>td]:!bg-transparent 
-      [&_.ant-table-tbody>tr:hover>td]:!bg-surface-container-low/50 
-      [&_.ant-table-tbody>tr>td]:!border-b 
-      [&_.ant-table-tbody>tr>td]:!border-outline-variant/50
-      [&_.ant-table-tbody>tr>td]:!py-5
-      [&_.ant-table-tbody>tr>td]:!px-6
-      [&_.ant-table-tbody>tr:last-child>td]:!border-b-0
-    ">
-      <Table
-        columns={columns}
-        dataSource={orders}
-        rowKey="idOrder"
-        loading={loading}
-        pagination={false}
-      />
+    <div className="overflow-x-auto">
+      <div className="
+        [&_.ant-table-wrapper]:!bg-surface-container-lowest
+        [&_.ant-table]:!bg-transparent
+        [&_.ant-table-thead>tr>th]:!bg-surface-container-low 
+        [&_.ant-table-thead>tr>th]:!text-on-surface-variant 
+        [&_.ant-table-thead>tr>th]:!font-bold 
+        [&_.ant-table-thead>tr>th]:!uppercase 
+        [&_.ant-table-thead>tr>th]:!text-[11px]
+        [&_.ant-table-thead>tr>th]:!tracking-widest
+        [&_.ant-table-thead>tr>th]:!py-4
+        [&_.ant-table-thead>tr>th]:!px-6
+        [&_.ant-table-thead>tr>th]:!border-b 
+        [&_.ant-table-thead>tr>th]:!border-outline-variant
+        [&_.ant-table-thead>tr>th::before]:!hidden
+        [&_.ant-table-tbody>tr>td]:!bg-transparent 
+        [&_.ant-table-tbody>tr:hover>td]:!bg-surface-container-low/50 
+        [&_.ant-table-tbody>tr>td]:!border-b 
+        [&_.ant-table-tbody>tr>td]:!border-outline-variant/50
+        [&_.ant-table-tbody>tr>td]:!py-5
+        [&_.ant-table-tbody>tr>td]:!px-6
+        [&_.ant-table-tbody>tr:last-child>td]:!border-b-0
+      ">
+        <Table
+          columns={columns}
+          dataSource={orders}
+          rowKey="idOrder"
+          loading={loading}
+          pagination={false}
+          scroll={{ x: 700 }}
+        />
+      </div>
     </div>
   );
 }
