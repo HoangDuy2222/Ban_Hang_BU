@@ -2,15 +2,15 @@ import { z } from 'zod';
 import { APP_TEXT } from '@/constants/text';
 
 export const categorySchema = z.object({
-  name: z.string().min(2, { message: APP_TEXT.VALIDATION.CATEGORY_NAME_MIN }),
+  name: z.string({ message: APP_TEXT.VALIDATION.CATEGORY_NAME_MIN }).min(2, { message: APP_TEXT.VALIDATION.CATEGORY_NAME_MIN }),
   description: z.string().optional(),
   imageUrl: z.string().optional(),
   parentId: z.number().nullable().optional(),
 });
 
 export const productSchema = z.object({
-  name: z.string().min(2, { message: APP_TEXT.VALIDATION.PRODUCT_NAME_REQ }),
-  sku: z.string().min(1, { message: APP_TEXT.VALIDATION.PRODUCT_SKU_REQ }),
+  name: z.string({ message: APP_TEXT.VALIDATION.PRODUCT_NAME_REQ }).min(2, { message: APP_TEXT.VALIDATION.PRODUCT_NAME_REQ }),
+  sku: z.string({ message: APP_TEXT.VALIDATION.PRODUCT_SKU_REQ }).min(1, { message: APP_TEXT.VALIDATION.PRODUCT_SKU_REQ }),
   categoryId: z.number().min(1, { message: APP_TEXT.VALIDATION.PRODUCT_CATEGORY_REQ }),
   brand: z.string().optional(),
   origin: z.string().optional(),
@@ -35,7 +35,7 @@ export const productSchema = z.object({
 });
 
 export const promotionSchema = z.object({
-  name: z.string().min(2, { message: APP_TEXT.VALIDATION.PROMOTION_NAME_REQ }),
+  name: z.string({ message: APP_TEXT.VALIDATION.PROMOTION_NAME_REQ }).min(2, { message: APP_TEXT.VALIDATION.PROMOTION_NAME_REQ }),
   description: z.string().optional(),
   promotionValue: z.number().min(1, { message: APP_TEXT.VALIDATION.PROMOTION_VALUE_MIN }),
   dates: z.array(z.any()).min(2, { message: APP_TEXT.VALIDATION.PROMOTION_DATES_REQ }).optional(),
@@ -51,12 +51,12 @@ export const promotionSchema = z.object({
 });
 
 export const userSchema = z.object({
-  fullName: z.string().min(2, { message: APP_TEXT.VALIDATION.USER_FULLNAME_REQ }),
-  email: z.string().email({ message: APP_TEXT.VALIDATION.USER_EMAIL_INV }),
+  fullName: z.string({ message: APP_TEXT.VALIDATION.USER_FULLNAME_REQ }).min(2, { message: APP_TEXT.VALIDATION.USER_FULLNAME_REQ }),
+  email: z.string({ message: APP_TEXT.VALIDATION.USER_EMAIL_INV }).email({ message: APP_TEXT.VALIDATION.USER_EMAIL_INV }),
   password: z.string().optional(), // Có thể rỗng khi update
-  phone: z.string().regex(/^0[0-9]{9}$/, { message: APP_TEXT.VALIDATION.USER_PHONE_INV }),
+  phone: z.string({ message: APP_TEXT.VALIDATION.USER_PHONE_INV }).regex(/^0[0-9]{9}$/, { message: APP_TEXT.VALIDATION.USER_PHONE_INV }),
   gender: z.enum(['male', 'female', 'other'], { message: APP_TEXT.VALIDATION.USER_GENDER_REQ }),
-  role: z.string().min(1, { message: APP_TEXT.VALIDATION.USER_ROLE_REQ }),
+  role: z.string({ message: APP_TEXT.VALIDATION.USER_ROLE_REQ }).min(1, { message: APP_TEXT.VALIDATION.USER_ROLE_REQ }),
 });
 
 export const importStockSchema = z.object({

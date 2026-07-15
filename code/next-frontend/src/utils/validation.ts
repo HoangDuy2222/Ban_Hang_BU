@@ -24,7 +24,14 @@ export const createZodRule = (schema: z.ZodTypeAny, form: FormInstance, fieldNam
         });
 
         if (issue) {
-          return Promise.reject(new Error(issue.message));
+          let errorMessage = issue.message;
+          if (
+            (issue.code === 'invalid_type' && (issue as any).received === 'undefined') ||
+            errorMessage.includes('received undefined')
+          ) {
+            errorMessage = 'Trường này bắt buộc nhập';
+          }
+          return Promise.reject(new Error(errorMessage));
         }
       }
       return Promise.resolve();
