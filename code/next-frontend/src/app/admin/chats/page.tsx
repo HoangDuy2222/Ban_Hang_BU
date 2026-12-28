@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { chatService, ConversationInfo, ChatMessage } from '@/services/chat-service';
-import { authService } from '@/services/auth-service';
 import { message } from 'antd';
-import { ConversationList } from '@/components/admin/chats/conversation-list';
+import { ConversationList, AdminChatTab } from '@/components/admin/chats/conversation-list';
 import { ChatArea } from '@/components/admin/chats/chat-area';
 import { APP_TEXT } from '@/constants/text';
 
@@ -15,41 +14,43 @@ export default function AdminChatsPage() {
   const [inputValue, setInputValue] = useState('');
   const [loadingChat, setLoadingChat] = useState(false);
   const [sending, setSending] = useState(false);
-  const [activeTab, setActiveTab] = useState<'need-consult' | 'finished-or-ai'>('need-consult');
-  
+  const [activeTab, setActiveTab] = useState<AdminChatTab>('pending');
+
   const [messageApi, contextHolder] = message.useMessage();
 
   const selectedConvRef = React.useRef<ConversationInfo | null>(null);
   selectedConvRef.current = selectedConv;
 
-  const filteredConversations = conversations.filter(c => 
-    activeTab === 'need-consult' ? c.type === 'STAFF' : c.type === 'AI'
-  );
+  const filteredConversations = conversations.filter((c) => {
+    if (activeTab === 'pending') return c.status === 'PENDING';
+    if (activeTab === 'active') return c.status === 'ACTIVE';
+    return c.status === 'CLOSED';
+  });
 
   const loadConversations = useCallback(async () => {
     try {
       const list = await chatService.getConversationsForStaff();
       setConversations(list);
-      
-      // Update selected conversation status in real-time
+
       const currentSelected = selectedConvRef.current;
       if (currentSelected) {
-        const updated = list.find(c => c.id === currentSelected.id);
+        const updated = list.find((c) => c.id === currentSelected.id);
         if (updated) {
           setSelectedConv(updated);
         }
       }
+      return list;
     } catch (error) {
       console.error('Failed to load conversations:', error);
+      return [];
     }
   }, []);
 
   useEffect(() => {
     loadConversations();
-    
-    // Poll for new conversations every 5 seconds
+
     const interval = setInterval(() => {
-      if (document.hidden) return; // Skip polling if tab is inactive
+      if (document.hidden) return;
       loadConversations();
     }, 5000);
 
@@ -68,14 +69,16 @@ export default function AdminChatsPage() {
     }
   }, []);
 
-  // Poll for new messages every 3 seconds if a conversation is selected
+  // Poll for new messages every 3 seconds if an open conversation is selected
   useEffect(() => {
     if (!selectedConv) return;
-    
+
     loadMessages(selectedConv.id, false);
 
+    if (selectedConv.status === 'CLOSED') return;
+
     const interval = setInterval(() => {
-      if (document.hidden) return; // Skip polling if tab is inactive
+      if (document.hidden) return;
       loadMessages(selectedConv.id, false);
     }, 3000);
 
@@ -92,9 +95,16 @@ export default function AdminChatsPage() {
     try {
       await chatService.assignConversation(conv.id);
       messageApi.success(APP_TEXT.ADMIN_CHATS.MSG_ASSIGN_SUCCESS);
-      await loadConversations();
-    } catch (error) {
-      messageApi.error(APP_TEXT.ADMIN_CHATS.MSG_ASSIGN_ERROR);
+      const updatedList = await loadConversations();
+      const updatedConv = updatedList.find((c) => c.id === conv.id);
+      setActiveTab('active');
+      if (updatedConv) {
+        setSelectedConv(updatedConv);
+      }
+      await loadMessages(conv.id, false);
+    } catch (error: any) {
+      const errMsg = error?.response?.data?.message || APP_TEXT.ADMIN_CHATS.MSG_ASSIGN_ERROR;
+      messageApi.error(errMsg);
     } finally {
       setLoadingChat(false);
     }
@@ -108,17 +118,17 @@ export default function AdminChatsPage() {
 
     try {
       const reply = await chatService.sendStaffMessage(selectedConv.id, content);
-      setMessages(prev => [...prev, reply]);
-      // Update conversation list item last message locally
-      setConversations(prev =>
-        prev.map(c =>
+      setMessages((prev) => [...prev, reply]);
+      setConversations((prev) =>
+        prev.map((c) =>
           c.id === selectedConv.id
             ? { ...c, lastMessage: content, lastMessageTime: new Date().toISOString() }
             : c
         )
       );
-    } catch (error) {
-      messageApi.error(APP_TEXT.ADMIN_CHATS.MSG_SEND_ERROR);
+    } catch (error: any) {
+      const errMsg = error?.response?.data?.message || APP_TEXT.ADMIN_CHATS.MSG_SEND_ERROR;
+      messageApi.error(errMsg);
     } finally {
       setSending(false);
     }
@@ -132,8 +142,9 @@ export default function AdminChatsPage() {
       setSelectedConv(null);
       setMessages([]);
       await loadConversations();
-    } catch (error) {
-      messageApi.error(APP_TEXT.ADMIN_CHATS.MSG_CLOSE_ERROR);
+    } catch (error: any) {
+      const errMsg = error?.response?.data?.message || APP_TEXT.ADMIN_CHATS.MSG_CLOSE_ERROR;
+      messageApi.error(errMsg);
     } finally {
       setLoadingChat(false);
     }
@@ -153,7 +164,7 @@ export default function AdminChatsPage() {
   return (
     <div className="flex-1 flex h-[calc(100vh-64px)] lg:h-screen bg-surface-container-low text-on-surface font-sans overflow-hidden">
       {contextHolder}
-      
+
       {/* LEFT COLUMN: Conversation List */}
       <div className={`${selectedConv ? 'hidden lg:flex' : 'flex'} w-full lg:w-auto shrink-0 h-full`}>
         <ConversationList
@@ -170,7 +181,7 @@ export default function AdminChatsPage() {
           formatTime={formatTime}
         />
       </div>
- 
+
       {/* RIGHT COLUMN: Chat Area */}
       <div className={`${!selectedConv ? 'hidden lg:flex' : 'flex'} flex-1 flex-col h-full min-w-0`}>
         <ChatArea

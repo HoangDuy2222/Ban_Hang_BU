@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ConfigProvider, App } from 'antd';
+import { ConfigProvider, App, theme, type MappingAlgorithm } from 'antd';
 import {
   createCache,
   extractStyle,
@@ -9,6 +9,88 @@ import {
 } from '@ant-design/cssinjs';
 import type Entity from '@ant-design/cssinjs/es/Cache';
 import { useServerInsertedHTML } from 'next/navigation';
+
+const cssVarAlgorithm: MappingAlgorithm = (seedToken, mapToken) => {
+  const baseMap = mapToken ?? theme.defaultAlgorithm(seedToken);
+
+  return {
+    ...baseMap,
+    // Primary
+    colorPrimary: 'var(--primary)',
+    colorPrimaryHover: 'var(--on-primary-fixed-variant)',
+    colorPrimaryActive: 'var(--on-primary-fixed)',
+    colorPrimaryBg: 'var(--primary-fixed)',
+    colorPrimaryBgHover: 'var(--primary-fixed-dim)',
+    colorPrimaryBorder: 'var(--primary-fixed-dim)',
+    colorPrimaryBorderHover: 'var(--primary-container)',
+    colorPrimaryText: 'var(--primary)',
+    colorPrimaryTextHover: 'var(--on-primary-fixed-variant)',
+    colorPrimaryTextActive: 'var(--on-primary-fixed)',
+
+    // Success
+    colorSuccess: 'var(--tertiary)',
+    colorSuccessHover: 'var(--tertiary-container)',
+    colorSuccessActive: 'var(--on-tertiary-fixed-variant)',
+    colorSuccessBg: 'var(--on-tertiary-container)',
+    colorSuccessBgHover: 'var(--tertiary-fixed)',
+    colorSuccessBorder: 'var(--tertiary-fixed-dim)',
+    colorSuccessBorderHover: 'var(--tertiary-container)',
+    colorSuccessText: 'var(--tertiary)',
+    colorSuccessTextHover: 'var(--tertiary-container)',
+    colorSuccessTextActive: 'var(--on-tertiary-fixed-variant)',
+
+    // Warning (Popconfirm icon, alerts...)
+    colorWarning: 'var(--secondary-container)',
+    colorWarningHover: 'var(--secondary)',
+    colorWarningActive: 'var(--on-secondary-container)',
+    colorWarningBg: 'var(--secondary-fixed)',
+    colorWarningBgHover: 'var(--secondary-fixed-dim)',
+    colorWarningBorder: 'var(--secondary-fixed-dim)',
+    colorWarningBorderHover: 'var(--secondary-container)',
+    colorWarningText: 'var(--secondary-container)',
+    colorWarningTextHover: 'var(--secondary)',
+    colorWarningTextActive: 'var(--on-secondary-container)',
+
+    // Error (Danger buttons, validation...)
+    colorError: 'var(--error)',
+    colorErrorHover: 'var(--on-error-container)',
+    colorErrorActive: 'var(--on-error-container)',
+    colorErrorBg: 'var(--error-container)',
+    colorErrorBgHover: 'var(--error-container)',
+    colorErrorBgFilledHover: 'var(--error-container)',
+    colorErrorBgActive: 'var(--error-container)',
+    colorErrorBorder: 'var(--error)',
+    colorErrorBorderHover: 'var(--on-error-container)',
+    colorErrorText: 'var(--error)',
+    colorErrorTextHover: 'var(--on-error-container)',
+    colorErrorTextActive: 'var(--on-error-container)',
+
+    // Info & Link
+    colorInfo: 'var(--primary)',
+    colorInfoHover: 'var(--on-primary-fixed-variant)',
+    colorInfoActive: 'var(--on-primary-fixed)',
+    colorInfoBg: 'var(--primary-fixed)',
+    colorInfoBgHover: 'var(--primary-fixed-dim)',
+    colorInfoBorder: 'var(--primary-fixed-dim)',
+    colorInfoBorderHover: 'var(--primary-container)',
+    colorInfoText: 'var(--primary)',
+    colorInfoTextHover: 'var(--on-primary-fixed-variant)',
+    colorInfoTextActive: 'var(--on-primary-fixed)',
+    colorLink: 'var(--primary)',
+    colorLinkHover: 'var(--on-primary-fixed-variant)',
+    colorLinkActive: 'var(--on-primary-fixed)',
+
+    // Surface, Text & Border
+    colorBgBase: 'var(--background)',
+    colorBgContainer: 'var(--surface-container-lowest)',
+    colorBgElevated: 'var(--surface-container-lowest)',
+    colorBgLayout: 'var(--surface)',
+    colorText: 'var(--on-surface)',
+    colorTextSecondary: 'var(--on-surface-variant)',
+    colorBorder: 'var(--outline)',
+    colorBorderSecondary: 'var(--outline-variant)',
+  };
+};
 
 export function AntdProvider({
   children,
@@ -30,27 +112,12 @@ export function AntdProvider({
     <StyleProvider cache={cache}>
       <ConfigProvider
         theme={{
+          algorithm: [theme.defaultAlgorithm, cssVarAlgorithm],
           token: {
-            colorPrimary: 'var(--primary)',
-            colorSuccess: 'var(--tertiary)',
-            colorWarning: 'var(--secondary-container)',
-            colorError: 'var(--error)',
-            colorErrorBg: 'var(--error-container)',
-            colorErrorBorder: 'var(--error)',
-            colorErrorText: 'var(--error)',
-            colorInfo: 'var(--primary)',
-
-            colorBgBase: 'var(--background)',
-            colorBgContainer: 'var(--surface-container-lowest)',
-            colorBgElevated: 'var(--surface-container-lowest)',
-            colorBgLayout: 'var(--surface)',
-
-            colorText: 'var(--on-surface)',
-            colorTextSecondary: 'var(--on-surface-variant)',
-
-            colorBorder: 'var(--outline)',
-            colorBorderSecondary: 'var(--outline-variant)',
             colorSplit: 'var(--outline-variant)',
+            controlOutline: 'var(--primary-fixed)',
+            colorErrorOutline: 'var(--error-container)',
+            colorWarningOutline: 'var(--secondary-fixed)',
 
             fontFamily: 'var(--font-sans)',
             borderRadius: 6,

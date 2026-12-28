@@ -87,7 +87,7 @@ export const Header = () => {
   return (
     <>
       {contextHolder}
-      <header className="bg-primary text-on-primary sticky top-0 z-50 shadow-lg border-b border-primary-container h-24 flex items-center">
+      <header className="bg-primary text-on-primary sticky top-0 z-50 shadow-lg border-b border-primary-container h-22 flex items-center">
         <div className="w-full px-md lg:px-xl flex items-center justify-between h-full gap-md lg:gap-xl">
 
           {/* LEFT: Logo */}
@@ -127,7 +127,7 @@ export const Header = () => {
           {/* MIDDLE: Desktop only Search and Nav Links */}
           <div className="hidden lg:flex flex-col items-center justify-center gap-2 flex-1">
             {/* Search bar */}
-            <div className="flex items-center bg-background rounded-lg px-md py-xs border border-on-primary-container/30 focus-within:border-inverse-primary focus-within:ring-1 focus-within:ring-inverse-primary/40 transition-all duration-200 w-full max-w-[520px]">
+            <div className="flex items-center bg-background rounded-lg px-md py-0.2 border border-on-primary-container/30 focus-within:border-inverse-primary focus-within:ring-1 focus-within:ring-inverse-primary/40 transition-all duration-200 w-full max-w-[520px]">
               <Search className="text-on-background w-5 h-5 mr-2 shrink-0" />
               <Input
                 variant="borderless"
@@ -153,6 +153,9 @@ export const Header = () => {
               </Link>
               <Link href={ROUTES.ABOUT} className={pathname === ROUTES.ABOUT ? "text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5" : "text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200"}>
                 {APP_TEXT.HEADER.VECHUNGTOI}
+              </Link>
+              <Link href={ROUTES.BLOG} className={pathname.startsWith(ROUTES.BLOG) ? "text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5" : "text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200"}>
+                {APP_TEXT.HEADER.BLOG}
               </Link>
               <Link href={ROUTES.CONTACT} className={pathname === ROUTES.CONTACT ? "text-on-primary! font-semibold text-sm border-b-2 border-on-primary pb-0.5" : "text-inverse-primary! text-sm font-medium hover:text-on-primary transition-colors duration-200"}>
                 {APP_TEXT.HEADER.LIENHE}
@@ -297,6 +300,14 @@ export const Header = () => {
                   }`}
               >
                 {APP_TEXT.HEADER.VECHUNGTOI}
+              </Link>
+              <Link
+                href={ROUTES.BLOG}
+                onClick={() => setIsDrawerOpen(false)}
+                className={`text-body-lg font-semibold block py-1 border-b ${pathname.startsWith(ROUTES.BLOG) ? "text-primary border-primary" : "text-on-surface-variant border-transparent"
+                  }`}
+              >
+                {APP_TEXT.HEADER.BLOG}
               </Link>
               <Link
                 href={ROUTES.CONTACT}

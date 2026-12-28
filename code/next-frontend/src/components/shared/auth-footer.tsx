@@ -50,9 +50,9 @@ export const AuthFooter: React.FC = () => {
               <Link href={ROUTES.POLICY} className="text-on-surface-variant hover:text-primary transition-all hover:translate-x-1 inline-block font-medium">
                 {APP_TEXT.AUTH.AUTH_FOOTER.HELP_CENTER}
               </Link>
-              {/* <Link href="" className="text-on-surface-variant hover:text-primary transition-all hover:translate-x-1 inline-block font-medium">
+              <Link href={ROUTES.BLOG} className="text-on-surface-variant hover:text-primary transition-all hover:translate-x-1 inline-block font-medium">
                 {APP_TEXT.AUTH.AUTH_FOOTER.BLOG}
-              </Link> */}
+              </Link>
               <Link href={ROUTES.CONTACT} className="text-on-surface-variant hover:text-primary transition-all hover:translate-x-1 inline-block font-medium">
                 {APP_TEXT.AUTH.AUTH_FOOTER.GUIDE}
               </Link>

@@ -1,6 +1,7 @@
 package com.ioc.internship.controller;
 
 import com.ioc.internship.common.constants.SystemConstants;
+import com.ioc.internship.common.text.TextBundle;
 import com.ioc.internship.dto.CheckoutRequest;
 import com.ioc.internship.dto.OrderDto;
 import com.ioc.internship.service.OrderService;
@@ -15,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/orders")
+@RequestMapping(SystemConstants.API_ORDERS_BASE)
 public class OrderController {
 
     @Autowired
@@ -57,8 +58,8 @@ public class OrderController {
     private String getUsernameFromContext() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()
-                || SystemConstants.ERR_ANONYMOUS_USER.equals(authentication.getPrincipal())) {
-            throw new RuntimeException(SystemConstants.ERR_NOT_LOGGED_IN);
+                || SystemConstants.ANONYMOUS_USER.equals(authentication.getPrincipal())) {
+            throw new RuntimeException(TextBundle.getText("err.not.logged.in"));
         }
         return authentication.getName();
     }

@@ -1,10 +1,14 @@
 package com.ioc.internship.service.impl;
 
+import com.ioc.internship.common.constants.SystemConstants;
+import com.ioc.internship.common.text.TextBundle;
+import com.ioc.internship.dto.ProductDTO;
 import com.ioc.internship.dto.PromotionDTO;
 import com.ioc.internship.dto.request.PromotionRequestDTO;
 import com.ioc.internship.dto.response.PaginatedRes;
 import com.ioc.internship.entity.Product;
 import com.ioc.internship.entity.Promotion;
+import com.ioc.internship.repository.OrderRepository;
 import com.ioc.internship.repository.ProductRepository;
 import com.ioc.internship.repository.PromotionRepository;
 import com.ioc.internship.service.PromotionService;
@@ -29,7 +33,7 @@ public class PromotionServiceImpl implements PromotionService {
     private ProductRepository productRepository;
 
     @Autowired
-    private com.ioc.internship.repository.OrderRepository orderRepository;
+    private OrderRepository orderRepository;
 
     @Override
     public PaginatedRes<PromotionDTO> getPromotions(String keyword, Integer status, String timeStatus, Pageable pageable) {
@@ -46,7 +50,7 @@ public class PromotionServiceImpl implements PromotionService {
     @Override
     public PromotionDTO getPromotionById(Long id) {
         Promotion promotion = promotionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Promotion not found"));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.promotion.not.found")));
         return convertToDTO(promotion);
     }
 
@@ -56,9 +60,9 @@ public class PromotionServiceImpl implements PromotionService {
         Promotion promotion = new Promotion();
         updateEntityFromRequest(promotion, request);
         promotion = promotionRepository.save(promotion);
-        
+
         updateProductsWithPromotion(promotion, request.getProductIds());
-        
+
         return convertToDTO(promotion);
     }
 
@@ -66,13 +70,13 @@ public class PromotionServiceImpl implements PromotionService {
     @Transactional
     public PromotionDTO updatePromotion(Long id, PromotionRequestDTO request) {
         Promotion promotion = promotionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Promotion not found"));
-                
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.promotion.not.found")));
+
         updateEntityFromRequest(promotion, request);
         promotion = promotionRepository.save(promotion);
-        
+
         updateProductsWithPromotion(promotion, request.getProductIds());
-        
+
         return convertToDTO(promotion);
     }
 
@@ -80,15 +84,14 @@ public class PromotionServiceImpl implements PromotionService {
     @Transactional
     public void deletePromotion(Long id) {
         Promotion promotion = promotionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Promotion not found"));
-                
-        // Detach products
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.promotion.not.found")));
+
         List<Product> products = productRepository.findByPromotion_IdPromotion(id);
         for (Product product : products) {
             product.setPromotion(null);
             productRepository.save(product);
         }
-        
+
         promotionRepository.delete(promotion);
     }
 
@@ -96,7 +99,7 @@ public class PromotionServiceImpl implements PromotionService {
     @Transactional
     public PromotionDTO updatePromotionStatus(Long id, Integer status) {
         Promotion promotion = promotionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Promotion not found"));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.promotion.not.found")));
         promotion.setStatus(status);
         promotion = promotionRepository.save(promotion);
         return convertToDTO(promotion);
@@ -105,10 +108,10 @@ public class PromotionServiceImpl implements PromotionService {
     @Override
     public Map<String, Long> getPromotionStats() {
         Map<String, Long> stats = new HashMap<>();
-        stats.put("running", promotionRepository.countRunningPromotions());
-        stats.put("upcoming", promotionRepository.countUpcomingPromotions());
-        stats.put("totalUsed", orderRepository.countOrdersWithDiscount());
-        stats.put("productsWithPromotion", productRepository.countProductsWithPromotion());
+        stats.put(SystemConstants.PROMO_STAT_RUNNING, promotionRepository.countRunningPromotions());
+        stats.put(SystemConstants.PROMO_STAT_UPCOMING, promotionRepository.countUpcomingPromotions());
+        stats.put(SystemConstants.PROMO_STAT_TOTAL_USED, orderRepository.countOrdersWithDiscount());
+        stats.put(SystemConstants.PROMO_STAT_PRODUCTS_WITH_PROMOTION, productRepository.countProductsWithPromotion());
         return stats;
     }
 
@@ -122,12 +125,11 @@ public class PromotionServiceImpl implements PromotionService {
         if (request.getStatus() != null) {
             promotion.setStatus(request.getStatus());
         } else if (promotion.getStatus() == null) {
-            promotion.setStatus(1);
+            promotion.setStatus(SystemConstants.STATUS_ACTIVE);
         }
     }
 
     private void updateProductsWithPromotion(Promotion promotion, List<Long> productIds) {
-        // First, detach all products currently linked to this promotion
         List<Product> currentProducts = productRepository.findByPromotion_IdPromotion(promotion.getIdPromotion());
         for (Product product : currentProducts) {
             if (productIds == null || !productIds.contains(product.getIdProduct())) {
@@ -136,11 +138,11 @@ public class PromotionServiceImpl implements PromotionService {
             }
         }
 
-        // Then attach new products
         if (productIds != null && !productIds.isEmpty()) {
             for (Long productId : productIds) {
                 Product product = productRepository.findById(productId)
-                        .orElseThrow(() -> new RuntimeException("Product not found: " + productId));
+                        .orElseThrow(() -> new RuntimeException(
+                                TextBundle.format("err.product.not.found.id", String.valueOf(productId))));
                 product.setPromotion(promotion);
                 productRepository.save(product);
             }
@@ -157,19 +159,19 @@ public class PromotionServiceImpl implements PromotionService {
         dto.setStartDate(promotion.getStartDate());
         dto.setEndDate(promotion.getEndDate());
         dto.setStatus(promotion.getStatus());
-        
+
         List<Product> products = productRepository.findByPromotion_IdPromotion(promotion.getIdPromotion());
         dto.setActiveProductsCount(products.size());
         dto.setProductIds(products.stream().map(Product::getIdProduct).collect(Collectors.toList()));
-        
+
         return dto;
     }
 
     @Override
-    public List<com.ioc.internship.dto.ProductDTO> getAvailableProducts(Long currentPromotionId) {
+    public List<ProductDTO> getAvailableProducts(Long currentPromotionId) {
         List<Product> products = productRepository.findProductsAvailableForPromotion(currentPromotionId);
         return products.stream().map(product -> {
-            com.ioc.internship.dto.ProductDTO dto = new com.ioc.internship.dto.ProductDTO();
+            ProductDTO dto = new ProductDTO();
             dto.setId(product.getIdProduct());
             dto.setName(product.getName());
             dto.setSku(product.getSku());

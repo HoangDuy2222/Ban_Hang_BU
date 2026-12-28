@@ -2,6 +2,7 @@ package com.ioc.internship.service.impl;
 
 import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.common.text.TextBundle;
+import com.ioc.internship.common.utils.ResourceTextLoader;
 import com.ioc.internship.dto.AdminOrderOverviewDTO;
 import com.ioc.internship.dto.CheckoutRequest;
 import com.ioc.internship.dto.OrderDetailDto;
@@ -10,21 +11,53 @@ import com.ioc.internship.entity.*;
 import com.ioc.internship.repository.*;
 import com.ioc.internship.service.OrderService;
 import jakarta.mail.internet.MimeMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
 public class OrderServiceImpl implements OrderService {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderServiceImpl.class);
+    private static final BigDecimal ONE_HUNDRED = BigDecimal.valueOf(100);
+
+    @Value("${app.order.code-prefix:" + SystemConstants.DEFAULT_ORDER_CODE_PREFIX + "}")
+    private String orderCodePrefix;
+
+    @Value("${app.order.email-template-path:templates/order-confirmation-email.html}")
+    private String orderEmailTemplatePath;
+
+    @Value("${app.brand.name:DSHOP}")
+    private String brandName;
+
+    @Value("${app.brand.copyright-year:2026}")
+    private String copyrightYear;
+
+    @Value("${app.support.hotline:1800-2222}")
+    private String supportHotline;
+
+    @Value("${app.support.email:support@dshop.vn}")
+    private String supportEmail;
 
     @Autowired
     private OrderRepository orderRepository;
@@ -64,7 +97,6 @@ public class OrderServiceImpl implements OrderService {
             throw new RuntimeException(TextBundle.getText("err.cart.empty"));
         }
 
-        // Lọc các sản phẩm được tích chọn thanh toán nếu có truyền cartItemIds
         if (request.getCartItemIds() != null && !request.getCartItemIds().isEmpty()) {
             cartItems = cartItems.stream()
                     .filter(item -> request.getCartItemIds().contains(item.getIdCartItem()))
@@ -75,7 +107,6 @@ public class OrderServiceImpl implements OrderService {
             throw new RuntimeException(TextBundle.getText("err.checkout.select.required"));
         }
 
-        // 1. Lưu địa chỉ giao hàng
         Address address = new Address();
         address.setUser(user);
         address.setFullName(request.getFullName());
@@ -85,7 +116,6 @@ public class OrderServiceImpl implements OrderService {
         address.setIsDefault(true);
         address = addressRepository.save(address);
 
-        // 2. Tính toán tổng tiền
         BigDecimal subtotal = BigDecimal.ZERO;
         BigDecimal totalDiscount = BigDecimal.ZERO;
         BigDecimal totalPrice = BigDecimal.ZERO;
@@ -94,10 +124,10 @@ public class OrderServiceImpl implements OrderService {
 
         for (CartItem item : cartItems) {
             Product product = item.getProduct();
-            
+
             if (product.getQuantity() != null) {
                 if (product.getQuantity() < item.getQuantity()) {
-                    throw new RuntimeException(java.text.MessageFormat.format(TextBundle.getText("err.product.out.of.stock"), product.getName()));
+                    throw new RuntimeException(TextBundle.format("err.product.out.of.stock", product.getName()));
                 }
                 product.setQuantity(product.getQuantity() - item.getQuantity());
                 productRepository.save(product);
@@ -106,7 +136,6 @@ public class OrderServiceImpl implements OrderService {
             BigDecimal originalPrice = product.getPrice();
             BigDecimal actualPrice = originalPrice;
 
-            // Tính giá sỉ theo số lượng
             if (product.getPriceLists() != null && !product.getPriceLists().isEmpty()) {
                 for (PriceList pl : product.getPriceLists()) {
                     int min = pl.getMinQuantity() != null ? pl.getMinQuantity() : 0;
@@ -118,11 +147,10 @@ public class OrderServiceImpl implements OrderService {
                 }
             }
 
-            // Áp dụng khuyến mãi
             BigDecimal promoValue = product.getActivePromotionValue();
             if (promoValue != null && promoValue.compareTo(BigDecimal.ZERO) > 0) {
-                BigDecimal multiplier = BigDecimal.valueOf(100).subtract(promoValue);
-                actualPrice = actualPrice.multiply(multiplier).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
+                BigDecimal multiplier = ONE_HUNDRED.subtract(promoValue);
+                actualPrice = actualPrice.multiply(multiplier).divide(ONE_HUNDRED, 2, RoundingMode.HALF_UP);
             }
 
             BigDecimal itemSubtotal = originalPrice.multiply(BigDecimal.valueOf(item.getQuantity()));
@@ -142,20 +170,18 @@ public class OrderServiceImpl implements OrderService {
             detailsToSave.add(detail);
         }
 
-        // 3. Tạo Order
         Order order = new Order();
         order.setUser(user);
         order.setAddress(address);
-        order.setOrderType(request.getOrderType() != null ? request.getOrderType() : "COD");
+        order.setOrderType(request.getOrderType() != null ? request.getOrderType() : SystemConstants.ORDER_TYPE_COD);
         order.setSubtotal(subtotal);
         order.setDiscountPrice(totalDiscount);
         order.setTotalPrice(totalPrice);
-        order.setStatus(1); // 1: Pending (Chờ xác nhận)
+        order.setStatus(SystemConstants.ORDER_STATUS_PENDING);
         order.setStatusDate(LocalDateTime.now());
         order.setNote(request.getNote());
         order = orderRepository.save(order);
 
-        // 4. Lưu chi tiết đơn hàng
         for (OrderDetail d : detailsToSave) {
             d.setOrder(order);
             orderDetailRepository.save(d);
@@ -163,11 +189,9 @@ public class OrderServiceImpl implements OrderService {
 
         order.setOrderDetails(detailsToSave);
 
-        // 5. Xóa các sản phẩm đã thanh toán khỏi giỏ hàng
         cartItemRepository.deleteAll(cartItems);
         cart.getCartItems().removeAll(cartItems);
 
-        // 6. Gửi email xác nhận đơn hàng
         sendOrderConfirmationEmail(order, request.getEmail());
 
         return mapToDto(order);
@@ -178,11 +202,11 @@ public class OrderServiceImpl implements OrderService {
     public List<OrderDto> getOrdersByUser(String username) {
         User user = userRepository.findByEmail(username)
                 .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.user.not.found")));
-        
+
         List<Order> orders = orderRepository.findByUser_Id(user.getId());
         return orders.stream()
                 .map(this::mapToDto)
-                .sorted((o1, o2) -> o2.getIdOrder().compareTo(o1.getIdOrder())) // Sắp xếp đơn hàng mới nhất lên đầu
+                .sorted((o1, o2) -> o2.getIdOrder().compareTo(o1.getIdOrder()))
                 .collect(Collectors.toList());
     }
 
@@ -196,107 +220,97 @@ public class OrderServiceImpl implements OrderService {
             throw new RuntimeException(TextBundle.getText("err.order.cancel.unauthorized"));
         }
 
-        if (order.getStatus() != 1) {
+        if (order.getStatus() != SystemConstants.ORDER_STATUS_PENDING) {
             throw new RuntimeException(TextBundle.getText("err.order.cancel.only.pending"));
         }
 
-        order.setStatus(5); // 5: Cancelled (Đã hủy)
-        order.setStatusDate(LocalDateTime.now());
-        order = orderRepository.save(order);
-
-        if (order.getOrderDetails() != null) {
-            for (OrderDetail detail : order.getOrderDetails()) {
-                Product product = detail.getProduct();
-                if (product != null && product.getQuantity() != null) {
-                    product.setQuantity(product.getQuantity() + detail.getQuantity());
-                    productRepository.save(product);
-                }
-            }
-        }
-
-        return mapToDto(order);
+        return applyCancellationAndRestoreStock(order);
     }
 
     private void sendOrderConfirmationEmail(Order order, String recipientEmail) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, SystemConstants.UTF_8);
+
             helper.setTo(recipientEmail);
-            String orderCode = "PF-" + String.format("%05d", order.getIdOrder());
-            helper.setSubject("[DSHOP] Xác nhận đơn hàng thành công " + orderCode);
+            String orderCode = formatOrderCode(order.getIdOrder());
+            helper.setSubject(TextBundle.format("email.subject.order.confirm", brandName, orderCode));
 
             String htmlContent = buildOrderEmailHtml(order, orderCode);
             helper.setText(htmlContent, true);
-            
+
             mailSender.send(message);
-            System.out.println(TextBundle.getText("log.order.email.success") + recipientEmail);
+            log.info("{}{}", TextBundle.getText("log.order.email.success"), recipientEmail);
         } catch (Exception e) {
-            System.err.println(TextBundle.getText("log.order.email.error") + e.getMessage());
+            log.error("{}{}", TextBundle.getText("log.order.email.error"), e.getMessage());
         }
     }
 
     private String buildOrderEmailHtml(Order order, String orderCode) {
         StringBuilder itemsHtml = new StringBuilder();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-        String formattedDate = order.getCreateDate() != null ? order.getCreateDate().format(formatter) : LocalDateTime.now().format(formatter);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(SystemConstants.DISPLAY_DATE_TIME_FORMAT);
+        String formattedDate = order.getCreateDate() != null
+                ? order.getCreateDate().format(formatter)
+                : LocalDateTime.now().format(formatter);
+        String currencyFmt = TextBundle.getText("format.currency.vnd");
 
         for (OrderDetail detail : order.getOrderDetails()) {
             itemsHtml.append("<tr>")
                     .append("<td style='padding: 10px; border-bottom: 1px solid #eeeeee;'>").append(detail.getProductName()).append("</td>")
                     .append("<td style='padding: 10px; border-bottom: 1px solid #eeeeee; text-align: center;'>").append(detail.getQuantity()).append("</td>")
-                    .append("<td style='padding: 10px; border-bottom: 1px solid #eeeeee; text-align: right;'>").append(String.format("%,.0f đ", detail.getUnitPrice().doubleValue())).append("</td>")
-                    .append("<td style='padding: 10px; border-bottom: 1px solid #eeeeee; text-align: right; font-weight: bold;'>").append(String.format("%,.0f đ", detail.getLineTotal().doubleValue())).append("</td>")
+                    .append("<td style='padding: 10px; border-bottom: 1px solid #eeeeee; text-align: right;'>")
+                    .append(String.format(currencyFmt, detail.getUnitPrice().doubleValue())).append("</td>")
+                    .append("<td style='padding: 10px; border-bottom: 1px solid #eeeeee; text-align: right; font-weight: bold;'>")
+                    .append(String.format(currencyFmt, detail.getLineTotal().doubleValue())).append("</td>")
                     .append("</tr>");
         }
 
-        return "<div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #dddddd; border-radius: 8px; color: #333333;'>"
-                + "<div style='text-align: center; border-bottom: 2px solid #004fb8; padding-bottom: 15px; margin-bottom: 20px;'>"
-                + "  <h1 style='color: #004fb8; margin: 0; font-size: 24px;'>CẢM ƠN BẠN ĐÃ ĐẶT HÀNG!</h1>"
-                + "  <p style='margin: 5px 0 0; color: #666666;'>Đơn hàng của bạn đã được ghi nhận thành công</p>"
-                + "</div>"
-                + "<div style='margin-bottom: 20px;'>"
-                + "  <p><strong>Mã đơn hàng:</strong> " + orderCode + "</p>"
-                + "  <p><strong>Ngày đặt hàng:</strong> " + formattedDate + "</p>"
-                + "  <p><strong>Trạng thái:</strong> Chờ xác nhận (COD)</p>"
-                + "</div>"
-                + "<div style='background-color: #f8f9ff; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #e5eeff;'>"
-                + "  <h3 style='color: #004fb8; margin-top: 0; margin-bottom: 10px;'>Thông tin giao hàng:</h3>"
-                + "  <p style='margin: 5px 0;'><strong>Người nhận:</strong> " + order.getAddress().getFullName() + "</p>"
-                + "  <p style='margin: 5px 0;'><strong>Số điện thoại:</strong> " + order.getAddress().getPhone() + "</p>"
-                + "  <p style='margin: 5px 0;'><strong>Địa chỉ:</strong> " + order.getAddress().getAddress() + "</p>"
-                + "  <p style='margin: 5px 0;'><strong>Email:</strong> " + order.getAddress().getEmail() + "</p>"
-                + "</div>"
-                + "<table style='width: 100%; border-collapse: collapse; margin-bottom: 20px;'>"
-                + "  <thead>"
-                + "    <tr style='background-color: #004fb8; color: #ffffff;'>"
-                + "      <th style='padding: 10px; text-align: left;'>Sản phẩm</th>"
-                + "      <th style='padding: 10px; text-align: center; width: 80px;'>SL</th>"
-                + "      <th style='padding: 10px; text-align: right; width: 100px;'>Đơn giá</th>"
-                + "      <th style='padding: 10px; text-align: right; width: 120px;'>Thành tiền</th>"
-                + "    </tr>"
-                + "  </thead>"
-                + "  <tbody>"
-                + itemsHtml.toString()
-                + "  </tbody>"
-                + "</table>"
-                + "<div style='border-top: 2px solid #dddddd; padding-top: 15px; text-align: right; line-height: 1.8;'>"
-                + "  <p style='margin: 5px 0;'>Tạm tính: <span style='font-weight: bold;'>" + String.format("%,.0f đ", order.getSubtotal().doubleValue()) + "</span></p>"
-                + "  <p style='margin: 5px 0; color: #2d7d00;'>Giảm giá: <span style='font-weight: bold;'>-" + String.format("%,.0f đ", order.getDiscountPrice().doubleValue()) + "</span></p>"
-                + "  <p style='margin: 5px 0;'>Phí vận chuyển: <span style='color: #2d7d00; font-weight: bold;'>Miễn phí</span></p>"
-                + "  <h3 style='margin: 10px 0 0; color: #004fb8;'>Tổng thanh toán: " + String.format("%,.0f đ", order.getTotalPrice().doubleValue()) + "</h3>"
-                + "</div>"
-                + "<div style='text-align: center; border-top: 1px solid #eeeeee; padding-top: 20px; margin-top: 25px; color: #999999; font-size: 12px;'>"
-                + "  <p>Mọi thắc mắc vui lòng liên hệ hotline: 1800-2222 hoặc email support@dshop.vn</p>"
-                + "  <p>© 2026 DSHOP. Tất cả các quyền được bảo lưu.</p>"
-                + "</div>"
-                + "</div>";
+        String paymentType = order.getOrderType() != null ? order.getOrderType() : SystemConstants.ORDER_TYPE_COD;
+        Map<String, String> vars = new LinkedHashMap<>();
+        vars.put("EMAIL_HEADER_TITLE", TextBundle.getText("email.order.header.title"));
+        vars.put("EMAIL_HEADER_SUBTITLE", TextBundle.getText("email.order.header.subtitle"));
+        vars.put("LABEL_ORDER_CODE", TextBundle.getText("email.order.label.code"));
+        vars.put("ORDER_CODE", orderCode);
+        vars.put("LABEL_ORDER_DATE", TextBundle.getText("email.order.label.date"));
+        vars.put("ORDER_DATE", formattedDate);
+        vars.put("LABEL_ORDER_STATUS", TextBundle.getText("email.order.label.status"));
+        vars.put("ORDER_STATUS_TEXT", TextBundle.format("email.order.status.pending.type", paymentType));
+        vars.put("LABEL_SHIPPING_INFO", TextBundle.getText("email.order.label.shipping.info"));
+        vars.put("LABEL_RECEIVER", TextBundle.getText("email.order.label.receiver"));
+        vars.put("RECEIVER_NAME", order.getAddress().getFullName());
+        vars.put("LABEL_PHONE", TextBundle.getText("email.order.label.phone"));
+        vars.put("RECEIVER_PHONE", order.getAddress().getPhone());
+        vars.put("LABEL_ADDRESS", TextBundle.getText("email.order.label.address"));
+        vars.put("RECEIVER_ADDRESS", order.getAddress().getAddress());
+        vars.put("LABEL_EMAIL", TextBundle.getText("email.order.label.email"));
+        vars.put("RECEIVER_EMAIL", order.getAddress().getEmail());
+        vars.put("LABEL_COL_PRODUCT", TextBundle.getText("email.order.col.product"));
+        vars.put("LABEL_COL_QTY", TextBundle.getText("email.order.col.qty"));
+        vars.put("LABEL_COL_UNIT_PRICE", TextBundle.getText("email.order.col.unit.price"));
+        vars.put("LABEL_COL_LINE_TOTAL", TextBundle.getText("email.order.col.line.total"));
+        vars.put("ITEMS_ROWS", itemsHtml.toString());
+        vars.put("LABEL_SUBTOTAL", TextBundle.getText("email.order.label.subtotal"));
+        vars.put("SUBTOTAL", String.format(currencyFmt, order.getSubtotal().doubleValue()));
+        vars.put("LABEL_DISCOUNT", TextBundle.getText("email.order.label.discount"));
+        vars.put("DISCOUNT", String.format(currencyFmt, order.getDiscountPrice().doubleValue()));
+        vars.put("LABEL_SHIPPING_FEE", TextBundle.getText("email.order.label.shipping.fee"));
+        vars.put("LABEL_FREE_SHIPPING", TextBundle.getText("email.order.label.free.shipping"));
+        vars.put("LABEL_TOTAL_PAYMENT", TextBundle.getText("email.order.label.total.payment"));
+        vars.put("TOTAL_PRICE", String.format(currencyFmt, order.getTotalPrice().doubleValue()));
+        vars.put("SUPPORT_CONTACT_LINE", TextBundle.format("email.order.support.contact", supportHotline, supportEmail));
+        vars.put("COPYRIGHT_LINE", TextBundle.format("email.order.copyright", copyrightYear, brandName));
+
+        return ResourceTextLoader.renderTemplate(orderEmailTemplatePath, vars);
+    }
+
+    private String formatOrderCode(Long idOrder) {
+        return orderCodePrefix + String.format(SystemConstants.CODE_FIVE_DIGIT_FORMAT, idOrder);
     }
 
     private OrderDto mapToDto(Order order) {
         OrderDto dto = new OrderDto();
         dto.setIdOrder(order.getIdOrder());
-        dto.setOrderCode("PF-" + String.format("%05d", order.getIdOrder()));
+        dto.setOrderCode(formatOrderCode(order.getIdOrder()));
         dto.setOrderType(order.getOrderType());
         dto.setSubtotal(order.getSubtotal());
         dto.setDiscountPrice(order.getDiscountPrice());
@@ -340,49 +354,61 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public com.ioc.internship.dto.AdminOrderOverviewDTO getAdminOverviewStats() {
+    public AdminOrderOverviewDTO getAdminOverviewStats() {
         long totalOrders = orderRepository.count();
-        long processingOrders = orderRepository.countByStatus(1) + orderRepository.countByStatus(2);
-        
-        BigDecimal totalRevenue = orderRepository.sumTotalPriceByStatus(4); // Completed
-        if (totalRevenue == null) totalRevenue = BigDecimal.ZERO;
-        
-        Long totalProductsSold = orderRepository.sumProductsSoldByStatus(4);
-        if (totalProductsSold == null) totalProductsSold = 0L;
-        
+        long pendingCount = orderRepository.countByStatus(SystemConstants.ORDER_STATUS_PENDING);
+        long confirmedCount = orderRepository.countByStatus(SystemConstants.ORDER_STATUS_PROCESSING);
+        long processingOrders = pendingCount + confirmedCount;
+
+        BigDecimal totalRevenue = orderRepository.sumTotalPriceByStatus(SystemConstants.ORDER_STATUS_COMPLETED);
+        if (totalRevenue == null) {
+            totalRevenue = BigDecimal.ZERO;
+        }
+
+        Long totalProductsSold = orderRepository.sumProductsSoldByStatus(SystemConstants.ORDER_STATUS_COMPLETED);
+        if (totalProductsSold == null) {
+            totalProductsSold = 0L;
+        }
+
         AdminOrderOverviewDTO dto = new AdminOrderOverviewDTO();
         dto.setTotalOrders(totalOrders);
         dto.setProcessingOrders(processingOrders);
         dto.setTotalRevenue(totalRevenue);
         dto.setTotalProductsSold(totalProductsSold);
-        
-        dto.setPendingCount(orderRepository.countByStatus(1));
-        dto.setConfirmedCount(orderRepository.countByStatus(2));
-        dto.setShippingCount(orderRepository.countByStatus(3));
-        dto.setCompletedCount(orderRepository.countByStatus(4));
-        dto.setCancelledCount(orderRepository.countByStatus(5));
-        
+
+        dto.setPendingCount(pendingCount);
+        dto.setConfirmedCount(confirmedCount);
+        dto.setShippingCount(orderRepository.countByStatus(SystemConstants.ORDER_STATUS_SHIPPING));
+        dto.setCompletedCount(orderRepository.countByStatus(SystemConstants.ORDER_STATUS_COMPLETED));
+        dto.setCancelledCount(orderRepository.countByStatus(SystemConstants.ORDER_STATUS_CANCELLED));
+
         return dto;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<OrderDto> getAdminOrders(int page, int pageSize, Integer status, String keyword, String startDateStr, String endDateStr) {
-        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page - 1, pageSize);
-        
+    public Page<OrderDto> getAdminOrders(
+            int page,
+            int pageSize,
+            Integer status,
+            String keyword,
+            String startDateStr,
+            String endDateStr) {
+        Pageable pageable = PageRequest.of(Math.max(0, page - 1), pageSize);
+
         LocalDateTime startDate = null;
         LocalDateTime endDate = null;
         if (startDateStr != null && !startDateStr.isEmpty()) {
-            startDate = java.time.LocalDate.parse(startDateStr, DateTimeFormatter.ISO_DATE).atStartOfDay();
+            startDate = LocalDate.parse(startDateStr, DateTimeFormatter.ISO_DATE).atStartOfDay();
         }
         if (endDateStr != null && !endDateStr.isEmpty()) {
-            endDate = java.time.LocalDate.parse(endDateStr, DateTimeFormatter.ISO_DATE).atTime(23, 59, 59);
+            endDate = LocalDate.parse(endDateStr, DateTimeFormatter.ISO_DATE).atTime(LocalTime.MAX.withNano(0));
         }
         if (keyword != null && keyword.trim().isEmpty()) {
             keyword = null;
         }
-        
-        org.springframework.data.domain.Page<Order> orders = orderRepository.findForAdmin(status, keyword, startDate, endDate, pageable);
+
+        Page<Order> orders = orderRepository.findForAdmin(status, keyword, startDate, endDate, pageable);
         return orders.map(this::mapToDto);
     }
 
@@ -391,26 +417,24 @@ public class OrderServiceImpl implements OrderService {
     public OrderDto updateOrderStatus(Long orderId, Integer newStatus) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.order.not.found")));
-                
+
         int currentStatus = order.getStatus();
-        
-        // 1: Pending, 2: Processing, 3: Shipping, 4: Completed, 5: Cancelled
-        if (currentStatus == 5) {
+
+        if (currentStatus == SystemConstants.ORDER_STATUS_CANCELLED) {
             throw new RuntimeException(TextBundle.getText("err.order.status.update.cancelled"));
         }
-        if (currentStatus == 4) {
+        if (currentStatus == SystemConstants.ORDER_STATUS_COMPLETED) {
             throw new RuntimeException(TextBundle.getText("err.order.status.update.completed"));
         }
-        
-        // Ensure sequential progression (1 -> 2 -> 3 -> 4)
+
         if (newStatus != currentStatus + 1) {
-            throw new RuntimeException(java.text.MessageFormat.format(TextBundle.getText("err.order.status.update.sequence"), currentStatus, newStatus));
+            throw new RuntimeException(TextBundle.format("err.order.status.update.sequence", currentStatus, newStatus));
         }
 
         order.setStatus(newStatus);
         order.setStatusDate(LocalDateTime.now());
         order = orderRepository.save(order);
-        
+
         return mapToDto(order);
     }
 
@@ -420,11 +444,15 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.order.not.found")));
 
-        if (order.getStatus() != 1) {
+        if (order.getStatus() != SystemConstants.ORDER_STATUS_PENDING) {
             throw new RuntimeException(TextBundle.getText("err.order.cancel.only.pending"));
         }
 
-        order.setStatus(5); // 5: Cancelled
+        return applyCancellationAndRestoreStock(order);
+    }
+
+    private OrderDto applyCancellationAndRestoreStock(Order order) {
+        order.setStatus(SystemConstants.ORDER_STATUS_CANCELLED);
         order.setStatusDate(LocalDateTime.now());
         order = orderRepository.save(order);
 

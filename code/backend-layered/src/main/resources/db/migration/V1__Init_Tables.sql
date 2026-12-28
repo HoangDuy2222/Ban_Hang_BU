@@ -14,7 +14,7 @@ CREATE TABLE categories (
     name VARCHAR(255) NOT NULL,
     image TEXT,
     description TEXT,
-	parent_id BIGINT REFERENCES categories(id_category) ON DELETE CASCADE,
+    parent_id BIGINT REFERENCES categories(id_category) ON DELETE CASCADE,
     status INT DEFAULT 1,
     create_by BIGINT,
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -34,7 +34,8 @@ CREATE TABLE promotions (
     description TEXT,
     promotion_value NUMERIC(15, 2),
     start_date TIMESTAMP,
-    end_date TIMESTAMP
+    end_date TIMESTAMP,
+    status INTEGER DEFAULT 1 NOT NULL
 );
 
 CREATE TABLE payment_methods (
@@ -60,6 +61,7 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL,
     reset_token VARCHAR(255),
     reset_token_expiry TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE,
     status INT DEFAULT 1,
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     update_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -96,6 +98,7 @@ CREATE TABLE products (
     quantity INT DEFAULT 0,
     description TEXT,
     detail TEXT,
+    video_url VARCHAR(255),
     status INT DEFAULT 1,
     star INT DEFAULT 0,
     id_category BIGINT REFERENCES categories(id_category) ON DELETE SET NULL,
@@ -187,6 +190,10 @@ CREATE TABLE reviews (
     user_id BIGINT REFERENCES users(user_id) ON DELETE CASCADE,
     star INT CHECK (star >= 1 AND star <= 5),
     comment TEXT,
+    admin_response TEXT,
+    status INT DEFAULT 1,
+    response_date TIMESTAMP,
+    last_modified_date TIMESTAMP,
     created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -239,3 +246,81 @@ CREATE TABLE messages (
     status INT DEFAULT 1,
     create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- ========================================================
+-- 8. BẢNG QUẢN LÝ KHO (INVENTORY)
+-- ========================================================
+
+CREATE TABLE inventory_receipts (
+    id_receipt BIGSERIAL PRIMARY KEY,
+    user_id BIGINT,
+    total_value NUMERIC(38, 2),
+    note TEXT,
+    create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE inventory_receipt_details (
+    id_receipt_detail BIGSERIAL PRIMARY KEY,
+    id_receipt BIGINT,
+    id_product BIGINT,
+    quantity INT NOT NULL,
+    price NUMERIC(38, 2) NOT NULL,
+    total_value NUMERIC(38, 2) NOT NULL,
+    note TEXT,
+    CONSTRAINT fk_receipt FOREIGN KEY (id_receipt) REFERENCES inventory_receipts (id_receipt),
+    CONSTRAINT fk_product FOREIGN KEY (id_product) REFERENCES products (id_product)
+);
+
+-- ========================================================
+-- 9. BẢNG QUẢN LÝ TIN TỨC & BÀI VIẾT (NEWS / BLOG)
+-- ========================================================
+
+CREATE TABLE news_categories (
+    id_news_category BIGSERIAL PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    slug VARCHAR(180) UNIQUE NOT NULL,
+    badge_theme VARCHAR(50) DEFAULT 'blue',
+    status INT DEFAULT 1,
+    create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE news_articles (
+    id_article BIGSERIAL PRIMARY KEY,
+    title VARCHAR(500) NOT NULL,
+    slug VARCHAR(550) UNIQUE NOT NULL,
+    summary TEXT,
+    content TEXT NOT NULL,
+    thumbnail_url TEXT,
+    image_caption VARCHAR(500),
+    medical_note TEXT,
+    author_name VARCHAR(150) NOT NULL,
+    author_avatar TEXT,
+    id_news_category BIGINT REFERENCES news_categories(id_news_category) ON DELETE SET NULL,
+    tags TEXT,
+    reading_minutes INT DEFAULT 4,
+    view_count BIGINT DEFAULT 0,
+    is_featured BOOLEAN DEFAULT FALSE,
+    status INT DEFAULT 1,
+    published_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    create_by BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
+    create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    update_by BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
+    update_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE news_article_products (
+    id_article BIGINT REFERENCES news_articles(id_article) ON DELETE CASCADE,
+    id_product BIGINT REFERENCES products(id_product) ON DELETE CASCADE,
+    PRIMARY KEY (id_article, id_product)
+);
+
+CREATE TABLE newsletter_subscribers (
+    id_subscriber BIGSERIAL PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    status INT DEFAULT 1,
+    create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_news_articles_status ON news_articles(status);
+CREATE INDEX idx_news_articles_category ON news_articles(id_news_category);
+CREATE INDEX idx_news_articles_slug ON news_articles(slug);

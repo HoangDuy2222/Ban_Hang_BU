@@ -1,0 +1,41 @@
+<div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #dddddd; border-radius: 8px; color: #333333;'>
+  <div style='text-align: center; border-bottom: 2px solid #004fb8; padding-bottom: 15px; margin-bottom: 20px;'>
+    <h1 style='color: #004fb8; margin: 0; font-size: 24px;'>{{EMAIL_HEADER_TITLE}}</h1>
+    <p style='margin: 5px 0 0; color: #666666;'>{{EMAIL_HEADER_SUBTITLE}}</p>
+  </div>
+  <div style='margin-bottom: 20px;'>
+    <p><strong>{{LABEL_ORDER_CODE}}:</strong> {{ORDER_CODE}}</p>
+    <p><strong>{{LABEL_ORDER_DATE}}:</strong> {{ORDER_DATE}}</p>
+    <p><strong>{{LABEL_ORDER_STATUS}}:</strong> {{ORDER_STATUS_TEXT}}</p>
+  </div>
+  <div style='background-color: #f8f9ff; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #e5eeff;'>
+    <h3 style='color: #004fb8; margin-top: 0; margin-bottom: 10px;'>{{LABEL_SHIPPING_INFO}}:</h3>
+    <p style='margin: 5px 0;'><strong>{{LABEL_RECEIVER}}:</strong> {{RECEIVER_NAME}}</p>
+    <p style='margin: 5px 0;'><strong>{{LABEL_PHONE}}:</strong> {{RECEIVER_PHONE}}</p>
+    <p style='margin: 5px 0;'><strong>{{LABEL_ADDRESS}}:</strong> {{RECEIVER_ADDRESS}}</p>
+    <p style='margin: 5px 0;'><strong>{{LABEL_EMAIL}}:</strong> {{RECEIVER_EMAIL}}</p>
+  </div>
+  <table style='width: 100%; border-collapse: collapse; margin-bottom: 20px;'>
+    <thead>
+      <tr style='background-color: #004fb8; color: #ffffff;'>
+        <th style='padding: 10px; text-align: left;'>{{LABEL_COL_PRODUCT}}</th>
+        <th style='padding: 10px; text-align: center; width: 80px;'>{{LABEL_COL_QTY}}</th>
+        <th style='padding: 10px; text-align: right; width: 100px;'>{{LABEL_COL_UNIT_PRICE}}</th>
+        <th style='padding: 10px; text-align: right; width: 120px;'>{{LABEL_COL_LINE_TOTAL}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{ITEMS_ROWS}}
+    </tbody>
+  </table>
+  <div style='border-top: 2px solid #dddddd; padding-top: 15px; text-align: right; line-height: 1.8;'>
+    <p style='margin: 5px 0;'>{{LABEL_SUBTOTAL}}: <span style='font-weight: bold;'>{{SUBTOTAL}}</span></p>
+    <p style='margin: 5px 0; color: #2d7d00;'>{{LABEL_DISCOUNT}}: <span style='font-weight: bold;'>-{{DISCOUNT}}</span></p>
+    <p style='margin: 5px 0;'>{{LABEL_SHIPPING_FEE}}: <span style='color: #2d7d00; font-weight: bold;'>{{LABEL_FREE_SHIPPING}}</span></p>
+    <h3 style='margin: 10px 0 0; color: #004fb8;'>{{LABEL_TOTAL_PAYMENT}}: {{TOTAL_PRICE}}</h3>
+  </div>
+  <div style='text-align: center; border-top: 1px solid #eeeeee; padding-top: 20px; margin-top: 25px; color: #999999; font-size: 12px;'>
+    <p>{{SUPPORT_CONTACT_LINE}}</p>
+    <p>{{COPYRIGHT_LINE}}</p>
+  </div>
+</div>

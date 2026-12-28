@@ -1,27 +1,41 @@
 package com.ioc.internship.service.impl;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.common.text.TextBundle;
+import com.ioc.internship.common.utils.SlugUtils;
 import com.ioc.internship.dto.*;
+import com.ioc.internship.dto.inventory.ImportStockRequestDTO;
 import com.ioc.internship.entity.*;
 import com.ioc.internship.repository.*;
+import com.ioc.internship.service.InventoryService;
 import com.ioc.internship.service.ProductService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
-import java.util.List;
-import java.util.Map;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
-import java.math.BigDecimal;
 
 @Service
 public class ProductServiceImpl implements ProductService {
+
+    private static final BigDecimal ONE_HUNDRED = BigDecimal.valueOf(100);
+
+    @Value("${app.review.editable-days:3}")
+    private int reviewEditableDays;
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
@@ -33,11 +47,12 @@ public class ProductServiceImpl implements ProductService {
     private final PriceListRepository priceListRepository;
     private final ProductImageRepository productImageRepository;
 
-    @org.springframework.beans.factory.annotation.Autowired
-    @org.springframework.context.annotation.Lazy
-    private com.ioc.internship.service.InventoryService inventoryService;
+    @Autowired
+    @Lazy
+    private InventoryService inventoryService;
 
-    public ProductServiceImpl(ProductRepository productRepository,
+    public ProductServiceImpl(
+            ProductRepository productRepository,
             CategoryRepository categoryRepository,
             ReviewRepository reviewRepository,
             OrderDetailRepository orderDetailRepository,
@@ -76,21 +91,21 @@ public class ProductServiceImpl implements ProductService {
 
         response.setCategories(getCategories());
 
-        Pageable limit8 = PageRequest.of(0, 8);
+        Pageable featuredLimit = PageRequest.of(0, SystemConstants.FEATURED_HOME_LIMIT);
 
-        List<ProductDTO> flashSales = productRepository.findFlashSales(LocalDateTime.now(), limit8)
+        List<ProductDTO> flashSales = productRepository.findFlashSales(LocalDateTime.now(), featuredLimit)
                 .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setFlashSale(flashSales);
 
-        List<ProductDTO> hotDeals = productRepository.findHotDeals(limit8)
+        List<ProductDTO> hotDeals = productRepository.findHotDeals(featuredLimit)
                 .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setHotDeals(hotDeals);
 
-        List<ProductDTO> wholesales = productRepository.findWholesales(limit8)
+        List<ProductDTO> wholesales = productRepository.findWholesales(featuredLimit)
                 .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setWholesale(wholesales);
 
-        List<ProductDTO> products = productRepository.findFeaturedProducts(limit8)
+        List<ProductDTO> products = productRepository.findFeaturedProducts(featuredLimit)
                 .stream().map(p -> mapToDTO(p, false)).collect(Collectors.toList());
         response.setProducts(products);
 
@@ -100,10 +115,18 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductsPageResponseDTO getProducts(Integer page, Integer pageSize, String keyword, Long categoryId,
-            List<String> brands, List<String> origins, Double minPrice, Double maxPrice, String sortBy) {
+    public ProductsPageResponseDTO getProducts(
+            Integer page,
+            Integer pageSize,
+            String keyword,
+            Long categoryId,
+            List<String> brands,
+            List<String> origins,
+            Double minPrice,
+            Double maxPrice,
+            String sortBy) {
         int pageIndex = (page != null && page > 0) ? page - 1 : 0;
-        int size = (pageSize != null && pageSize > 0) ? pageSize : 8;
+        int size = (pageSize != null && pageSize > 0) ? pageSize : SystemConstants.DEFAULT_PRODUCT_PAGE_SIZE;
 
         String validKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
         String keywordPattern = validKeyword == null
@@ -116,10 +139,10 @@ public class ProductServiceImpl implements ProductService {
         Page<Product> productPage;
 
         LocalDateTime now = LocalDateTime.now();
-        if ("price_asc".equalsIgnoreCase(sortBy)) {
+        if (SystemConstants.SORT_PRICE_ASC.equalsIgnoreCase(sortBy)) {
             productPage = productRepository.findProductsWithFiltersSortByPriceAsc(keywordPattern, categoryId,
                     validBrands, validOrigins, minPrice, maxPrice, now, pageable);
-        } else if ("price_desc".equalsIgnoreCase(sortBy)) {
+        } else if (SystemConstants.SORT_PRICE_DESC.equalsIgnoreCase(sortBy)) {
             productPage = productRepository.findProductsWithFiltersSortByPriceDesc(keywordPattern, categoryId,
                     validBrands, validOrigins, minPrice, maxPrice, now, pageable);
         } else {
@@ -181,9 +204,6 @@ public class ProductServiceImpl implements ProductService {
                 .collect(Collectors.toList());
     }
 
-    @jakarta.persistence.PersistenceContext
-    private jakarta.persistence.EntityManager entityManager;
-
     @Override
     @Transactional
     public UnitDTO createUnit(String name) {
@@ -194,8 +214,6 @@ public class ProductServiceImpl implements ProductService {
             Long existingId = existing.get(0).getIdUnit();
             return new UnitDTO(existingId, existing.get(0).getName(), productRepository.existsByUnit_IdUnit(existingId));
         }
-
-
 
         Unit unit = new Unit();
         unit.setName(name);
@@ -226,13 +244,14 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductDTO getProductBySlug(String slug) {
-        if (slug == null || slug.isEmpty())
+        if (slug == null || slug.isEmpty()) {
             return null;
+        }
         try {
-            // Extract ID from the last number after the last dash
-            int lastDashIndex = slug.lastIndexOf("-");
-            if (lastDashIndex == -1)
+            int lastDashIndex = slug.lastIndexOf('-');
+            if (lastDashIndex == -1) {
                 return null;
+            }
 
             String idStr = slug.substring(lastDashIndex + 1).trim();
             Long id = Long.parseLong(idStr);
@@ -240,8 +259,7 @@ public class ProductServiceImpl implements ProductService {
             if (product != null) {
                 return mapToDTO(product);
             }
-        } catch (Exception e) {
-            // Fallback or log
+        } catch (Exception ignored) {
         }
         return null;
     }
@@ -251,13 +269,13 @@ public class ProductServiceImpl implements ProductService {
     public ProductDTO createProduct(ProductRequestDTO requestDTO, Long userId) {
         Product product = new Product();
         mapRequestToEntity(requestDTO, product, false);
-        product.setQuantity(0); // Will be updated by InventoryService
+        product.setQuantity(0);
         product.setCreateBy(userId);
         Product savedProduct = productRepository.save(product);
         saveImagesAndPriceLists(requestDTO, savedProduct);
 
         if (requestDTO.getQuantity() != null && requestDTO.getQuantity() > 0 && requestDTO.getImportPrice() != null) {
-            com.ioc.internship.dto.inventory.ImportStockRequestDTO importReq = new com.ioc.internship.dto.inventory.ImportStockRequestDTO();
+            ImportStockRequestDTO importReq = new ImportStockRequestDTO();
             importReq.setProductId(savedProduct.getIdProduct());
             importReq.setQuantity(requestDTO.getQuantity());
             importReq.setImportPrice(requestDTO.getImportPrice());
@@ -265,26 +283,21 @@ public class ProductServiceImpl implements ProductService {
             inventoryService.addStock(importReq, userId);
         }
 
-        // Refresh product to get updated quantity
         savedProduct = productRepository.findById(savedProduct.getIdProduct()).orElse(savedProduct);
-
         return mapToDTO(savedProduct);
     }
 
     @Override
     @Transactional
     public ProductDTO updateProduct(Long id, ProductRequestDTO requestDTO, Long userId) {
-        Product product = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.product.not.found")));
         mapRequestToEntity(requestDTO, product, true);
         product.setUpdateBy(userId);
 
-        // Clear old relations manually if needed, or rely on cascade. For safety with
-        // explicit repos:
         productImageRepository.deleteByProduct_IdProduct(id);
         priceListRepository.deleteByProduct_IdProduct(id);
 
-        // Clear collections so Hibernate doesn't cascade save the old items back into
-        // the DB
         product.setImages(null);
         product.setPriceLists(null);
 
@@ -296,9 +309,8 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public void deleteProduct(Long id) {
-        Product product = productRepository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
-        // Assuming soft delete or hard delete. Since we have a status, let's do soft
-        // delete if preferred, but user said "xóa khỏi database".
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.product.not.found")));
         productRepository.delete(product);
     }
 
@@ -320,11 +332,8 @@ public class ProductServiceImpl implements ProductService {
 
         if (requestDTO.getCategoryId() != null) {
             Category category = categoryRepository.findById(requestDTO.getCategoryId()).orElse(null);
-            if (category != null) {
-                boolean hasChildren = categoryRepository.existsByParentId(category.getIdCategory());
-                if (hasChildren) {
-                    throw new RuntimeException(TextBundle.getText("err.parent.category.direct"));
-                }
+            if (category != null && categoryRepository.existsByParentId(category.getIdCategory())) {
+                throw new RuntimeException(TextBundle.getText("err.parent.category.direct"));
             }
             product.setCategory(category);
         }
@@ -366,7 +375,7 @@ public class ProductServiceImpl implements ProductService {
     private ProductDTO mapToDTO(Product product, boolean deep) {
         ProductDTO dto = new ProductDTO();
         dto.setId(product.getIdProduct());
-        dto.setSlug(getProductSlug(product));
+        dto.setSlug(SlugUtils.toProductSlug(product));
         dto.setName(product.getName());
         dto.setSku(product.getSku());
 
@@ -381,29 +390,26 @@ public class ProductServiceImpl implements ProductService {
         dto.setPromotionPrice(calculatedPromotionPrice);
         dto.setQuantity(product.getQuantity());
 
-        // Deep data fields
         dto.setOrigin(product.getOrigin());
         if (product.getUnit() != null) {
             dto.setUnitId(product.getUnit().getIdUnit());
             dto.setUnitName(product.getUnit().getName());
         } else {
-            dto.setUnitName("Hộp");
+            dto.setUnitName(TextBundle.getText("label.unit.default"));
         }
         dto.setDescription(product.getDescription());
         dto.setDetail(product.getDetail());
         dto.setVideoUrl(product.getVideoUrl());
 
-        // Images
         if (product.getImages() != null && !product.getImages().isEmpty()) {
             dto.setImageUrl(product.getImages().get(0).getUrlImage());
             dto.setImageUrls(product.getImages().stream().map(ProductImage::getUrlImage).collect(Collectors.toList()));
         }
 
         dto.setStatus(product.getStatus());
-        dto.setFeatured(product.getStar() != null && product.getStar() >= 4);
-        dto.setFlashSale(
-                calculatedPromotionPrice != null && calculatedPromotionPrice.compareTo(product.getPrice()) < 0);
-        dto.setHotDeal(product.getStar() != null && product.getStar() == 5);
+        dto.setFeatured(product.getStar() != null && product.getStar() >= SystemConstants.FEATURED_MIN_STAR);
+        dto.setFlashSale(calculatedPromotionPrice != null && calculatedPromotionPrice.compareTo(product.getPrice()) < 0);
+        dto.setHotDeal(product.getStar() != null && product.getStar() == SystemConstants.MAX_STAR);
         dto.setWholesale(product.getPriceLists() != null && !product.getPriceLists().isEmpty());
 
         Long quantitySoldVal = orderDetailRepository.sumQuantitySoldByProductId(product.getIdProduct());
@@ -414,16 +420,17 @@ public class ProductServiceImpl implements ProductService {
         dto.setSoldPercent(soldPercent);
 
         if (product.getPriceLists() != null) {
-            dto.setPriceTiers(
-                    product.getPriceLists().stream().map(this::mapToPriceTierDTO).collect(Collectors.toList()));
+            dto.setPriceTiers(product.getPriceLists().stream()
+                    .map(this::mapToPriceTierDTO)
+                    .collect(Collectors.toList()));
         }
 
         if (product.getPromotion() != null) {
             Promotion p = product.getPromotion();
             LocalDateTime now = LocalDateTime.now();
-            if ((p.getStartDate() == null || p.getStartDate().isBefore(now)) &&
-                    (p.getEndDate() == null || p.getEndDate().isAfter(now)) &&
-                    p.getStatus() != null && p.getStatus() == 1) {
+            if ((p.getStartDate() == null || p.getStartDate().isBefore(now))
+                    && (p.getEndDate() == null || p.getEndDate().isAfter(now))
+                    && p.getStatus() != null && p.getStatus() == SystemConstants.STATUS_ACTIVE) {
                 PromotionDTO pDto = new PromotionDTO();
                 pDto.setIdPromotion(p.getIdPromotion());
                 pDto.setName(p.getName());
@@ -434,7 +441,7 @@ public class ProductServiceImpl implements ProductService {
                 pDto.setImage(p.getImage());
                 pDto.setStatus(p.getStatus());
 
-                dto.setPromotions(java.util.Collections.singletonList(pDto));
+                dto.setPromotions(Collections.singletonList(pDto));
             }
         }
 
@@ -448,8 +455,9 @@ public class ProductServiceImpl implements ProductService {
             dto.setStar(avg != null ? (int) Math.round(avg) : 0);
 
             Map<Integer, Integer> breakdown = new HashMap<>();
-            for (int i = 1; i <= 5; i++)
+            for (int i = SystemConstants.MIN_STAR; i <= SystemConstants.MAX_STAR; i++) {
                 breakdown.put(i, 0);
+            }
 
             if (!reviewDTOs.isEmpty()) {
                 List<Object[]> rows = reviewRepository.getRatingBreakdownForProduct(product.getIdProduct());
@@ -464,17 +472,18 @@ public class ProductServiceImpl implements ProductService {
             dto.setRatingBreakdown(breakdown);
             dto.setReviews(reviewDTOs);
 
-            // Related products
-            Pageable limit6 = PageRequest.of(0, 6);
-            List<Product> related = productRepository
-                    .findByCategory_IdCategory(
-                            product.getCategory() != null ? product.getCategory().getIdCategory() : 1L, limit6)
-                    .getContent().stream()
-                    .filter(p -> !p.getIdProduct().equals(product.getIdProduct()))
-                    .limit(5)
-                    .collect(Collectors.toList());
-
-            dto.setRelatedProducts(related.stream().map(p -> this.mapToDTO(p, false)).collect(Collectors.toList()));
+            if (product.getCategory() != null) {
+                Pageable relatedFetchLimit = PageRequest.of(0, SystemConstants.RELATED_PRODUCTS_FETCH_LIMIT);
+                List<Product> related = productRepository
+                        .findByCategory_IdCategory(product.getCategory().getIdCategory(), relatedFetchLimit)
+                        .getContent().stream()
+                        .filter(p -> !p.getIdProduct().equals(product.getIdProduct()))
+                        .limit(SystemConstants.RELATED_PRODUCTS_LIMIT)
+                        .collect(Collectors.toList());
+                dto.setRelatedProducts(related.stream().map(p -> this.mapToDTO(p, false)).collect(Collectors.toList()));
+            } else {
+                dto.setRelatedProducts(Collections.emptyList());
+            }
         }
 
         return dto;
@@ -482,23 +491,24 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public CategoryDTO createCategory(com.ioc.internship.dto.CategoryRequestDTO requestDTO, Long userId) {
+    public CategoryDTO createCategory(CategoryRequestDTO requestDTO, Long userId) {
         Category category = new Category();
         category.setName(requestDTO.getName());
         category.setParentId(requestDTO.getParentId());
         category.setImage(requestDTO.getImage());
         category.setDescription(requestDTO.getDescription());
         category.setCreateBy(userId);
-        category.setStatus(1);
+        category.setStatus(SystemConstants.STATUS_ACTIVE);
         Category saved = categoryRepository.save(category);
         return mapToCategoryDTO(saved);
     }
 
     @Override
     @Transactional
-    public CategoryDTO updateCategory(Long id, com.ioc.internship.dto.CategoryRequestDTO requestDTO, Long userId) {
+    public CategoryDTO updateCategory(Long id, CategoryRequestDTO requestDTO, Long userId) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException(
+                        TextBundle.format("err.category.not.found.id", String.valueOf(id))));
         category.setName(requestDTO.getName());
         category.setParentId(requestDTO.getParentId());
         category.setImage(requestDTO.getImage());
@@ -512,7 +522,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public void deleteCategory(Long id) {
         if (!categoryRepository.existsById(id)) {
-            throw new RuntimeException("Category not found with id: " + id);
+            throw new RuntimeException(TextBundle.format("err.category.not.found.id", String.valueOf(id)));
         }
         categoryRepository.deleteById(id);
     }
@@ -520,12 +530,16 @@ public class ProductServiceImpl implements ProductService {
     private ReviewDTO mapToReviewDTO(Review review) {
         ReviewDTO dto = new ReviewDTO();
         dto.setIdReview(review.getIdReview());
-        dto.setAuthorName(review.getUser() != null ? review.getUser().getFullName() : TextBundle.getText("label.default.customer"));
+        dto.setAuthorName(review.getUser() != null
+                ? review.getUser().getFullName()
+                : TextBundle.getText("label.default.customer"));
         dto.setStar(review.getStar());
         dto.setComment(review.getComment());
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd 'Tháng' MM, yyyy");
-        dto.setCreatedDate(review.getCreatedDate() != null ? review.getCreatedDate().format(formatter) : TextBundle.getText("label.time.recent"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(TextBundle.getText("format.review.date"));
+        dto.setCreatedDate(review.getCreatedDate() != null
+                ? review.getCreatedDate().format(formatter)
+                : TextBundle.getText("label.time.recent"));
         dto.setIsVerified(true);
 
         dto.setAdminResponse(review.getAdminResponse());
@@ -535,11 +549,12 @@ public class ProductServiceImpl implements ProductService {
         dto.setUserId(review.getUser() != null ? review.getUser().getId() : null);
         dto.setOrderDetailId(review.getOrderDetail() != null ? review.getOrderDetail().getIdOrderDetail() : null);
 
-        if (review.getOrderDetail() != null && review.getOrderDetail().getOrder() != null
+        if (review.getOrderDetail() != null
+                && review.getOrderDetail().getOrder() != null
                 && review.getOrderDetail().getOrder().getStatusDate() != null) {
-            java.time.LocalDateTime threshold = review.getOrderDetail().getOrder().getStatusDate().plusDays(3);
-            dto.setIsEditable(java.time.LocalDateTime.now().isBefore(threshold)
-                    || java.time.LocalDateTime.now().isEqual(threshold));
+            LocalDateTime threshold = review.getOrderDetail().getOrder().getStatusDate().plusDays(reviewEditableDays);
+            LocalDateTime now = LocalDateTime.now();
+            dto.setIsEditable(now.isBefore(threshold) || now.isEqual(threshold));
         } else {
             dto.setIsEditable(false);
         }
@@ -551,7 +566,7 @@ public class ProductServiceImpl implements ProductService {
         CategoryDTO dto = new CategoryDTO();
         dto.setId(category.getIdCategory());
         dto.setName(category.getName());
-        dto.setSlug(category.getName().toLowerCase().replace(" ", "-"));
+        dto.setSlug(SlugUtils.toSlug(category.getName()));
         dto.setImage(category.getImage());
         dto.setDescription(category.getDescription());
         dto.setParentId(category.getParentId());
@@ -567,9 +582,8 @@ public class ProductServiceImpl implements ProductService {
         if (product != null) {
             BigDecimal promoValue = product.getActivePromotionValue();
             if (promoValue != null && promoValue.compareTo(BigDecimal.ZERO) > 0) {
-                BigDecimal multiplier = BigDecimal.valueOf(100).subtract(promoValue);
-                sellingPrice = sellingPrice.multiply(multiplier).divide(BigDecimal.valueOf(100), 2,
-                        java.math.RoundingMode.HALF_UP);
+                BigDecimal multiplier = ONE_HUNDRED.subtract(promoValue);
+                sellingPrice = sellingPrice.multiply(multiplier).divide(ONE_HUNDRED, 2, RoundingMode.HALF_UP);
             }
         }
 
@@ -583,26 +597,8 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public void updateSellingPrice(Long id, BigDecimal sellingPrice) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.product.not.found")));
         product.setPrice(sellingPrice);
         productRepository.save(product);
-    }
-
-    private String getProductSlug(Product product) {
-        if (product.getName() == null) return "";
-        String name = product.getName().toLowerCase();
-        
-        String slug = name.replaceAll("[áàảãạăắằẳẵặâấầẩẫậ]", "a")
-                          .replaceAll("[éèẻẽẹêếềểễệ]", "e")
-                          .replaceAll("[íìỉĩị]", "i")
-                          .replaceAll("[óòỏõọôốồổỗộơớờởỡợ]", "o")
-                          .replaceAll("[úùủũụưứừửữự]", "u")
-                          .replaceAll("[ýỳỷỹỵ]", "y")
-                          .replaceAll("đ", "d")
-                          .replaceAll("[^a-z0-9\\s]", "")
-                          .replaceAll("\\s+", "-")
-                          .replaceAll("-+", "-")
-                          .replaceAll("^-+|-+$", "");
-        return slug + "-" + product.getIdProduct();
     }
 }

@@ -30,7 +30,7 @@ export const APP_TEXT = {
     WHOLESALE_UNIT_10: 'Sỉ (>= 10 kiện)',
     WHOLESALE_UNIT_1: 'Lẻ (>= 1 kiện)',
     RETAIL_RECOMMENDED: 'Giá bán lẻ đề xuất',
-    ADD_TO_BOX: 'Thêm vào kiện',
+    ADD_TO_BOX: 'Thêm vào giỏ hàng',
     ERROR_LOAD_HOME: 'Không tải được dữ liệu trang chủ. Vui lòng thử lại.',
     ERROR_FILTER_CATEGORY: 'Không lọc được danh mục.',
     ERROR_LOAD_MORE: 'Không tải thêm sản phẩm.',
@@ -39,6 +39,10 @@ export const APP_TEXT = {
     STATUS_OUT_OF_STOCK: 'HẾT HÀNG',
     STATUS_PREORDER: 'HÀNG ĐẶT',
     STATUS_GOOD_PRICE: 'GIÁ TỐT',
+    LATEST_NEWS: 'Tin Tức Mới Nhất',
+    LATEST_NEWS_SUBTITLE: 'Cập nhật kiến thức y khoa, cẩm nang sức khỏe và thông tin dược phẩm mới nhất.',
+    VIEW_NEWS_PAGE: 'Xem trang tin tức',
+    EMPTY_NEWS: 'Chưa có bài viết mới nào.',
   },
   HEADER: {
     HOME: 'Trang chủ',
@@ -629,6 +633,8 @@ export const APP_TEXT = {
     MENU_PROMOTIONS: 'Khuyến mãi',
     MENU_USERS: 'Quản lý tài khoản',
     MENU_REVIEWS: 'Quản lý đánh giá',
+    MENU_CHATS: 'Quản lý hội thoại',
+    MENU_NEWS: 'Quản lý tin tức',
     MENU_FORGOT_PASSWORD: 'Quên mật khẩu',
     BTN_LOGOUT: 'Đăng xuất'
   },
@@ -820,20 +826,20 @@ export const APP_TEXT = {
     FORM_ERROR: 'Có lỗi xảy ra khi gửi. Vui lòng thử lại.',
     INFO_TITLE: 'Thông tin chi tiết',
     INFO_ADDRESS_TITLE: 'Địa chỉ Trụ sở',
-    INFO_ADDRESS_DESC: '123 Đường Lê Lợi, Phường Bến Thành, Quận 1, TP. Hồ Chí Minh',
+    INFO_ADDRESS_DESC: 'Cầu Giấy, Hà Nội',
     INFO_PHONE_TITLE: 'Số điện thoại',
-    INFO_PHONE_1: '+84 (28) 3824 1234',
-    INFO_PHONE_2: '+84 901 234 567',
+    INFO_PHONE_1: '+84 123456789',
+    INFO_PHONE_2: '+84 123456789',
     INFO_EMAIL_TITLE: 'Email hỗ trợ',
-    INFO_EMAIL_1: 'contact@dshop.vn',
-    INFO_EMAIL_2: 'wholesale@dshop.vn',
+    INFO_EMAIL_1: 'Hoangduydc2222@gamil.com',
+    INFO_EMAIL_2: 'dshop@gamil.com',
     MAP_ALT: 'VỊ TRÍ CỦA CHÚNG TÔI',
     MAP_SRC: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d640.0138277251092!2d105.79262247865712!3d21.007443009049865!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ad002264e74b%3A0x3fcb8849e9902a47!2sGO*21%20Th%C4%83ng%20Long!5e1!3m2!1svi!2s!4v1781939999549!5m2!1svi!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade',
     FAQ_TITLE: 'Câu Hỏi Thường Gặp',
     FAQ_DESC: 'Tìm thấy câu trả lời nhanh cho các vấn đề phổ biến nhất.',
     FAQ_ITEMS: [
       {
-        question: 'Làm thế nào để trở thành đối tác Wholesale?',
+        question: 'Làm thế nào để trở thành đối tác DShop?',
         answer: 'Bạn cần cung cấp giấy phép đăng ký kinh doanh và giấy phép đủ điều kiện kinh doanh dược. Sau khi gửi thông tin, đội ngũ của chúng tôi sẽ liên hệ trong vòng 24h làm việc.',
       },
       {
@@ -859,7 +865,7 @@ export const APP_TEXT = {
       SHIPPING: 'Giao hàng & Hoàn trả',
       WHOLESALE: 'Chính sách Bán buôn',
     },
-    LAST_UPDATED: 'Cập nhật lần cuối: Ngày 25 tháng 05 năm 2024',
+    LAST_UPDATED: 'Cập nhật lần cuối: Ngày 25 tháng 11 năm 2026',
     TERMS_CONTENT: {
       TITLE_1: '1. Chấp thuận điều khoản',
       DESC_1: 'Khi truy cập và sử dụng hệ thống DShop, quý khách mặc định chấp thuận các điều khoản và điều kiện được liệt kê dưới đây. Chúng tôi có quyền cập nhật các nội dung này bất cứ lúc nào mà không cần thông báo trước.',
@@ -950,7 +956,7 @@ export const APP_TEXT = {
     BREADCRUMB: 'Hệ thống / Kho hàng',
     CURRENCY: 'VNĐ',
     FETCH_ERROR: 'Lỗi khi tải dữ liệu kho hàng',
-    
+
     // Overview cards
     OVERVIEW: {
       TOTAL_PRODUCTS: 'Tổng sản phẩm',
@@ -962,14 +968,14 @@ export const APP_TEXT = {
       OUT_OF_STOCK: 'Hết hàng',
       OUT_OF_STOCK_DESC: 'Cần nhập hàng ngay'
     },
-    
+
     // Tabs
     TABS: {
       IN_STOCK: 'Còn hàng',
       LOW_STOCK: 'Sắp hết hàng',
       OUT_OF_STOCK: 'Đã hết hàng'
     },
-    
+
     // Table & Search
     SEARCH_PLACEHOLDER: 'Tìm kiếm sản phẩm...',
     SORT_DEFAULT: 'Sắp xếp: Mặc định',
@@ -991,7 +997,7 @@ export const APP_TEXT = {
       UNIT_PACKAGE: 'thùng',
       LAST_UPDATED: 'Cập nhật cuối'
     },
-    
+
     // Buttons & Badges
     BTN_ADD_STOCK: 'Thêm hàng',
     BTN_URGENT_IMPORT: 'Nhập gấp',
@@ -1001,7 +1007,7 @@ export const APP_TEXT = {
     BADGE_DRUG: 'DƯỢC PHẨM',
     BADGE_SUPPLEMENT: 'THỰC PHẨM CHỨC NĂNG',
     VIEW_MORE_PRODUCTS: 'Xem thêm sản phẩm',
-    
+
     // Recent Transactions
     RECENT_IMPORTS: {
       TITLE: 'Phiếu nhập gần',
@@ -1024,7 +1030,7 @@ export const APP_TEXT = {
       LABEL_RECEIPT_CODE: 'Mã phiếu',
       ERR_LOAD_ORDER: 'Không thể tải chi tiết đơn hàng'
     },
-    
+
     // Import Modal
     IMPORT_MODAL: {
       TITLE: 'Nhập thêm hàng',
@@ -1106,14 +1112,14 @@ export const APP_TEXT = {
       SUCCESS_IMPORT: 'Xuất file báo cáo nhập kho thành công!',
       SUCCESS_EXPORT: 'Xuất file báo cáo xuất kho thành công!',
       ERR_EXPORT_FAILED: 'Đã xảy ra lỗi trong quá trình xuất dữ liệu.',
-      
+
       // Excel sheets & columns
       SHEET_SUMMARY_IMPORT: 'Tổng quan phiếu nhập',
       SHEET_DETAIL_IMPORT: 'Chi tiết mặt hàng nhập',
       SHEET_SUMMARY_ORDER: 'Tổng quan đơn hàng',
       SHEET_DETAIL_PRODUCT: 'Chi tiết sản phẩm',
       SHEET_ADJ_EXPORT: 'Xuất điều chỉnh kho',
-      
+
       COL_RECEIPT_CODE: 'Mã phiếu',
       COL_TIME: 'Thời gian',
       COL_IMPORTER: 'Người nhập',
@@ -1125,7 +1131,7 @@ export const APP_TEXT = {
       COL_IMPORT_PRICE: 'Đơn giá nhập (đ)',
       COL_LINE_TOTAL: 'Thành tiền (đ)',
       COL_PRODUCT_NOTE: 'Ghi chú sản phẩm',
-      
+
       COL_ORDER_CODE: 'Mã đơn hàng',
       COL_ORDER_TIME: 'Thời gian đặt',
       COL_STATUS: 'Trạng thái',
@@ -1138,7 +1144,7 @@ export const APP_TEXT = {
       COL_DISCOUNT: 'Giảm giá (đ)',
       COL_TOTAL_PRICE: 'Tổng tiền (đ)',
       COL_ORDER_NOTE: 'Ghi chú đơn',
-      
+
       COL_ORDER_STATUS: 'Trạng thái đơn',
       COL_UNIT_PRICE: 'Đơn giá (đ)',
       COL_OPERATOR: 'Người thực hiện'
@@ -1154,7 +1160,7 @@ export const APP_TEXT = {
       COL_PRICE_EXPORT: 'Đơn giá xuất',
       COL_LINE_TOTAL: 'Thành tiền',
       COL_NOTE: 'Ghi chú',
-      
+
       LABEL_RECEIPT_CODE: 'Mã phiếu',
       LABEL_TIME: 'Thời gian',
       LABEL_IMPORTER: 'Người nhập',
@@ -1165,28 +1171,31 @@ export const APP_TEXT = {
   },
 
   ADMIN_CHATS: {
-    TITLE: 'Hội thoại hỗ trợ',
+    TITLE: 'Tư vấn khách hàng',
     COUNT_UNIT: 'cuộc',
-    TAB_NEED_CONSULT: 'Cần tư vấn',
-    TAB_FINISHED_OR_AI: 'Lịch sử & Chat AI',
+    TAB_PENDING: 'Chờ tư vấn',
+    TAB_ACTIVE: 'Đang tư vấn',
+    TAB_CLOSED: 'Đã kết thúc',
     EMPTY_TITLE: 'Chưa có hội thoại nào',
-    EMPTY_SUBTITLE: 'Hệ thống đang quét các cuộc trò chuyện...',
+    EMPTY_SUBTITLE: 'Các yêu cầu tư vấn Dược sĩ từ khách hàng sẽ hiển thị tại đây.',
     SENDER_ME: 'Tôi',
-    STATUS_PENDING: 'Chờ phản hồi',
-    STATUS_AI_ONLY: 'Chỉ chat AI',
+    STATUS_PENDING: 'Chờ tiếp nhận',
+    STATUS_CLOSED: 'Đã kết thúc',
     BTN_ASSIGN: 'Nhận tư vấn',
     BTN_CLOSE: 'Kết thúc hỗ trợ',
     STATUS_ASSIGNED_BY: 'Đang được hỗ trợ bởi:',
+    STATUS_HANDLED_BY: 'Đã xử lý bởi:',
     LOADING_CHAT: 'Đang tải lịch sử cuộc trò chuyện...',
     PLACEHOLDER_INPUT: 'Nhập phản hồi gửi đến khách hàng...',
-    NOTICE_ASSIGN_REQUIRED: 'Bạn phải nhận cuộc hội thoại này trước khi có thể gửi tin nhắn phản hồi.',
-    NOTICE_AI_MODE: 'Cuộc trò chuyện đang ở chế độ tự động AI. Hãy nhấn nút "Nhận tư vấn" ở trên để bắt đầu trò chuyện trực tiếp.',
-    EMPTY_SELECTED_TITLE: 'Không có cuộc hội thoại nào đang chọn',
-    EMPTY_SELECTED_SUBTITLE: 'Chọn một cuộc trò chuyện từ danh sách bên trái để bắt đầu tư vấn.',
+    NOTICE_ASSIGN_REQUIRED: 'Nhấn "Nhận tư vấn" để tiếp nhận và gửi phản hồi cho khách hàng.',
+    NOTICE_OTHER_STAFF: 'Cuộc hội thoại này đang được hỗ trợ bởi Dược sĩ khác.',
+    NOTICE_CLOSED: 'Phiên hỗ trợ này đã kết thúc. Nếu khách hàng nhắn tin mới, một yêu cầu tư vấn mới sẽ được tạo.',
+    EMPTY_SELECTED_TITLE: 'Chưa chọn cuộc hội thoại nào',
+    EMPTY_SELECTED_SUBTITLE: 'Chọn một cuộc trò chuyện từ danh sách bên trái để xem và tư vấn cho khách hàng.',
     MSG_ASSIGN_SUCCESS: 'Đã nhận cuộc hội thoại thành công.',
     MSG_ASSIGN_ERROR: 'Không thể nhận cuộc hội thoại này.',
-    MSG_CLOSE_SUCCESS: 'Đã đóng cuộc hội thoại và trả về chế độ AI tự động.',
-    MSG_CLOSE_ERROR: 'Không thể đóng cuộc hội thoại.',
+    MSG_CLOSE_SUCCESS: 'Đã kết thúc phiên hỗ trợ thành công.',
+    MSG_CLOSE_ERROR: 'Không thể kết thúc phiên hỗ trợ.',
     MSG_SEND_ERROR: 'Gửi tin nhắn thất bại.',
     BTN_VIEW_PRODUCT: 'Xem sản phẩm'
   },
@@ -1218,6 +1227,141 @@ export const APP_TEXT = {
     PRODUCT_SKU_REQ: 'Vui lòng nhập mã SKU',
     PRODUCT_UNIT_REQ: 'Vui lòng chọn hoặc nhập đơn vị tính',
     IMPORT_QUANTITY_MIN: 'Số lượng phải khác 0',
-    IMPORT_PRICE_MIN: 'Giá nhập phải khác 0'
+    IMPORT_PRICE_MIN: 'Giá nhập phải khác 0',
+    NEWS_TITLE_MIN: 'Tiêu đề bài viết phải có ít nhất 5 ký tự',
+    NEWS_CONTENT_MIN: 'Nội dung bài viết không được để trống',
+    NEWS_AUTHOR_MIN: 'Vui lòng nhập tên tác giả',
+    NEWS_CATEGORY_REQ: 'Vui lòng chọn danh mục bài viết',
+    NEWS_CATEGORY_NAME_MIN: 'Tên danh mục phải có ít nhất 2 ký tự',
+    NEWSLETTER_EMAIL_INV: 'Vui lòng nhập địa chỉ email hợp lệ'
+  },
+
+  NEWS: {
+    PAGE_TITLE_META: 'Tin tức & Kiến thức Y khoa | DSHOP',
+    PAGE_DESC_META: 'Tạp chí Y khoa & Dược phẩm DShop - Góc nhìn chuyên sâu từ đội ngũ dược sĩ.',
+    EYEBROW_BADGE: 'TẠP CHÍ Y KHOA & DƯỢC PHẨM DSHOP',
+    PAGE_TITLE: 'Tin tức & Kiến thức Y khoa',
+    PAGE_SUBTITLE: 'Góc nhìn chuyên sâu từ đội ngũ dược sĩ, cập nhật xu hướng điều trị và giải pháp vận hành nhà thuốc hiện đại.',
+    HERO_BG_ALT: 'Không gian nhà thuốc và tạp chí y khoa DShop',
+    FEATURED_BADGE: 'Nổi bật',
+    LATEST_SECTION_TITLE: 'Bài viết mới nhất',
+    LATEST_LIMIT_BADGE: 'Top 10 mới nhất',
+    ALL_ARTICLES_SECTION_TITLE: 'Tất cả bài viết',
+    KEYWORD_SECTION_TITLE: 'Bài viết theo từ khóa',
+    VIEW_ALL_ARTICLES_BTN: 'Xem tất cả bài viết',
+    TOTAL_ARTICLES_LABEL: '{count} bài viết',
+    ALL_CATEGORIES: 'Tất cả chuyên mục',
+    MOST_READ_TITLE: 'Bài viết đọc nhiều',
+    VIEWS_SUFFIX: 'lượt xem',
+    READING_MINUTES_SUFFIX: 'phút đọc',
+    NEWSLETTER_TITLE: 'Nhận bản tin Y dược & Ưu đãi Sỉ',
+    NEWSLETTER_DESC: 'Cập nhật kiến thức chuyên môn hàng tuần và bảng giá chiết khấu dành riêng cho nhà thuốc đối tác.',
+    NEWSLETTER_PLACEHOLDER: 'Nhập email của bạn...',
+    NEWSLETTER_SUBMIT: 'Đăng ký ngay',
+    NEWSLETTER_SUCCESS: 'Đăng ký nhận bản tin Y dược & Ưu đãi Sỉ thành công!',
+    NEWSLETTER_ERROR: 'Không thể đăng ký bản tin lúc này. Vui lòng thử lại.',
+    EMPTY_ARTICLES: 'Chưa có bài viết nào phù hợp với chuyên mục này.',
+    EMPTY_KEYWORD_ARTICLES: 'Không tìm thấy bài viết nào với từ khóa "#{keyword}".',
+    ERROR_LOAD_NEWS: 'Không thể tải danh sách bài viết. Vui lòng thử lại.',
+    RETRY_BTN: 'Thử lại',
+    BREADCRUMB_HOME: 'Trang chủ',
+    BREADCRUMB_NEWS: 'Tin tức',
+    BREADCRUMB_DETAIL: 'Chi tiết bài viết',
+    TOC_TITLE: 'Mục lục bài viết',
+    MEDICAL_NOTE_TITLE: 'Lưu ý y khoa quan trọng',
+    TAGS_LABEL: 'Từ khóa:',
+    RELATED_ARTICLES_TITLE: 'Bài viết liên quan',
+    PROMO_BADGE: 'Ưu đãi PharmaFlow Hybrid',
+    PROMO_TITLE: 'Chiết khấu đến 15% cho đơn hàng sỉ & lẻ đầu tiên',
+    PROMO_DESC: 'Kết nối trực tiếp với hệ thống phân phối dược phẩm đạt chuẩn GPP/GDP. Giao hàng nhanh trong 2 giờ.',
+    PROMO_CTA: 'Khám phá ngay',
+    SUGGESTED_PRODUCTS_TITLE: 'Sản phẩm gợi ý',
+    BTN_BUY: 'Mua',
+    NOT_FOUND_TITLE: 'Không tìm thấy bài viết',
+    NOT_FOUND_DESC: 'Bài viết bạn đang tìm kiếm không tồn tại hoặc đã bị gỡ bỏ.',
+    BACK_TO_NEWS: 'Quay lại trang Tin tức',
+    DEFAULT_CATEGORY: 'Kiến thức Y khoa',
+    SEARCH_PLACEHOLDER: 'Tìm kiếm bài viết, chủ đề y khoa...',
+    CLEAR_FILTER: 'Bỏ lọc'
+  },
+
+  ADMIN_NEWS: {
+    PAGE_TITLE: 'Quản lý Tin tức & Bài viết',
+    BTN_CREATE: 'Thêm bài viết mới',
+    STAT_TOTAL_TITLE: 'Tổng số bài viết',
+    STAT_TOTAL_TREND: '+{count} bài tháng này',
+    STAT_PUBLISHED_TITLE: 'Đã xuất bản',
+    STAT_PUBLISHED_DESC: 'Chiếm {percent}% tổng số',
+    STAT_DRAFT_TITLE: 'Bản nháp',
+    STAT_DRAFT_DESC: 'Đang chờ duyệt nội dung',
+    STAT_VIEWS_TITLE: 'Tổng lượt xem tháng này',
+    STAT_VIEWS_TREND: 'Lượt đọc toàn hệ thống',
+    SEARCH_PLACEHOLDER: 'Tìm kiếm theo tiêu đề hoặc tên tác giả...',
+    FILTER_ALL_CATEGORIES: 'Tất cả danh mục',
+    FILTER_ALL_STATUS: 'Tất cả trạng thái',
+    BTN_RESET_FILTER: 'Đặt lại lọc',
+    COL_ARTICLE: 'Hình ảnh & Tiêu đề bài viết',
+    COL_CATEGORY: 'Danh mục',
+    COL_AUTHOR: 'Tác giả',
+    COL_DATE: 'Ngày đăng',
+    COL_VIEWS: 'Lượt xem',
+    COL_STATUS: 'Trạng thái',
+    COL_ACTIONS: 'Thao tác',
+    ID_PREFIX_LABEL: 'ID:',
+    STATUS_PUBLISHED: 'Đã xuất bản',
+    STATUS_DRAFT: 'Bản nháp',
+    STATUS_HIDDEN: 'Đã ẩn',
+    SHOWING_PAGINATION: 'Hiển thị {start} - {end} trên tổng số {total} bài viết',
+    ACTION_VIEW: 'Xem trước bài viết',
+    ACTION_EDIT: 'Chỉnh sửa bài viết',
+    ACTION_DELETE: 'Xóa bài viết',
+    DELETE_CONFIRM_TITLE: 'Xóa bài viết?',
+    DELETE_CONFIRM_DESC: 'Bạn có chắc chắn muốn xóa bài viết này không? Hành động này không thể hoàn tác.',
+    BTN_CONFIRM_DELETE: 'Xóa bài viết',
+    BTN_CANCEL: 'Hủy',
+    BTN_SAVE: 'Lưu bài viết',
+    BTN_UPDATE: 'Cập nhật bài viết',
+    BTN_CLOSE: 'Đóng',
+    BTN_OPEN_PUBLIC: 'Mở trang người dùng',
+    CREATE_SUCCESS: 'Thêm bài viết mới thành công!',
+    UPDATE_SUCCESS: 'Cập nhật bài viết thành công!',
+    DELETE_SUCCESS: 'Đã xóa bài viết thành công!',
+    STATUS_UPDATE_SUCCESS: 'Cập nhật trạng thái bài viết thành công!',
+    FETCH_ERROR: 'Không thể tải dữ liệu tin tức.',
+    SAVE_ERROR: 'Có lỗi xảy ra khi lưu bài viết.',
+    DELETE_ERROR: 'Không thể xóa bài viết.',
+    MODAL_CREATE_TITLE: 'Thêm bài viết mới',
+    MODAL_EDIT_TITLE: 'Chỉnh sửa bài viết',
+    MODAL_PREVIEW_TITLE: 'Xem trước bài viết',
+    FORM_TITLE: 'Tiêu đề bài viết',
+    FORM_TITLE_PLACEHOLDER: 'Nhập tiêu đề bài viết y khoa / dược phẩm...',
+    FORM_CATEGORY: 'Danh mục bài viết',
+    FORM_CATEGORY_PLACEHOLDER: 'Chọn danh mục',
+    FORM_NEW_CATEGORY_PLACEHOLDER: 'Tên danh mục mới...',
+    FORM_BTN_ADD_CATEGORY: 'Thêm',
+    CATEGORY_CREATE_SUCCESS: 'Đã thêm danh mục tin tức mới!',
+    CATEGORY_CREATE_ERROR: 'Không thể thêm danh mục.',
+    FORM_AUTHOR: 'Tác giả',
+    FORM_AUTHOR_PLACEHOLDER: 'Ví dụ: DS. Nguyễn Minh Tuấn',
+    FORM_STATUS: 'Trạng thái xuất bản',
+    FORM_READING_MINUTES: 'Thời lượng đọc (phút)',
+    FORM_FEATURED: 'Đánh dấu bài viết Nổi bật',
+    FORM_THUMBNAIL: 'Ảnh đại diện bài viết',
+    FORM_IMAGE_CAPTION: 'Chú thích dưới ảnh bìa (tùy chọn)',
+    FORM_IMAGE_CAPTION_PLACEHOLDER: 'Nhập dòng chú thích hiển thị bên dưới ảnh chính...',
+    FORM_SUMMARY: 'Tóm tắt ngắn (Sapo)',
+    FORM_SUMMARY_PLACEHOLDER: 'Nhập đoạn tóm tắt hiển thị ở danh sách bài viết và phần mở đầu...',
+    FORM_CONTENT: 'Nội dung chi tiết bài viết',
+    FORM_CONTENT_PLACEHOLDER: 'Soạn thảo nội dung bài viết (dùng Heading 2 / Heading 3 để tự động tạo Mục lục bài viết)...',
+    FORM_MEDICAL_NOTE: 'Lưu ý y khoa quan trọng (Hộp cảnh báo chuyên môn)',
+    FORM_MEDICAL_NOTE_PLACEHOLDER: 'Ví dụ: Không nghiền nát hoặc bẻ đôi các loại viên nén bao phim...',
+    FORM_TAGS: 'Từ khóa (phân cách bằng dấu phẩy)',
+    FORM_TAGS_PLACEHOLDER: 'Ví dụ: KhángSinhAnToàn, DượcSĩTưVấn, SứcKhỏeĐờiSống',
+    FORM_SUGGESTED_PRODUCTS: 'Sản phẩm gợi ý đính kèm bài viết',
+    FORM_SUGGESTED_PRODUCTS_PLACEHOLDER: 'Chọn tối đa 3 sản phẩm liên quan để gợi ý cho người đọc...',
+    BADGE_THEME_BLUE: 'Màu xanh y khoa',
+    BADGE_THEME_GREEN: 'Màu xanh sức khỏe',
+    BADGE_THEME_ORANGE: 'Màu cam nổi bật',
+    EMPTY_ARTICLES: 'Chưa có bài viết nào phù hợp bộ lọc.'
   }
 };

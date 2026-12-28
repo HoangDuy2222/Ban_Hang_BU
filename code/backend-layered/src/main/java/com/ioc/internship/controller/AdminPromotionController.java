@@ -1,5 +1,7 @@
 package com.ioc.internship.controller;
 
+import com.ioc.internship.common.constants.SystemConstants;
+import com.ioc.internship.dto.ProductDTO;
 import com.ioc.internship.dto.PromotionDTO;
 import com.ioc.internship.dto.request.PromotionRequestDTO;
 import com.ioc.internship.dto.response.PaginatedRes;
@@ -11,10 +13,11 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/admin/promotions")
+@RequestMapping(SystemConstants.API_ADMIN_PROMOTIONS_BASE)
 public class AdminPromotionController {
 
     @Autowired
@@ -25,9 +28,9 @@ public class AdminPromotionController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) String timeStatus,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "idPromotion"));
+            @RequestParam(defaultValue = SystemConstants.DEFAULT_PAGE_ZERO_STR) int page,
+            @RequestParam(defaultValue = SystemConstants.DEFAULT_PAGE_SIZE_STR) int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, SystemConstants.SORT_FIELD_ID_PROMOTION));
         return ResponseEntity.ok(promotionService.getPromotions(keyword, status, timeStatus, pageable));
     }
 
@@ -63,7 +66,7 @@ public class AdminPromotionController {
     }
 
     @GetMapping("/available-products")
-    public ResponseEntity<java.util.List<com.ioc.internship.dto.ProductDTO>> getAvailableProducts(
+    public ResponseEntity<List<ProductDTO>> getAvailableProducts(
             @RequestParam(required = false) Long currentPromotionId) {
         return ResponseEntity.ok(promotionService.getAvailableProducts(currentPromotionId));
     }

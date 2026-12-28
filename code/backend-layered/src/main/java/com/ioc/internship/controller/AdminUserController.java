@@ -1,5 +1,6 @@
 package com.ioc.internship.controller;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.dto.request.CreateUserRequest;
 import com.ioc.internship.dto.request.UpdateUserRequest;
 import com.ioc.internship.dto.request.UpdateUserStatusRequest;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/admin/users")
+@RequestMapping(SystemConstants.API_ADMIN_USERS_BASE)
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminUserController {
 

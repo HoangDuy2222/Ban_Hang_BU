@@ -1,14 +1,16 @@
 package com.ioc.internship.dto.request;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class MessageRequest {
 
-    @NotBlank(message = "Nội dung tin nhắn không được để trống")
-    @Size(max = 2000, message = "Nội dung tin nhắn không được vượt quá 2000 ký tự")
+    @NotBlank(message = "{err.chat.content.required}")
+    @Size(max = SystemConstants.CHAT_MESSAGE_MAX_LENGTH, message = "{err.chat.content.max.length}")
     private String content;
     private Long productId;
+    private Long conversationId;
 
     public MessageRequest() {}
 
@@ -35,5 +37,13 @@ public class MessageRequest {
 
     public void setProductId(Long productId) {
         this.productId = productId;
+    }
+
+    public Long getConversationId() {
+        return conversationId;
+    }
+
+    public void setConversationId(Long conversationId) {
+        this.conversationId = conversationId;
     }
 }

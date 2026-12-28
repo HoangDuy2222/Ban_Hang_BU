@@ -8,7 +8,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -19,7 +22,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 public class JwtAuthFilter extends OncePerRequestFilter {
-    
+
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthFilter.class);
+
+    @Value("${app.cookie.name:" + SystemConstants.DEFAULT_JWT_COOKIE_NAME + "}")
+    private String jwtCookieName;
+
     @Autowired
     private JwtUtils jwtUtils;
 
@@ -42,27 +50,24 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         } catch (Exception e) {
-            System.err.println(TextBundle.getText("err.cannot.set.auth") + e.getMessage());
+            log.error("{}{}", TextBundle.getText("err.cannot.set.auth"), e.getMessage());
         }
 
         filterChain.doFilter(request, response);
     }
 
     private String parseJwt(HttpServletRequest request) {
-        // 1. Try to get from Cookie first
         if (request.getCookies() != null) {
             for (Cookie cookie : request.getCookies()) {
-                if ("pharmaflow_token".equals(cookie.getName())) {
+                if (jwtCookieName.equals(cookie.getName())) {
                     return cookie.getValue();
                 }
             }
         }
 
-        // 2. Fallback to Bearer Header
         String headerAuth = request.getHeader(SystemConstants.AUTH_HEADER);
-
         if (StringUtils.hasText(headerAuth) && headerAuth.startsWith(SystemConstants.BEARER_PREFIX)) {
-            return headerAuth.substring(7, headerAuth.length());
+            return headerAuth.substring(SystemConstants.BEARER_PREFIX.length());
         }
 
         return null;

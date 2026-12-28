@@ -1,0 +1,301 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Backend Layered Architecture" id="backend-arch-v2">
+    <mxGraphModel dx="8864" dy="4373" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=16;fontColor=#1a1a1a;" value="&lt;b&gt;KIẾN TRÚC PHÂN TẦNG BACKEND — DSHOP (SPRING BOOT 3.2.5 / JAVA 17)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="660" x="450" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="client" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontSize=13;align=center;verticalAlign=middle;" value="&lt;b&gt;Client&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Next.js Frontend&lt;br&gt;(Customer &amp;amp; Admin Web App)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="185" x="30" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="backend-box" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fillColor=#fafafa;strokeColor=#333333;strokeWidth=2;fontSize=13;" value="&lt;b&gt;Spring Boot Application Backend (com.ioc.internship)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="800" width="940" x="320" y="-110" as="geometry" />
+        </mxCell>
+        <mxCell id="security" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;fontSize=11;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;" value="&lt;b&gt;Security &amp;amp; Filter Chain (security/)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• RateLimitFilter (giới hạn /api/chat theo IP — 429)&lt;br&gt;• JwtAuthFilter (Cookie / Bearer JWT)&lt;br&gt;• Spring Security, CORS, Stateless, @EnableMethodSecurity&lt;br&gt;• CustomUserDetailsService, JwtUtils, JwtAuthEntryPoint&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="335" x="320" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="config" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontSize=11;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;" value="&lt;b&gt;Config &amp;amp; Bootstrap (config/)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• SecurityConfig, DatabaseConfig&lt;br&gt;• ValidationConfig (i18n MessageSource)&lt;br&gt;• VNPayConfig, CloudinaryConfig&lt;br&gt;• GeminiSearchProperties&lt;br&gt;• DatabaseSeeder (CommandLineRunner)&lt;br&gt;• OpenApiConfig (đang comment)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="265" x="695" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="resources" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontSize=11;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;" value="&lt;b&gt;Resources (src/main/resources/)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• application.yml&lt;br&gt;• prompts/ (System Instructions AI)&lt;br&gt;• templates/ (Email HTML xác nhận)&lt;br&gt;• text/messages*.properties (i18n)&lt;br&gt;• db/migration/V1__Init_Tables.sql&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="215" x="990" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="controller" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=11;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;" value="&lt;b&gt;Controller Layer (16 Controllers)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• REST APIs (Public / Customer / Admin)&lt;br&gt;  Auth, Product, Category, Cart, Order,&lt;br&gt;  Payment, Review, News, Upload, Inventory,&lt;br&gt;  Admin{User,Order,Promotion,Review,News}&lt;br&gt;• ChatController: &lt;b&gt;REST + SSE (SseEmitter)&lt;/b&gt;&lt;br&gt;• PaymentController: &lt;b&gt;VNPay Return Callback&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="135" width="335" x="320" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="service-group" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=8;fillColor=#edf7ed;strokeColor=#82b366;strokeWidth=1.8;fontSize=11;" value="&lt;b&gt;Service Layer (Business Logic, AI &amp;amp; Integrations — service/ &amp;amp; service/impl/)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="215" width="510" x="695" y="255" as="geometry" />
+        </mxCell>
+        <mxCell id="service-core" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.2;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Core Business Services&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9.5px&quot;&gt;(10 Interfaces &amp;amp; Impl)&lt;br&gt;User, AdminUser, Product,&lt;br&gt;Cart, Order, Inventory,&lt;br&gt;Promotion, Review, News, Chat&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="230" x="712" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="service-ai" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.2;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;AI &amp;amp; Search Services&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9.5px&quot;&gt;• GeminiClient (REST + SSE Stream)&lt;br&gt;• AiToolService (Function Calling DB)&lt;br&gt;• ExternalSearchService&lt;br&gt;(Tìm kiếm y khoa nguồn tin cậy)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="228" x="960" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="service-infra" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.2;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Session &amp;amp; 3rd-Party Integration Services&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9.5px&quot;&gt;• RedisChatSessionManager (Redis + Fallback In-Memory + @Scheduled dọn TTL)&lt;br&gt;• VNPayService &amp;nbsp;|&amp;nbsp; CloudinaryService &amp;nbsp;|&amp;nbsp; JavaMailSender (trong OrderService &amp;amp; UserService)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="68" width="476" x="712" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="common" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontSize=11;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;" value="&lt;b&gt;Common &amp;amp; Cross-Cutting (common/)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• base/: BaseController, BaseService, BaseServiceImpl, BaseEntity&lt;br&gt;• exception/: GlobalExceptionHandler (@RestControllerAdvice),&lt;br&gt;  CustomBusinessException&lt;br&gt;• constants/: ErrorCodes, RegexConstants, SystemConstants&lt;br&gt;• utils/: DateUtils, SlugUtils, PasswordEncoderUtils, ResourceTextLoader&lt;br&gt;• text/: TextBundle (i18n)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="140" width="335" x="320" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="dto" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;DTO Layer (dto/)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• request/ &amp;nbsp;|&amp;nbsp; response/ &amp;nbsp;|&amp;nbsp; inventory/ &amp;nbsp;|&amp;nbsp; DTO nghiệp vụ&lt;br&gt;• Data Transfer giữa Client ↔ Controller ↔ Service&lt;br&gt;• Jakarta Bean Validation (@Valid)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="335" x="320" y="665" as="geometry" />
+        </mxCell>
+        <mxCell id="repository" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontSize=11;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;" value="&lt;b&gt;Repository Layer (Spring Data JPA)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• 21 JpaRepository Interfaces&lt;br&gt;• repository/custom/: UserRepositoryCustom&lt;br&gt;• Spring Data JPA &amp;amp; Transaction&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="275" x="695" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="entity" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontSize=11;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;" value="&lt;b&gt;Entity Layer (ORM Mapping)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• 21 JPA Entities (extends BaseEntity)&lt;br&gt;• Hibernate (ddl-auto: validate)&lt;br&gt;• User, Product, Order, Cart,&lt;br&gt;  Inventory, Review, News, Chat...&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="205" x="1000" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="sse-pool" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;dashed=1;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Async SSE Executor&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;CachedThreadPool (ai-sse-worker-*)&lt;br&gt;Stream token AI realtime&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="245" x="695" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="in-memory" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.2;dashed=1;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;In-Memory Cache (Fallback)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;ConcurrentHashMap&lt;br&gt;Dùng tạm khi Redis lỗi&lt;br&gt;@Scheduled dọn TTL mỗi 5 phút&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75" width="240" x="965" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="gemini" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.8;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;Google Gemini API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;LLM Tư vấn AI, SSE Stream,&lt;br&gt;Function Calling &amp;amp; Grounding Search&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="230" x="1310" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="vnpay" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.8;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;VNPay&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Cổng thanh toán online&lt;br&gt;(Sandbox / HMAC-SHA512)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="230" x="1310" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudinary" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.8;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;Cloudinary&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Lưu trữ &amp;amp; quản lý ảnh&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="230" x="1310" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="smtp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.8;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;SMTP Gmail&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Email xác nhận đơn &amp;amp; Reset mật khẩu&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="230" x="1310" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.8;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;PostgreSQL Database&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;dshop_db (Dữ liệu chính)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="200" x="1325" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="flyway" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;Flyway Migration&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;V1__Init_Tables.sql&lt;/font&gt;" vertex="1">
+          <mxGeometry height="55" width="200" x="1325" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.8;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;Redis Cache&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Guest Chat Session&lt;br&gt;(TTL 30 phút)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="200" x="1325" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-box" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;fontSize=10;align=left;spacingLeft=10;verticalAlign=middle;" value="&lt;b&gt;Chú thích mũi tên:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="45" width="940" x="290" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-solid" edge="1" parent="1" style="endArrow=classic;html=1;strokeWidth=1.8;strokeColor=#333333;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="420" y="892" as="sourcePoint" />
+            <mxPoint x="480" y="892" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="leg-solid-txt" parent="1" style="text;html=1;fontSize=10;align=left;verticalAlign=middle;" value="Luồng xử lý / Gọi trực tiếp (HTTP, SSE, Method Call, SQL)" vertex="1">
+          <mxGeometry height="30" width="320" x="490" y="877" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-dash" edge="1" parent="1" style="endArrow=classic;html=1;strokeWidth=1.5;dashed=1;strokeColor=#666666;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="820" y="892" as="sourcePoint" />
+            <mxPoint x="880" y="892" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="leg-dash-txt" parent="1" style="text;html=1;fontSize=10;align=left;verticalAlign=middle;" value="Phụ thuộc / Mapping / Cấu hình / Fallback / Tích hợp ngoài" vertex="1">
+          <mxGeometry height="30" width="330" x="890" y="877" as="geometry" />
+        </mxCell>
+        <mxCell id="e-client-sec" edge="1" parent="1" source="client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#333333;fontSize=9;labelBackgroundColor=#ffffff;" target="security" value="HTTP / REST / SSE&lt;br&gt;(Cookie / Bearer)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="122" y="158" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-sec-ctrl" edge="1" parent="1" source="security" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#333333;fontSize=9;labelBackgroundColor=#ffffff;" target="controller" value="Authorized">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ctrl-client" edge="1" parent="1" source="controller" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#333333;fontSize=9;labelBackgroundColor=#ffffff;" target="client" value="JSON / SSE Stream&lt;br&gt;(HttpResponse)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="255" y="338" />
+              <mxPoint x="255" y="338" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-ctrl-svc" edge="1" parent="1" source="controller" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;endArrow=classic;strokeWidth=1.8;strokeColor=#333333;fontSize=9;labelBackgroundColor=#ffffff;" target="service-group" value="Call / Return">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="675" y="338" />
+              <mxPoint x="675" y="338" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-sec-repo" edge="1" parent="1" source="security" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.2;dashed=1;strokeColor=#b85450;" target="repository" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="675" y="185" />
+              <mxPoint x="675" y="555" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-svc-repo" edge="1" parent="1" source="service-group" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;endArrow=classic;strokeWidth=1.8;strokeColor=#333333;fontSize=9;labelBackgroundColor=#ffffff;" target="repository" value="CRUD / Query">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="832" y="500" />
+              <mxPoint x="832" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-repo-ent" edge="1" parent="1" source="repository" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.4;dashed=1;strokeColor=#9673a6;fontSize=9;labelBackgroundColor=#ffffff;" target="entity" value="ORM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-svc-ent" edge="1" parent="1" source="service-group" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.3;dashed=1;strokeColor=#9673a6;" target="entity" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1102" y="500" />
+              <mxPoint x="1102" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-cfg-sec" edge="1" parent="1" source="config" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.2;dashed=1;strokeColor=#d6b656;" target="security" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="675" y="135" />
+              <mxPoint x="675" y="135" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-cfg-svc" edge="1" parent="1" source="config" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.2;dashed=1;strokeColor=#d6b656;" target="service-group" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="828" y="235" />
+              <mxPoint x="828" y="235" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-res-svc" edge="1" parent="1" source="resources" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.2;dashed=1;strokeColor=#d6b656;fontSize=8.5;labelBackgroundColor=#ffffff;" target="service-group" value="Prompts / Email">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1097" y="235" />
+              <mxPoint x="1097" y="235" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-cfg-repo" edge="1" parent="1" source="config" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.1;dashed=1;strokeColor=#d6b656;" target="repository" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="682" y="215" />
+              <mxPoint x="682" y="595" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-common-ctrl" edge="1" parent="1" source="common" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.3;dashed=1;strokeColor=#d6b656;fontSize=8.5;labelBackgroundColor=#ffffff;" target="controller" value="Exception / Base">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-common-svc" edge="1" parent="1" source="common" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.3;dashed=1;strokeColor=#d6b656;" target="service-group" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="675" y="490" />
+              <mxPoint x="675" y="420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-common-ent" edge="1" parent="1" source="common" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.1;dashed=1;strokeColor=#d6b656;fontSize=8.5;labelBackgroundColor=#ffffff;" target="entity" value="BaseEntity">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="668" y="590" />
+              <mxPoint x="668" y="642" />
+              <mxPoint x="1102" y="642" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-ctrl-dto" edge="1" parent="1" source="controller" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.3;dashed=1;strokeColor=#6c8ebf;" target="dto" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="305" y="385" />
+              <mxPoint x="305" y="715" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-svc-dto" edge="1" parent="1" source="service-group" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.3;dashed=1;strokeColor=#6c8ebf;" target="dto" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="455" />
+              <mxPoint x="680" y="715" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-svc-sse" edge="1" parent="1" source="service-group" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.2;dashed=1;strokeColor=#666666;" target="sse-pool" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="687" y="450" />
+              <mxPoint x="687" y="728" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-svc-mem" edge="1" parent="1" source="service-infra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.2;dashed=1;strokeColor=#666666;" target="in-memory" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="985" y="495" />
+              <mxPoint x="1218" y="495" />
+              <mxPoint x="1218" y="728" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-repo-pg" edge="1" parent="1" source="repository" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;endArrow=classic;strokeWidth=1.8;strokeColor=#333333;fontSize=9;labelBackgroundColor=#ffffff;" target="postgres" value="JDBC / SQL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="832" y="655" />
+              <mxPoint x="1265" y="655" />
+              <mxPoint x="1265" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-flyway-pg" edge="1" parent="1" source="flyway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.4;dashed=1;strokeColor=#666666;fontSize=9;labelBackgroundColor=#ffffff;" target="postgres" value="Migrate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-svc-gemini" edge="1" parent="1" source="service-ai" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.5;dashed=1;strokeColor=#d79b00;fontSize=9;labelBackgroundColor=#ffffff;" target="gemini" value="HTTPS / SSE">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1255" y="320" />
+              <mxPoint x="1255" y="170" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-svc-vnpay" edge="1" parent="1" source="service-infra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;endArrow=classic;strokeWidth=1.5;dashed=1;strokeColor=#d79b00;fontSize=9;labelBackgroundColor=#ffffff;" target="vnpay" value="API / Return">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1270" y="395" />
+              <mxPoint x="1270" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-svc-cloud" edge="1" parent="1" source="service-infra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.5;dashed=1;strokeColor=#d79b00;fontSize=9;labelBackgroundColor=#ffffff;" target="cloudinary" value="Upload API">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1280" y="410" />
+              <mxPoint x="1280" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-svc-smtp" edge="1" parent="1" source="service-infra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.5;dashed=1;strokeColor=#d79b00;fontSize=9;labelBackgroundColor=#ffffff;" target="smtp" value="SMTP">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1280" y="435" />
+              <mxPoint x="1280" y="455" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-svc-redis" edge="1" parent="1" source="service-infra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=classic;endArrow=classic;strokeWidth=1.5;dashed=1;strokeColor=#b85450;fontSize=9;labelBackgroundColor=#ffffff;" target="redis" value="Redis">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1250" y="445" />
+              <mxPoint x="1250" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-res-flyway" edge="1" parent="1" source="resources" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.1;dashed=1;strokeColor=#999999;fontSize=8.5;labelBackgroundColor=#ffffff;" target="flyway" value="SQL Script">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1295" y="115" />
+              <mxPoint x="1295" y="658" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

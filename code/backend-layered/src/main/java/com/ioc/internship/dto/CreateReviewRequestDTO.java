@@ -1,5 +1,6 @@
 package com.ioc.internship.dto;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -7,18 +8,17 @@ import jakarta.validation.constraints.NotNull;
 
 public class CreateReviewRequestDTO {
 
-    @NotNull(message = "Id chi tiết đơn hàng không được trống")
+    @NotNull(message = "{err.review.order.detail.required}")
     private Long idOrderDetail;
 
-    @NotNull(message = "Số sao không được trống")
-    @Min(value = 1, message = "Số sao tối thiểu là 1")
-    @Max(value = 5, message = "Số sao tối đa là 5")
+    @NotNull(message = "{err.review.star.required}")
+    @Min(value = SystemConstants.MIN_STAR, message = "{err.review.star.min}")
+    @Max(value = SystemConstants.MAX_STAR, message = "{err.review.star.max}")
     private Integer star;
 
-    @NotBlank(message = "Bình luận không được trống")
+    @NotBlank(message = "{err.review.comment.required}")
     private String comment;
 
-    // Getters and Setters
     public Long getIdOrderDetail() {
         return idOrderDetail;
     }

@@ -13,7 +13,10 @@ export const ROUTES = {
   CHAT: '/chat',
   PROFILE: '/profile',
   DEFAULT_CATEGORIES_SLUG: '/category',
+  ADMIN_NEWS: '/admin/news',
   product: (slug: string) => `/product/${slug}` as const,
+  blogDetail: (slug: string, categorySlug?: string | null) =>
+    categorySlug ? (`/blog/${categorySlug}/${slug}` as const) : (`/blog/${slug}` as const),
 } as const;
 
 export const CART_API = {
@@ -61,4 +64,24 @@ export const USER_REVIEWS_API = {
 
 export const AUTH_EVENTS = {
   AUTH_CHANGE: 'pharmaflow_auth_change',
+} as const;
+
+export const NEWS_API = {
+  HOME: '/api/v1/news/home',
+  LIST: '/api/v1/news',
+  CATEGORIES: '/api/v1/news/categories',
+  DETAIL: (slug: string) => `/api/v1/news/${encodeURIComponent(slug)}` as const,
+  NEWSLETTER: '/api/v1/news/newsletter',
+} as const;
+
+export const ADMIN_NEWS_API = {
+  STATS: '/api/v1/admin/news/stats',
+  LIST: '/api/v1/admin/news',
+  DETAIL: (id: number) => `/api/v1/admin/news/${id}` as const,
+  CREATE: '/api/v1/admin/news',
+  UPDATE: (id: number) => `/api/v1/admin/news/${id}` as const,
+  UPDATE_STATUS: (id: number) => `/api/v1/admin/news/${id}/status` as const,
+  DELETE: (id: number) => `/api/v1/admin/news/${id}` as const,
+  CATEGORIES: '/api/v1/admin/news/categories',
+  AVAILABLE_PRODUCTS: '/api/v1/admin/news/available-products',
 } as const;

@@ -18,6 +18,7 @@ import { useCountdown } from '@/hooks/use-countdown';
 import { HomeSkeleton } from '@/components/features/home/home-skeleton';
 import { FlashSaleCard } from '@/components/features/home/flash-sale-card';
 import { ProductCard } from '@/components/features/home/product-card';
+import { HomeNewsSection } from '@/components/features/home/home-news-section';
 import { formatVnd, productHref } from '@/utils/format';
 import {
   addedToCart,
@@ -493,9 +494,9 @@ export const HomeContent = () => {
           <div className="flex flex-col gap-5 border-b border-outline-variant/40 pb-6">
             <div className="flex items-center gap-3">
               <div className="p-2.5 sm:p-3 bg-gradient-to-br from-primary to-secondary text-on-primary rounded-2xl shadow-lg shadow-primary/20">
-                <ShoppingBag className="w-6 h-6 sm:w-8 sm:h-8 opacity-90" />
+                <ShoppingBag className="w-4 h-4 sm:w-6 sm:h-6 opacity-90" />
               </div>
-              <h2 className="text-2xl sm:text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary tracking-tight">
                 {APP_TEXT.HOME.ALL_PRODUCTS}
               </h2>
             </div>
@@ -587,6 +588,9 @@ export const HomeContent = () => {
             </div>
           )}
         </section>
+
+        {/* Latest News */}
+        <HomeNewsSection />
       </div>
     </>
   );

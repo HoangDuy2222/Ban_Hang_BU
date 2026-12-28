@@ -1,11 +1,13 @@
 package com.ioc.internship.service.impl;
 
-import com.ioc.internship.common.constants.SystemConstants;
+import com.ioc.internship.common.text.TextBundle;
+import com.ioc.internship.common.utils.SlugUtils;
 import com.ioc.internship.dto.AddToCartRequest;
 import com.ioc.internship.dto.CartDto;
 import com.ioc.internship.dto.CartItemDto;
 import com.ioc.internship.entity.Cart;
 import com.ioc.internship.entity.CartItem;
+import com.ioc.internship.entity.PriceList;
 import com.ioc.internship.entity.Product;
 import com.ioc.internship.entity.User;
 import com.ioc.internship.repository.CartItemRepository;
@@ -18,12 +20,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class CartServiceImpl implements CartService {
+
+    private static final BigDecimal ONE_HUNDRED = BigDecimal.valueOf(100);
 
     @Autowired
     private CartRepository cartRepository;
@@ -41,7 +46,7 @@ public class CartServiceImpl implements CartService {
     @Transactional
     public CartDto getCartByUsername(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException(SystemConstants.ERR_USER_NOT_FOUND));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.user.not.found")));
         Cart cart = getOrCreateCart(user);
         return mapToDto(cart);
     }
@@ -50,10 +55,10 @@ public class CartServiceImpl implements CartService {
     @Transactional
     public void addToCart(String username, AddToCartRequest request) {
         User user = userRepository.findByEmail(username)
-                .orElseThrow(() -> new RuntimeException(SystemConstants.ERR_USER_NOT_FOUND));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.user.not.found")));
 
         Product product = productRepository.findById(request.getProductId())
-                .orElseThrow(() -> new RuntimeException(SystemConstants.ERR_PRODUCT_NOT_FOUND));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.product.not.found")));
 
         Cart cart = getOrCreateCart(user);
 
@@ -86,10 +91,10 @@ public class CartServiceImpl implements CartService {
     @Transactional
     public void updateCartItem(String username, Long cartItemId, int quantity) {
         CartItem cartItem = cartItemRepository.findById(cartItemId)
-                .orElseThrow(() -> new RuntimeException(SystemConstants.ERR_CART_ITEM_NOT_FOUND));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.cart.item.not.found")));
 
         if (!cartItem.getCart().getUser().getEmail().equals(username)) {
-            throw new RuntimeException(SystemConstants.ERR_UNAUTHORIZED);
+            throw new RuntimeException(TextBundle.getText("err.unauthorized"));
         }
 
         if (quantity <= 0) {
@@ -108,10 +113,10 @@ public class CartServiceImpl implements CartService {
     @Transactional
     public void removeCartItem(String username, Long cartItemId) {
         CartItem cartItem = cartItemRepository.findById(cartItemId)
-                .orElseThrow(() -> new RuntimeException(SystemConstants.ERR_CART_ITEM_NOT_FOUND));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.cart.item.not.found")));
 
         if (!cartItem.getCart().getUser().getEmail().equals(username)) {
-            throw new RuntimeException(SystemConstants.ERR_UNAUTHORIZED);
+            throw new RuntimeException(TextBundle.getText("err.unauthorized"));
         }
 
         cartItemRepository.delete(cartItem);
@@ -121,9 +126,9 @@ public class CartServiceImpl implements CartService {
     @Transactional
     public void clearCart(String username) {
         User user = userRepository.findByEmail(username)
-                .orElseThrow(() -> new RuntimeException(SystemConstants.ERR_USER_NOT_FOUND));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.user.not.found")));
         Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException(SystemConstants.ERR_CART_NOT_FOUND));
+                .orElseThrow(() -> new RuntimeException(TextBundle.getText("err.cart.not.found")));
 
         cartItemRepository.deleteAll(cart.getCartItems());
     }
@@ -152,9 +157,8 @@ public class CartServiceImpl implements CartService {
                 BigDecimal actualPrice = originalRetailPrice;
                 boolean isWholesale = false;
 
-                // Check for wholesale price based on quantity
                 if (product.getPriceLists() != null && !product.getPriceLists().isEmpty()) {
-                    for (com.ioc.internship.entity.PriceList pl : product.getPriceLists()) {
+                    for (PriceList pl : product.getPriceLists()) {
                         int min = pl.getMinQuantity() != null ? pl.getMinQuantity() : 0;
                         int max = pl.getMaxQuantity() != null ? pl.getMaxQuantity() : Integer.MAX_VALUE;
                         if (item.getQuantity() >= min && item.getQuantity() <= max) {
@@ -165,11 +169,10 @@ public class CartServiceImpl implements CartService {
                     }
                 }
 
-                // Apply active promotion discount if present
                 BigDecimal promoValue = product.getActivePromotionValue();
                 if (promoValue != null && promoValue.compareTo(BigDecimal.ZERO) > 0) {
-                    BigDecimal multiplier = BigDecimal.valueOf(100).subtract(promoValue);
-                    actualPrice = actualPrice.multiply(multiplier).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
+                    BigDecimal multiplier = ONE_HUNDRED.subtract(promoValue);
+                    actualPrice = actualPrice.multiply(multiplier).divide(ONE_HUNDRED, 2, RoundingMode.HALF_UP);
                 }
 
                 BigDecimal itemTotal = actualPrice.multiply(BigDecimal.valueOf(item.getQuantity()));
@@ -184,7 +187,7 @@ public class CartServiceImpl implements CartService {
                     imageUrl = product.getImages().get(0).getUrlImage();
                 }
 
-                String productSlug = product.getName().toLowerCase().replaceAll("[^a-z0-9]+", "-") + "-" + product.getIdProduct();
+                String productSlug = SlugUtils.toProductSlug(product);
 
                 CartItemDto itemDto = new CartItemDto(
                         item.getIdCartItem(),

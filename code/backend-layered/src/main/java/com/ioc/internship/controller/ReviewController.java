@@ -1,5 +1,6 @@
 package com.ioc.internship.controller;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.dto.CreateReviewRequestDTO;
 import com.ioc.internship.dto.ReviewDTO;
 import com.ioc.internship.security.CustomUserDetails;
@@ -16,15 +17,14 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/reviews")
-@CrossOrigin("*")
+@RequestMapping(SystemConstants.API_REVIEWS_BASE)
 public class ReviewController {
 
     @Autowired
     private ReviewService reviewService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_USER')")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<ReviewDTO> createReview(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody CreateReviewRequestDTO requestDTO) {
@@ -32,7 +32,7 @@ public class ReviewController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_USER')")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<ReviewDTO> updateReview(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long id,
@@ -41,12 +41,12 @@ public class ReviewController {
     }
 
     @GetMapping("/user")
-    @PreAuthorize("hasAnyRole('ROLE_USER')")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<Page<ReviewDTO>> getUserReviews(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdDate").descending());
+            @RequestParam(defaultValue = SystemConstants.DEFAULT_PAGE_ZERO_STR) int page,
+            @RequestParam(defaultValue = SystemConstants.DEFAULT_PAGE_SIZE_STR) int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(SystemConstants.SORT_FIELD_CREATED_DATE).descending());
         return ResponseEntity.ok(reviewService.getUserReviews(userDetails.getUser().getId(), pageable));
     }
 }

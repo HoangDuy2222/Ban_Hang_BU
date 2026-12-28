@@ -8,6 +8,9 @@ export const ASSETS = {
   BG_BANNER: '/img/bg-banner.png',
   BG_CATEGORY: '/img/bg2.png',
   BG_ABOUT_HERO: '/img/image.png',
+  BG_BLOG_HERO: '/img/bg-home1.png',
+  BG_BLOG_PAGE: '/img/7.png',
+  AD_BLOG_SIDEBAR: '/ads/dshop-blog-ad-banner.jpg',
   LEADERS: {
     LEADER_1: '/img/leader1.png',
     LEADER_2: '/img/leader2.png',

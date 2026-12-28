@@ -1,14 +1,22 @@
 package com.ioc.internship.controller;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.dto.inventory.*;
+import com.ioc.internship.security.CustomUserDetails;
 import com.ioc.internship.service.InventoryService;
 import org.springframework.data.domain.Page;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 @RestController
-@RequestMapping("/api/v1/admin/inventory")
+@RequestMapping(SystemConstants.API_ADMIN_INVENTORY_BASE)
 public class InventoryController {
 
     private final InventoryService inventoryService;
@@ -26,8 +34,8 @@ public class InventoryController {
     @GetMapping("/products")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<InventoryProductDTO>> getProducts(
-            @RequestParam(required = false, defaultValue = "1") Integer page,
-            @RequestParam(required = false, defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false, defaultValue = SystemConstants.DEFAULT_PAGE_ONE_STR) Integer page,
+            @RequestParam(required = false, defaultValue = SystemConstants.DEFAULT_PAGE_SIZE_STR) Integer pageSize,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String sortBy) {
         return ResponseEntity.ok(inventoryService.getProducts(page, pageSize, keyword, sortBy));
@@ -58,44 +66,42 @@ public class InventoryController {
     @GetMapping("/recent-imports")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<RecentTransactionDTO>> getRecentImports(
-            @RequestParam(required = false, defaultValue = "1") Integer page,
-            @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
+            @RequestParam(required = false, defaultValue = SystemConstants.DEFAULT_PAGE_ONE_STR) Integer page,
+            @RequestParam(required = false, defaultValue = SystemConstants.DEFAULT_PAGE_SIZE_STR) Integer pageSize) {
         return ResponseEntity.ok(inventoryService.getRecentImports(page, pageSize));
     }
 
     @GetMapping("/recent-exports")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<RecentTransactionDTO>> getRecentExports(
-            @RequestParam(required = false, defaultValue = "1") Integer page,
-            @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
+            @RequestParam(required = false, defaultValue = SystemConstants.DEFAULT_PAGE_ONE_STR) Integer page,
+            @RequestParam(required = false, defaultValue = SystemConstants.DEFAULT_PAGE_SIZE_STR) Integer pageSize) {
         return ResponseEntity.ok(inventoryService.getRecentExports(page, pageSize));
     }
 
     @GetMapping("/export/receipts")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<java.util.List<InventoryReceiptDetailsDTO>> getReceiptsReport(
-            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime startDate,
-            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime endDate) {
+    public ResponseEntity<List<InventoryReceiptDetailsDTO>> getReceiptsReport(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
         return ResponseEntity.ok(inventoryService.getReceiptsReport(startDate, endDate));
     }
 
     @GetMapping("/export/exports")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<java.util.List<RecentTransactionDTO>> getExportsReport(
-            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime startDate,
-            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime endDate) {
+    public ResponseEntity<List<RecentTransactionDTO>> getExportsReport(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
         return ResponseEntity.ok(inventoryService.getExportsReport(startDate, endDate));
     }
 
     private Long getCurrentUserId() {
         try {
-            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder
-                    .getContext().getAuthentication();
-            if (auth != null && auth.getPrincipal() instanceof com.ioc.internship.security.CustomUserDetails) {
-                return ((com.ioc.internship.security.CustomUserDetails) auth.getPrincipal()).getUser().getId();
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.getPrincipal() instanceof CustomUserDetails userDetails) {
+                return userDetails.getUser().getId();
             }
-        } catch (Exception e) {
-            // Ignore
+        } catch (Exception ignored) {
         }
         return null;
     }

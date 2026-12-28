@@ -1,5 +1,6 @@
 package com.ioc.internship.dto;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
@@ -8,11 +9,11 @@ import java.time.LocalDateTime;
 public class ChatMessageDto implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private String senderType; // "USER", "AI", "STAFF"
+    private String senderType;
     private String senderName;
 
-    @NotBlank(message = "Nội dung tin nhắn không được để trống")
-    @Size(max = 2000, message = "Nội dung tin nhắn không được vượt quá 2000 ký tự")
+    @NotBlank(message = "{err.chat.content.required}")
+    @Size(max = SystemConstants.CHAT_MESSAGE_MAX_LENGTH, message = "{err.chat.content.max.length}")
     private String content;
 
     private Long productId;

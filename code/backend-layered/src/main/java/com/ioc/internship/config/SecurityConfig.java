@@ -5,19 +5,21 @@ import com.ioc.internship.security.CustomUserDetailsService;
 import com.ioc.internship.security.RateLimitFilter;
 import com.ioc.internship.security.jwt.JwtAuthEntryPoint;
 import com.ioc.internship.security.jwt.JwtAuthFilter;
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -28,6 +30,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Value("${app.cors.allowed-origins}")
@@ -51,9 +54,7 @@ public class SecurityConfig {
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(userDetailsService);
-
         authProvider.setPasswordEncoder(passwordEncoder());
-
         return authProvider;
     }
 
@@ -75,9 +76,15 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers(SystemConstants.API_USERS_PATTERN).permitAll()
-                        .requestMatchers("/api/v1/products/**", "/api/v1/categories/**", "/api/v1/payment/**").permitAll()
-                        .requestMatchers("/api/v1/chat/guest/**").permitAll()
+                        .requestMatchers(
+                                SystemConstants.API_PRODUCTS_PATTERN,
+                                SystemConstants.API_CATEGORIES_PATTERN,
+                                SystemConstants.API_NEWS_PATTERN,
+                                SystemConstants.API_PAYMENT_PATTERN
+                        ).permitAll()
+                        .requestMatchers(SystemConstants.API_CHAT_GUEST_PATTERN).permitAll()
                         .anyRequest().authenticated());
 
         http.authenticationProvider(authenticationProvider());

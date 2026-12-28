@@ -1,5 +1,6 @@
 package com.ioc.internship.config;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import org.springframework.context.annotation.Configuration;
 
 import javax.crypto.Mac;
@@ -14,9 +15,9 @@ public class VNPayConfig {
             if (key == null || data == null) {
                 throw new NullPointerException();
             }
-            final Mac hmac512 = Mac.getInstance("HmacSHA512");
-            byte[] hmacKeyBytes = key.getBytes();
-            final SecretKeySpec secretKey = new SecretKeySpec(hmacKeyBytes, "HmacSHA512");
+            final Mac hmac512 = Mac.getInstance(SystemConstants.HMAC_SHA512_ALGORITHM);
+            byte[] hmacKeyBytes = key.getBytes(StandardCharsets.UTF_8);
+            final SecretKeySpec secretKey = new SecretKeySpec(hmacKeyBytes, SystemConstants.HMAC_SHA512_ALGORITHM);
             hmac512.init(secretKey);
             byte[] dataBytes = data.getBytes(StandardCharsets.UTF_8);
             byte[] result = hmac512.doFinal(dataBytes);

@@ -1,5 +1,6 @@
 package com.ioc.internship.security;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.entity.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -24,7 +25,7 @@ public class CustomUserDetails implements UserDetails {
                     .map(role -> new SimpleGrantedAuthority(role.getRoleName()))
                     .collect(Collectors.toList());
         }
-        return Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"));
+        return Collections.singletonList(new SimpleGrantedAuthority(SystemConstants.DEFAULT_ROLE));
     }
 
     @Override
@@ -34,7 +35,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public String getUsername() {
-        return user.getEmail(); // We use email as username for authentication
+        return user.getEmail();
     }
 
     @Override

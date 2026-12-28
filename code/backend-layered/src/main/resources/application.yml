@@ -1,20 +1,20 @@
 spring:
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:10MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:10MB}
   datasource:
-    url: jdbc:postgresql://reseau.proxy.rlwy.net:43956/railway
-    username: postgres
-    password: YKJdOLxBbhWghZoxUhLCiTxMKScQnVPa
-    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dshop_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:120220}
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
   jpa:
     hibernate:
-      ddl-auto: validate
-    show-sql: true
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    show-sql: ${JPA_SHOW_SQL:true}
     properties:
       hibernate:
-        format_sql: true
+        format_sql: ${JPA_FORMAT_SQL:true}
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
   flyway:
@@ -22,10 +22,10 @@ spring:
     clean-on-validation-error: false
 
   mail:
-    host: smtp.gmail.com
-    port: 587
-    username: hoangduydc2222@gmail.com
-    password: trzqgxwtqdacssss
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:hoangduydc2222@gmail.com}
+    password: ${MAIL_PASSWORD:trzqgxwtqdacssss}
     properties:
       mail:
         smtp:
@@ -41,30 +41,145 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
-      timeout: 2000
+      timeout: ${REDIS_TIMEOUT_MS:2000}
 
 server:
   port: ${PORT:8081}
 
 app:
+  timezone: ${APP_TIMEZONE:Asia/Ho_Chi_Minh}
+  seeder:
+    enabled: ${APP_SEEDER_ENABLED:true}
+  brand:
+    name: ${APP_BRAND_NAME:DSHOP}
+    copyright-year: ${APP_COPYRIGHT_YEAR:2026}
+  support:
+    hotline: ${APP_SUPPORT_HOTLINE:1800-2222}
+    email: ${APP_SUPPORT_EMAIL:support@dshop.vn}
   jwtSecret: ${JWT_SECRET:PharmaFlowSuperSecretKeyForJwtGenerationWith512BitsSecurityLength}
   jwtExpirationMs: ${JWT_EXPIRATION_MS:86400000}
+  reset-token-validity-hours: ${RESET_TOKEN_VALIDITY_HOURS:1}
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173,https://dshop-psi.vercel.app}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:5173,https://dshop-psi.vercel.app}
   cookie:
+    name: ${COOKIE_NAME:pharmaflow_token}
+    path: ${COOKIE_PATH:/}
+    max-age-seconds: ${COOKIE_MAX_AGE_SECONDS:86400}
     secure: ${COOKIE_SECURE:false}
     sameSite: ${COOKIE_SAME_SITE:Lax}
   frontend:
     url: ${FRONTEND_URL:https://dshop-psi.vercel.app}
+    reset-password-path: ${FRONTEND_RESET_PASSWORD_PATH:/reset-password}
+    checkout-path: ${FRONTEND_CHECKOUT_PATH:/checkout}
+  rate-limit:
+    max-requests-per-minute: ${RATE_LIMIT_MAX_PER_MINUTE:30}
+    window-ms: ${RATE_LIMIT_WINDOW_MS:60000}
+  redis:
+    guest-chat-prefix: ${REDIS_GUEST_CHAT_PREFIX:chat:guest:}
+    guest-chat-ttl-minutes: ${REDIS_GUEST_CHAT_TTL_MINUTES:30}
+    cleanup-interval-ms: ${REDIS_CLEANUP_INTERVAL_MS:300000}
+  chat:
+    sse-timeout-ms: ${CHAT_SSE_TIMEOUT_MS:120000}
+    title-max-length: ${CHAT_TITLE_MAX_LENGTH:45}
+  order:
+    code-prefix: ${ORDER_CODE_PREFIX:PF-}
+    email-template-path: ${ORDER_EMAIL_TEMPLATE_PATH:templates/order-confirmation-email.html}
+  inventory:
+    adjust-code-prefix: ${INVENTORY_ADJUST_CODE_PREFIX:ADJ-}
+    recent-export-fetch-limit: ${INVENTORY_EXPORT_FETCH_LIMIT:200}
+  review:
+    create-timeout-days: ${REVIEW_CREATE_TIMEOUT_DAYS:7}
+    editable-days: ${REVIEW_EDITABLE_DAYS:3}
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:dvz2mjmt1}
+  api-key: ${CLOUDINARY_API_KEY:734117964522628}
+  api-secret: ${CLOUDINARY_API_SECRET:pUjX5e9wxtU-0zgNTMdRJXydKm0}
 
 gemini:
-  api-key: ${GEMINI_API_KEY:AQ.Ab8RN6Ie2c6Zx9LUyfpMXIePeQHcvrv2X5G45Q4SDuYKUAWF2g}
-  model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
-#https://ai.google.dev/gemini-api/docs/interactions-overview?hl=vi
+  base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta/models}
+  api-key: ${GEMINI_API_KEY:AIzaSyC7INNkMe-N0cVCzhkDPlAxS9iozjmFSyc}
+  model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+  search-model: ${GEMINI_SEARCH_MODEL:gemini-2.5-flash}
+  fallback-search-model: ${GEMINI_FALLBACK_SEARCH_MODEL:gemini-2.5-flash}
+  max-tool-iterations: ${GEMINI_MAX_TOOL_ITERATIONS:6}
+  connect-timeout-seconds: ${GEMINI_CONNECT_TIMEOUT_SECONDS:15}
+  request-timeout-seconds: ${GEMINI_REQUEST_TIMEOUT_SECONDS:45}
+  stream-timeout-seconds: ${GEMINI_STREAM_TIMEOUT_SECONDS:90}
+  redirect-timeout-seconds: ${GEMINI_REDIRECT_TIMEOUT_SECONDS:4}
+  system-instruction-path: ${GEMINI_SYSTEM_INSTRUCTION_PATH:prompts/gemini-system-instruction.txt}
+  external-search-instruction-path: ${GEMINI_EXTERNAL_SEARCH_INSTRUCTION_PATH:prompts/external-search-system-instruction.txt}
+  search:
+    priority-domains:
+      - moh.gov.vn
+      - dav.gov.vn
+      - canhgiacduoc.org.vn
+      - suckhoedoisong.vn
+      - vinmec.com
+      - tamanhhospital.vn
+      - nhathuoclongchau.com.vn
+      - mims.com
+      - drugs.com
+      - nih.gov
+      - fda.gov
+      - pmda.go.jp
+    trusted-domains:
+      - moh.gov.vn
+      - dav.gov.vn
+      - canhgiacduoc.org.vn
+      - duocquocgia.com.vn
+      - suckhoedoisong.vn
+      - nidqc.org.vn
+      - who.int
+      - fda.gov
+      - nih.gov
+      - medlineplus.gov
+      - cdc.gov
+      - ema.europa.eu
+      - medicines.org.uk
+      - nhs.uk
+      - pmda.go.jp
+      - tga.gov.au
+      - hc-sc.gc.ca
+      - drugs.com
+      - mims.com
+      - rxlist.com
+      - medscape.com
+      - drugbank.com
+      - mayoclinic.org
+      - clevelandclinic.org
+      - hopkinsmedicine.org
+      - msdmanuals.com
+      - merckmanuals.com
+      - cochrane.org
+      - webmd.com
+      - healthline.com
+      - kegg.jp
+      - vinmec.com
+      - tamanhhospital.vn
+      - medlatec.vn
+      - benhvien108.vn
+      - bachmai.gov.vn
+      - benhvienbachmai.vn
+      - choray.vn
+      - bvdaihoc.com.vn
+      - nhidong.org.vn
+      - hellobacsi.com
+      - youmed.vn
+      - nhathuoclongchau.com.vn
+      - pharmacity.vn
+      - nhathuocankhang.com
+      - trungtamthuoc.com
+
 vnpay:
-  tmnCode: F8BZWS1M
-  hashSecret: 4TW07TJTIIVP77JS9N8QI5XH0SIIA6Q5
-  payUrl: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
-  returnUrl: http://localhost:8081/api/v1/payment/vnpay_return
-  version: 2.1.0
-  command: pay
+  tmnCode: ${VNPAY_TMN_CODE:F8BZWS1M}
+  hashSecret: ${VNPAY_HASH_SECRET:4TW07TJTIIVP77JS9N8QI5XH0SIIA6Q5}
+  payUrl: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  returnUrl: ${VNPAY_RETURN_URL:http://localhost:8081/api/v1/payment/vnpay_return}
+  version: ${VNPAY_VERSION:2.1.0}
+  command: ${VNPAY_COMMAND:pay}
+  currCode: ${VNPAY_CURR_CODE:VND}
+  orderType: ${VNPAY_ORDER_TYPE:other}
+  locale: ${VNPAY_LOCALE:vn}
+  timezone: ${VNPAY_TIMEZONE:Etc/GMT+7}
+  expireMinutes: ${VNPAY_EXPIRE_MINUTES:15}

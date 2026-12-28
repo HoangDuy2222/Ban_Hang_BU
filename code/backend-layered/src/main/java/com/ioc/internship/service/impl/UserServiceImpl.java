@@ -5,30 +5,48 @@ import com.ioc.internship.common.text.TextBundle;
 import com.ioc.internship.dto.request.UserLoginSdi;
 import com.ioc.internship.dto.request.UserRegisterSdi;
 import com.ioc.internship.dto.response.UserLoginSdo;
-import com.ioc.internship.entity.User;
 import com.ioc.internship.entity.Role;
-import com.ioc.internship.repository.UserRepository;
+import com.ioc.internship.entity.User;
 import com.ioc.internship.repository.RoleRepository;
+import com.ioc.internship.repository.UserRepository;
 import com.ioc.internship.security.jwt.JwtUtils;
 import com.ioc.internship.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
+import java.util.Collections;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
 public class UserServiceImpl implements UserService {
 
+    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
+
     @Value("${app.frontend.url}")
     private String frontendUrl;
+
+    @Value("${app.frontend.reset-password-path:/reset-password}")
+    private String resetPasswordPath;
+
+    @Value("${app.brand.name:DSHOP}")
+    private String brandName;
+
+    @Value("${app.reset-token-validity-hours:" + SystemConstants.TOKEN_VALIDITY_HOURS + "}")
+    private int resetTokenValidityHours;
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
@@ -37,7 +55,8 @@ public class UserServiceImpl implements UserService {
     private final JavaMailSender mailSender;
     private final RoleRepository roleRepository;
 
-    public UserServiceImpl(UserRepository userRepository,
+    public UserServiceImpl(
+            UserRepository userRepository,
             BCryptPasswordEncoder bCryptPasswordEncoder,
             AuthenticationManager authenticationManager,
             JwtUtils jwtUtils,
@@ -68,23 +87,22 @@ public class UserServiceImpl implements UserService {
         if (request.getDob() != null && !request.getDob().isEmpty()) {
             try {
                 if (request.getDob().contains(SystemConstants.ISO_DATE_TIME_DELIMITER)) {
-                    user.setDob(java.time.ZonedDateTime.parse(request.getDob()).toLocalDate());
+                    user.setDob(ZonedDateTime.parse(request.getDob()).toLocalDate());
                 } else {
-                    user.setDob(java.time.LocalDate.parse(request.getDob()));
+                    user.setDob(LocalDate.parse(request.getDob()));
                 }
             } catch (Exception e) {
-                System.err.println(TextBundle.getText("log.parse.dob.error") + e.getMessage());
+                log.warn("{}{}", TextBundle.getText("log.parse.dob.error"), e.getMessage());
             }
         }
 
-        Role defaultRole = roleRepository.findByRoleName("ROLE_USER")
-                .orElseGet(() -> roleRepository.save(new Role("ROLE_USER")));
-        user.setRoles(java.util.Collections.singleton(defaultRole));
+        Role defaultRole = roleRepository.findByRoleName(SystemConstants.DEFAULT_ROLE)
+                .orElseGet(() -> roleRepository.save(new Role(SystemConstants.DEFAULT_ROLE)));
+        user.setRoles(Collections.singleton(defaultRole));
 
         user = userRepository.save(user);
 
         String jwt = jwtUtils.generateJwtTokenFromUsername(user.getEmail());
-        String roleStr = "customer";
 
         return UserLoginSdo.builder()
                 .accessToken(jwt)
@@ -93,17 +111,13 @@ public class UserServiceImpl implements UserService {
                         String.valueOf(user.getId()),
                         user.getEmail(),
                         user.getFullName() != null ? user.getFullName() : user.getUsername(),
-                        roleStr))
+                        SystemConstants.ROLE_NAME_CUSTOMER))
                 .build();
     }
 
     @Override
     public UserLoginSdo login(UserLoginSdi request) throws Exception {
-        System.out.println(TextBundle.getText("log.login.start"));
-        System.out.println(
-                TextBundle.getText("log.login.email") + (request != null ? request.getEmail() : "null request"));
-        System.out.println(TextBundle.getText("log.login.pass.len")
-                + (request != null && request.getPassword() != null ? request.getPassword().length() : "null"));
+        log.info(TextBundle.getText("log.login.start"));
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
@@ -118,15 +132,16 @@ public class UserServiceImpl implements UserService {
                 throw new Exception(TextBundle.getText("err.user.inactive"));
             }
 
-            String roleStr = "customer";
+            String roleStr = SystemConstants.ROLE_NAME_CUSTOMER;
             if (user.getRoles() != null && !user.getRoles().isEmpty()) {
                 String rawRole = user.getRoles().iterator().next().getRoleName();
-                roleStr = rawRole.replace("ROLE_", "").toLowerCase();
+                roleStr = rawRole.replace(SystemConstants.ROLE_PREFIX, "").toLowerCase(Locale.ROOT);
             }
-            if (roleStr.equals("user"))
-                roleStr = "customer";
+            if (SystemConstants.ROLE_NAME_USER.equals(roleStr)) {
+                roleStr = SystemConstants.ROLE_NAME_CUSTOMER;
+            }
 
-            System.out.println(TextBundle.getText("log.login.success"));
+            log.info(TextBundle.getText("log.login.success"));
             return UserLoginSdo.builder()
                     .accessToken(jwt)
                     .refreshToken(jwt)
@@ -137,8 +152,7 @@ public class UserServiceImpl implements UserService {
                             roleStr))
                     .build();
         } catch (Exception e) {
-            System.err.println(TextBundle.getText("log.login.exception"));
-            e.printStackTrace();
+            log.warn(TextBundle.getText("log.login.exception"), e);
             throw new Exception(TextBundle.getText("err.auth.invalid") + " (" + e.getMessage() + ")");
         }
     }
@@ -150,26 +164,31 @@ public class UserServiceImpl implements UserService {
 
         String token = UUID.randomUUID().toString();
         user.setResetToken(token);
-        user.setResetTokenExpiry(LocalDateTime.now().plusHours(SystemConstants.TOKEN_VALIDITY_HOURS));
+        user.setResetTokenExpiry(LocalDateTime.now().plusHours(resetTokenValidityHours));
         userRepository.save(user);
 
-        System.out.println(
-                TextBundle.getText("log.reset.token") + email + TextBundle.getText("log.reset.token.is") + token);
+        log.info("{}{}{}{}", TextBundle.getText("log.reset.token"), email, TextBundle.getText("log.reset.token.is"), token);
 
         try {
-            String resetUrl = frontendUrl + "/reset-password?token=" + token;
+            String baseFrontendUrl = frontendUrl.endsWith("/")
+                    ? frontendUrl.substring(0, frontendUrl.length() - 1)
+                    : frontendUrl;
+            String normalizedResetPath = resetPasswordPath.startsWith("/") ? resetPasswordPath : "/" + resetPasswordPath;
+            String resetUrl = baseFrontendUrl + normalizedResetPath + "?" + SystemConstants.KEY_TOKEN + "=" + token;
+
             SimpleMailMessage message = new SimpleMailMessage();
             message.setTo(email);
-            message.setSubject(TextBundle.getText("email.subject.reset"));
+            message.setSubject(TextBundle.format("email.subject.reset", brandName));
             message.setText(TextBundle.getText("email.greeting")
                     + (user.getFullName() != null ? user.getFullName() : user.getUsername())
-                    + TextBundle.getText("email.body.reset.1") +
-                    resetUrl + TextBundle.getText("email.body.reset.2"));
+                    + TextBundle.format("email.body.reset.1", resetTokenValidityHours)
+                    + resetUrl
+                    + TextBundle.format("email.body.reset.2", brandName));
 
             mailSender.send(message);
-            System.out.println(TextBundle.getText("log.email.send.success") + email);
+            log.info("{}{}", TextBundle.getText("log.email.send.success"), email);
         } catch (Exception e) {
-            System.err.println(TextBundle.getText("log.email.send.error") + e.getMessage());
+            log.error("{}{}", TextBundle.getText("log.email.send.error"), e.getMessage());
         }
     }
 
@@ -184,7 +203,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public void resetPassword(String token, String newPassword) throws Exception {
         User user = userRepository.findByResetToken(token)
                 .orElseThrow(() -> new Exception(TextBundle.getText("err.token.invalid")));

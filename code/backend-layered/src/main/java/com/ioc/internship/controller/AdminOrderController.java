@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/admin/orders")
+@RequestMapping(SystemConstants.API_ADMIN_ORDERS_BASE)
 public class AdminOrderController {
 
     @Autowired
@@ -28,8 +28,8 @@ public class AdminOrderController {
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<OrderDto>> getOrders(
-            @RequestParam(required = false, defaultValue = "1") Integer page,
-            @RequestParam(required = false, defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false, defaultValue = SystemConstants.DEFAULT_PAGE_ONE_STR) Integer page,
+            @RequestParam(required = false, defaultValue = SystemConstants.DEFAULT_PAGE_SIZE_STR) Integer pageSize,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String startDate,

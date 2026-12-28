@@ -3,8 +3,8 @@ package com.ioc.internship.dto;
 import jakarta.validation.constraints.NotBlank;
 
 public class ReviewAdminResponseDTO {
-    
-    @NotBlank(message = "Nội dung phản hồi không được trống")
+
+    @NotBlank(message = "{err.review.admin.response.required}")
     private String adminResponse;
 
     public String getAdminResponse() {

@@ -1,5 +1,6 @@
 package com.ioc.internship.service.impl;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.config.VNPayConfig;
 import com.ioc.internship.service.VNPayService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,73 +16,85 @@ import java.util.*;
 public class VNPayServiceImpl implements VNPayService {
 
     @Value("${vnpay.tmnCode}")
-    private String vnp_TmnCode;
+    private String vnpTmnCode;
 
     @Value("${vnpay.hashSecret}")
-    private String vnp_HashSecret;
+    private String vnpHashSecret;
 
     @Value("${vnpay.payUrl}")
-    private String vnp_PayUrl;
+    private String vnpPayUrl;
 
     @Value("${vnpay.returnUrl}")
-    private String vnp_ReturnUrl;
+    private String vnpReturnUrl;
 
     @Value("${vnpay.version}")
-    private String vnp_Version;
+    private String vnpVersion;
 
     @Value("${vnpay.command}")
-    private String vnp_Command;
+    private String vnpCommand;
+
+    @Value("${vnpay.currCode:VND}")
+    private String vnpCurrCode;
+
+    @Value("${vnpay.orderType:other}")
+    private String vnpOrderType;
+
+    @Value("${vnpay.locale:vn}")
+    private String vnpLocale;
+
+    @Value("${vnpay.timezone:Etc/GMT+7}")
+    private String vnpTimezone;
+
+    @Value("${vnpay.expireMinutes:15}")
+    private int vnpExpireMinutes;
 
     @Override
     public String createPaymentUrl(Long orderId, String amountStr, String orderInfo, HttpServletRequest request) {
-        String vnp_TxnRef = String.valueOf(orderId);
-        long amount = Long.parseLong(amountStr) * 100; // VNPay requires amount in VND * 100
+        String vnpTxnRef = String.valueOf(orderId);
+        long amount = Long.parseLong(amountStr) * SystemConstants.VNP_AMOUNT_MULTIPLIER;
 
-        Map<String, String> vnp_Params = new HashMap<>();
-        vnp_Params.put("vnp_Version", vnp_Version);
-        vnp_Params.put("vnp_Command", vnp_Command);
-        vnp_Params.put("vnp_TmnCode", vnp_TmnCode);
-        vnp_Params.put("vnp_Amount", String.valueOf(amount));
-        vnp_Params.put("vnp_CurrCode", "VND");
-        vnp_Params.put("vnp_TxnRef", vnp_TxnRef);
-        vnp_Params.put("vnp_OrderInfo", orderInfo);
-        vnp_Params.put("vnp_OrderType", "other");
-        vnp_Params.put("vnp_Locale", "vn");
-        vnp_Params.put("vnp_ReturnUrl", vnp_ReturnUrl);
+        Map<String, String> vnpParams = new HashMap<>();
+        vnpParams.put(SystemConstants.VNP_PARAM_VERSION, vnpVersion);
+        vnpParams.put(SystemConstants.VNP_PARAM_COMMAND, vnpCommand);
+        vnpParams.put(SystemConstants.VNP_PARAM_TMN_CODE, vnpTmnCode);
+        vnpParams.put(SystemConstants.VNP_PARAM_AMOUNT, String.valueOf(amount));
+        vnpParams.put(SystemConstants.VNP_PARAM_CURR_CODE, vnpCurrCode);
+        vnpParams.put(SystemConstants.VNP_PARAM_TXN_REF, vnpTxnRef);
+        vnpParams.put(SystemConstants.VNP_PARAM_ORDER_INFO, orderInfo);
+        vnpParams.put(SystemConstants.VNP_PARAM_ORDER_TYPE, vnpOrderType);
+        vnpParams.put(SystemConstants.VNP_PARAM_LOCALE, vnpLocale);
+        vnpParams.put(SystemConstants.VNP_PARAM_RETURN_URL, vnpReturnUrl);
 
-        String vnp_IpAddr = request.getRemoteAddr();
-        if (vnp_IpAddr == null || vnp_IpAddr.isEmpty()) {
-            vnp_IpAddr = "127.0.0.1";
+        String vnpIpAddr = request.getRemoteAddr();
+        if (vnpIpAddr == null || vnpIpAddr.isEmpty()) {
+            vnpIpAddr = SystemConstants.VNP_DEFAULT_IP;
         }
-        vnp_Params.put("vnp_IpAddr", vnp_IpAddr);
+        vnpParams.put(SystemConstants.VNP_PARAM_IP_ADDR, vnpIpAddr);
 
-        Calendar cld = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
-        String vnp_CreateDate = formatter.format(cld.getTime());
-        vnp_Params.put("vnp_CreateDate", vnp_CreateDate);
+        Calendar cld = Calendar.getInstance(TimeZone.getTimeZone(vnpTimezone));
+        SimpleDateFormat formatter = new SimpleDateFormat(SystemConstants.VNP_DATE_FORMAT);
+        String vnpCreateDate = formatter.format(cld.getTime());
+        vnpParams.put(SystemConstants.VNP_PARAM_CREATE_DATE, vnpCreateDate);
 
-        cld.add(Calendar.MINUTE, 15);
-        String vnp_ExpireDate = formatter.format(cld.getTime());
-        vnp_Params.put("vnp_ExpireDate", vnp_ExpireDate);
+        cld.add(Calendar.MINUTE, vnpExpireMinutes);
+        String vnpExpireDate = formatter.format(cld.getTime());
+        vnpParams.put(SystemConstants.VNP_PARAM_EXPIRE_DATE, vnpExpireDate);
 
-        // Build string to hash
-        List<String> fieldNames = new ArrayList<>(vnp_Params.keySet());
+        List<String> fieldNames = new ArrayList<>(vnpParams.keySet());
         Collections.sort(fieldNames);
         StringBuilder hashData = new StringBuilder();
         StringBuilder query = new StringBuilder();
         Iterator<String> itr = fieldNames.iterator();
         while (itr.hasNext()) {
             String fieldName = itr.next();
-            String fieldValue = vnp_Params.get(fieldName);
-            if ((fieldValue != null) && (fieldValue.length() > 0)) {
-                // Build hash data
-                hashData.append(fieldName);
-                hashData.append('=');
-                hashData.append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
-                // Build query
-                query.append(URLEncoder.encode(fieldName, StandardCharsets.US_ASCII));
-                query.append('=');
-                query.append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
+            String fieldValue = vnpParams.get(fieldName);
+            if (fieldValue != null && !fieldValue.isEmpty()) {
+                hashData.append(fieldName)
+                        .append('=')
+                        .append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
+                query.append(URLEncoder.encode(fieldName, StandardCharsets.US_ASCII))
+                        .append('=')
+                        .append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
                 if (itr.hasNext()) {
                     query.append('&');
                     hashData.append('&');
@@ -89,10 +102,10 @@ public class VNPayServiceImpl implements VNPayService {
             }
         }
         String queryUrl = query.toString();
-        String vnp_SecureHash = VNPayConfig.hmacSHA512(vnp_HashSecret, hashData.toString());
-        queryUrl += "&vnp_SecureHash=" + vnp_SecureHash;
+        String vnpSecureHash = VNPayConfig.hmacSHA512(vnpHashSecret, hashData.toString());
+        queryUrl += "&" + SystemConstants.VNP_PARAM_SECURE_HASH + "=" + vnpSecureHash;
 
-        return vnp_PayUrl + "?" + queryUrl;
+        return vnpPayUrl + "?" + queryUrl;
     }
 
     @Override
@@ -101,20 +114,15 @@ public class VNPayServiceImpl implements VNPayService {
         for (Enumeration<String> params = request.getParameterNames(); params.hasMoreElements();) {
             String fieldName = params.nextElement();
             String fieldValue = request.getParameter(fieldName);
-            if ((fieldValue != null) && (fieldValue.length() > 0)) {
+            if (fieldValue != null && !fieldValue.isEmpty()) {
                 fields.put(fieldName, fieldValue);
             }
         }
 
-        String vnp_SecureHash = request.getParameter("vnp_SecureHash");
-        if (fields.containsKey("vnp_SecureHashType")) {
-            fields.remove("vnp_SecureHashType");
-        }
-        if (fields.containsKey("vnp_SecureHash")) {
-            fields.remove("vnp_SecureHash");
-        }
+        String vnpSecureHash = request.getParameter(SystemConstants.VNP_PARAM_SECURE_HASH);
+        fields.remove(SystemConstants.VNP_PARAM_SECURE_HASH_TYPE);
+        fields.remove(SystemConstants.VNP_PARAM_SECURE_HASH);
 
-        // Build hash data to verify
         List<String> fieldNames = new ArrayList<>(fields.keySet());
         Collections.sort(fieldNames);
         StringBuilder hashData = new StringBuilder();
@@ -122,25 +130,25 @@ public class VNPayServiceImpl implements VNPayService {
         while (itr.hasNext()) {
             String fieldName = itr.next();
             String fieldValue = fields.get(fieldName);
-            if ((fieldValue != null) && (fieldValue.length() > 0)) {
-                hashData.append(fieldName);
-                hashData.append('=');
-                hashData.append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
+            if (fieldValue != null && !fieldValue.isEmpty()) {
+                hashData.append(fieldName)
+                        .append('=')
+                        .append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
                 if (itr.hasNext()) {
                     hashData.append('&');
                 }
             }
         }
 
-        String signValue = VNPayConfig.hmacSHA512(vnp_HashSecret, hashData.toString());
-        if (signValue.equals(vnp_SecureHash)) {
-            if ("00".equals(request.getParameter("vnp_TransactionStatus"))) {
-                return 1; // Success
+        String signValue = VNPayConfig.hmacSHA512(vnpHashSecret, hashData.toString());
+        if (signValue.equals(vnpSecureHash)) {
+            if (SystemConstants.VNP_SUCCESS_CODE.equals(request.getParameter(SystemConstants.VNP_PARAM_TRANSACTION_STATUS))) {
+                return SystemConstants.VNP_PAYMENT_SUCCESS;
             } else {
-                return 0; // Failed
+                return SystemConstants.VNP_PAYMENT_FAILED;
             }
         } else {
-            return -1; // Invalid signature
+            return SystemConstants.VNP_PAYMENT_INVALID_SIGNATURE;
         }
     }
 }

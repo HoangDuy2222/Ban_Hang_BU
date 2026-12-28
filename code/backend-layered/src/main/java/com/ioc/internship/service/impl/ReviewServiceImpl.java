@@ -1,9 +1,11 @@
 package com.ioc.internship.service.impl;
 
+import com.ioc.internship.common.constants.SystemConstants;
 import com.ioc.internship.common.text.TextBundle;
 import com.ioc.internship.dto.CreateReviewRequestDTO;
 import com.ioc.internship.dto.ReviewAdminResponseDTO;
 import com.ioc.internship.dto.ReviewDTO;
+import com.ioc.internship.dto.ReviewStatsDTO;
 import com.ioc.internship.entity.Order;
 import com.ioc.internship.entity.OrderDetail;
 import com.ioc.internship.entity.Review;
@@ -13,16 +15,21 @@ import com.ioc.internship.repository.ReviewRepository;
 import com.ioc.internship.repository.UserRepository;
 import com.ioc.internship.service.ReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @Transactional
 public class ReviewServiceImpl implements ReviewService {
+
+    @Value("${app.review.create-timeout-days:7}")
+    private int reviewCreateTimeoutDays;
 
     @Autowired
     private ReviewRepository reviewRepository;
@@ -39,12 +46,13 @@ public class ReviewServiceImpl implements ReviewService {
                 .orElseThrow(() -> new IllegalArgumentException(TextBundle.getText("err.order.detail.not.found")));
 
         Order order = orderDetail.getOrder();
-        if (order.getStatus() != 4) { // Assuming 4 is Completed
+        if (order.getStatus() != SystemConstants.ORDER_STATUS_COMPLETED) {
             throw new IllegalArgumentException(TextBundle.getText("err.order.not.completed"));
         }
 
-        if (order.getStatusDate() != null && order.getStatusDate().plusDays(7).isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException(TextBundle.getText("err.review.timeout"));
+        if (order.getStatusDate() != null
+                && order.getStatusDate().plusDays(reviewCreateTimeoutDays).isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException(TextBundle.format("err.review.timeout", reviewCreateTimeoutDays));
         }
 
         if (reviewRepository.existsByOrderDetail_IdOrderDetail(orderDetail.getIdOrderDetail())) {
@@ -59,7 +67,7 @@ public class ReviewServiceImpl implements ReviewService {
         review.setUser(user);
         review.setStar(requestDTO.getStar());
         review.setComment(requestDTO.getComment());
-        review.setStatus(1); // 1: Chưa phản hồi
+        review.setStatus(SystemConstants.REVIEW_STATUS_UNRESPONDED);
 
         Review savedReview = reviewRepository.save(review);
         return mapToDTO(savedReview);
@@ -75,16 +83,17 @@ public class ReviewServiceImpl implements ReviewService {
         }
 
         Order order = review.getOrderDetail().getOrder();
-        if (order.getStatusDate() != null && order.getStatusDate().plusDays(7).isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException(TextBundle.getText("err.review.update.timeout"));
+        if (order.getStatusDate() != null
+                && order.getStatusDate().plusDays(reviewCreateTimeoutDays).isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException(TextBundle.format("err.review.update.timeout", reviewCreateTimeoutDays));
         }
 
         review.setStar(requestDTO.getStar());
         review.setComment(requestDTO.getComment());
         review.setLastModifiedDate(LocalDateTime.now());
 
-        if (review.getStatus() == 2) { // 2: Đã phản hồi
-            review.setStatus(3); // 3: Khách sửa sau phản hồi
+        if (review.getStatus() == SystemConstants.REVIEW_STATUS_RESPONDED) {
+            review.setStatus(SystemConstants.REVIEW_STATUS_MODIFIED);
         }
 
         Review savedReview = reviewRepository.save(review);
@@ -98,18 +107,22 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public com.ioc.internship.dto.ReviewStatsDTO getReviewStats() {
-        java.util.List<Object[]> rows = reviewRepository.getReviewStatsByStatus();
-        com.ioc.internship.dto.ReviewStatsDTO stats = new com.ioc.internship.dto.ReviewStatsDTO();
+    public ReviewStatsDTO getReviewStats() {
+        List<Object[]> rows = reviewRepository.getReviewStatsByStatus();
+        ReviewStatsDTO stats = new ReviewStatsDTO();
         long total = 0;
         for (Object[] row : rows) {
             Integer status = (Integer) row[0];
             Long count = ((Number) row[1]).longValue();
             total += count;
             if (status != null) {
-                if (status == 1) stats.setUnresponded(count);
-                else if (status == 2) stats.setResponded(count);
-                else if (status == 3) stats.setModified(count);
+                if (status == SystemConstants.REVIEW_STATUS_UNRESPONDED) {
+                    stats.setUnresponded(count);
+                } else if (status == SystemConstants.REVIEW_STATUS_RESPONDED) {
+                    stats.setResponded(count);
+                } else if (status == SystemConstants.REVIEW_STATUS_MODIFIED) {
+                    stats.setModified(count);
+                }
             }
         }
         stats.setTotalReviews(total);
@@ -140,7 +153,7 @@ public class ReviewServiceImpl implements ReviewService {
 
         review.setAdminResponse(responseDTO.getAdminResponse());
         review.setResponseDate(LocalDateTime.now());
-        review.setStatus(2); // 2: Đã phản hồi
+        review.setStatus(SystemConstants.REVIEW_STATUS_RESPONDED);
 
         Review savedReview = reviewRepository.save(review);
         return mapToDTO(savedReview);
@@ -163,7 +176,7 @@ public class ReviewServiceImpl implements ReviewService {
         dto.setStar(review.getStar());
         dto.setComment(review.getComment());
         dto.setCreatedDate(review.getCreatedDate() != null ? review.getCreatedDate().toString() : null);
-        dto.setIsVerified(true); // assuming true for all for now
+        dto.setIsVerified(true);
 
         dto.setAdminResponse(review.getAdminResponse());
         dto.setStatus(review.getStatus());
@@ -177,7 +190,8 @@ public class ReviewServiceImpl implements ReviewService {
             if (review.getOrderDetail().getOrder() != null) {
                 dto.setOrderId(review.getOrderDetail().getOrder().getIdOrder());
             }
-            if (review.getOrderDetail().getProduct().getImages() != null && !review.getOrderDetail().getProduct().getImages().isEmpty()) {
+            if (review.getOrderDetail().getProduct().getImages() != null
+                    && !review.getOrderDetail().getProduct().getImages().isEmpty()) {
                 dto.setProductImage(review.getOrderDetail().getProduct().getImages().get(0).getUrlImage());
             }
         }

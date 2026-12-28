@@ -201,6 +201,8 @@
   --color-on-primary-container: var(--on-primary-container);
 
   --color-inverse-primary: var(--inverse-primary);
+  --color-primary-fixed: var(--primary-fixed);
+  --color-primary-fixed-dim: var(--primary-fixed-dim);
 
   /* Secondary */
   --color-secondary: var(--secondary);
